@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/desktop.css">
   <link rel="stylesheet" href="css/windows.css">
   <link rel="stylesheet" href="css/apps.css">
+  <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/case-study.css">
   <link rel="stylesheet" href="css/mobile.css">
 </head>
@@ -55,6 +56,7 @@
         <p class="identity-award" data-i18n>2º lugar / 10 finalistas com o projeto Access, na Residência UCB + Porto Digital.</p>
         <div class="actions">
           <button type="button" class="btn btn-primary" data-quick-open="projetos" data-i18n>Ver projetos</button>
+          <button type="button" class="btn" data-start-tour data-i18n>Tour rápido</button>
           <button type="button" class="btn" data-quick-copy data-i18n>Copiar e-mail</button>
           <button type="button" class="btn mobile-only" data-quick-open="recrutador" data-i18n>Modo leitura</button>
         </div>
@@ -63,6 +65,24 @@
       <nav class="desktop-icons" id="desktopIcons" aria-label="Aplicativos da área de trabalho" data-i18n-attrs="aria-label"></nav>
       <div class="window-layer" id="windowLayer"></div>
     </main>
+
+    <!-- Tour guiado (js/shell/tour.js) -->
+    <section class="tour" id="tour" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourText" hidden>
+      <div class="tour-head">
+        <span id="tourCount"></span>
+        <span class="tour-track" aria-hidden="true"></span>
+        <button type="button" class="btn btn-sm btn-ghost" data-tour="close" data-i18n>Sair do tour</button>
+      </div>
+      <div aria-live="polite">
+        <h2 id="tourTitle"></h2>
+        <p id="tourText"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-sm" data-tour="back" data-i18n>Voltar</button>
+        <a class="btn btn-sm" href="curriculo/Curriculo_Davi_Steil.pdf" download data-tour-resume data-i18n>Baixar CV</a>
+        <button type="button" class="btn btn-sm btn-primary" data-tour="next"></button>
+      </div>
+    </section>
 
     <footer class="taskbar" aria-label="Barra de tarefas" data-i18n-attrs="aria-label">
       <button type="button" class="start-button" id="startBtn" aria-expanded="false" aria-controls="startMenu" aria-label="Menu DS" title="Menu" data-i18n-attrs="aria-label"><svg class="ds-mark" viewBox="0 0 640 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="60"><path d="M30 30H110A120 120 0 0 1 110 270H30Z"/><path d="M500 30H380A60 60 0 0 0 380 150H440A60 60 0 0 1 440 270H320"/></g><circle class="ds-dot" cx="590" cy="268" r="32"/></svg></button>

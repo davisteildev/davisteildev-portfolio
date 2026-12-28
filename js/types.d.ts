@@ -1,7 +1,7 @@
 /* Contratos entre dados, aplicativos e sistema. Só para a checagem de tipos
    (npm run typecheck): o navegador nunca carrega este arquivo. */
 
-export type AppId = 'readme' | 'projetos' | 'riseup' | 'sobre' | 'competencias' | 'curriculo'
+export type AppId = 'readme' | 'mapa' | 'projetos' | 'riseup' | 'sobre' | 'competencias' | 'curriculo'
   | 'terminal' | 'contato' | 'laboratorio' | 'lixeira' | 'sistema' | 'recrutador';
 
 export type Language = 'pt' | 'en';
@@ -122,6 +122,7 @@ export interface System {
   goUp(id: AppId): void;
   copyEmail(): Promise<void>;
   celebrate(): void;
+  startTour(): void;
   setTheme(id: string): void;
   setLanguage(language: string): void;
   resetLayout(): void;

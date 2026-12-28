@@ -20,6 +20,7 @@ import { mountQuickLinks } from './shell/quick-links.js';
 import { playReboot } from './shell/reboot.js';
 import { buildSearchIndex } from './shell/search-index.js';
 import { createTaskbar } from './shell/taskbar.js';
+import { createTour } from './shell/tour.js';
 import { paintWallpaper } from './shell/wallpaper.js';
 
 const appById = /** @param {AppId} id */ id => {
@@ -39,7 +40,7 @@ const lightbox = createLightbox();
 /* O que cada aplicativo pode pedir ao sistema. */
 /** @type {System} */
 const system = {
-  openApp, closeApp, openProject, goUp, copyEmail, celebrate, setTheme, setLanguage, resetLayout,
+  openApp, closeApp, openProject, goUp, copyEmail, celebrate, startTour, setTheme, setLanguage, resetLayout,
   search: text => search(text),
   openLightbox: lightbox.open
 };
@@ -67,7 +68,8 @@ const windowManager = createWindowManager({
 });
 
 const router = createRouter(apps, route => {
-  // No celular, Voltar sai do aplicativo aberto.
+  // No celular, Voltar sai do aplicativo aberto, e do tour.
+  if (windowManager.isCompact()) tour.close({ moveFocus: false });
   if (windowManager.isCompact()) windowManager.closeExcept(route?.app.id);
   if (route) windowManager.open(route.app, { param: route.param });
 });
@@ -76,9 +78,30 @@ const desktop = createDesktop({ apps, windowManager, openApp });
 const taskbar = createTaskbar({ apps, windowManager, openApp, closeApp });
 createModeSwitch({ windowManager, openApp, closeApp });
 const menus = createMenus({ apps, openApp, reboot: () => playReboot(restart) });
-const createIndex = () => createSearch(buildSearchIndex({ apps, openApp, openProject }));
+const createIndex = () => createSearch(buildSearchIndex({ apps, openApp, openProject, startTour }));
 let search = createIndex();
 const palette = createPalette({ search: text => search(text), onOpen: menus.closeAll });
+
+const tour = createTour({ visit: visitOnTour, returnFocus: windowManager.focusCurrent });
+/** Janela que só está aberta por causa do tour. @type {AppId | null} */
+let tourWindow = null;
+
+function startTour() {
+  menus.closeAll();
+  tourWindow = null;
+  tour.start();
+}
+
+/** Uma parada: abre o aplicativo e fecha o da parada anterior. @type {(id: AppId, first: boolean) => void} */
+function visitOnTour(id, first) {
+  const wasOpen = windowManager.getState().windows.some(win => win.id === id);
+  const previous = tourWindow;
+  windowManager.open(appById(id), { moveFocus: false, param: '' });
+  tourWindow = wasOpen ? null : id;
+  if (previous && previous !== id) windowManager.close(previous);
+  // O tour inteiro é uma entrada no histórico: no celular, Voltar sai dele de uma vez.
+  router.record({ app: appById(id), param: '' }, { replace: !first });
+}
 
 /**
  * Sem param, uma janela já aberta volta na tela em que estava.
@@ -121,6 +144,7 @@ function openWelcome(options) {
 }
 
 function restart() {
+  tour.close({ moveFocus: false });
   windowManager.closeExcept(null);
   windowManager.resetLayout();
   openWelcome();
@@ -162,6 +186,7 @@ onLanguageChange(() => {
 findAll('[data-quick-open]').forEach(button => {
   button.addEventListener('click', () => openApp(/** @type {AppId} */ (button.dataset.quickOpen)));
 });
+findAll('.identity [data-start-tour]').forEach(button => button.addEventListener('click', startTour));
 findAll('[data-quick-copy]').forEach(button => button.addEventListener('click', copyEmail));
 
 document.addEventListener('keydown', event => {
@@ -171,7 +196,7 @@ document.addEventListener('keydown', event => {
   } else if (event.key === 'F6' && !palette.isOpen() && windowManager.focusNext()) {
     event.preventDefault();
   } else if (event.key === 'Escape') {
-    if (lightbox.close() || palette.close() || menus.dismiss()) return;
+    if (lightbox.close() || palette.close() || menus.dismiss() || tour.close()) return;
     // Fecha só a janela em que o foco está, e nunca durante a digitação.
     const win = closest(event, '.os-window');
     if (win && !closest(event, 'input, textarea, select')) closeApp(/** @type {AppId} */ (win.dataset.appId));

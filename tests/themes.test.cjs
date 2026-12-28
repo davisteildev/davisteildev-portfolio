@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { DESKTOP, PHONE, scenario, runScenarios, settled } = require('./helpers.cjs');
 
 const THEMES = ['obsidian', 'claro', 'crt', 'midnight', 'paper-dark'];
-const HASHES = ['inicio', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
+const HASHES = ['inicio', 'mapa', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const currentTheme = page => page.getAttribute('html', 'data-theme');
 
 /* Contraste do texto visível contra o pior fundo possível atrás dele,
@@ -79,6 +79,15 @@ for (const theme of THEMES) {
     }
     await page.click('.os-window.is-focused [data-action="min"]');
     await inspect('minimizada');
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('tour');
+    await page.keyboard.press('Enter');
+    // Cada área acesa troca as cores do mapa.
+    for (const id of ['frontend', 'qualidade', 'impacto']) {
+      await page.click(`#win-mapa [data-domain-pick="${id}"]`);
+      await inspect(`tour e área ${id}`);
+    }
+    await page.keyboard.press('Escape');
     await page.click('#startBtn');
     await inspect('menu iniciar');
     await page.click('#clockBtn');

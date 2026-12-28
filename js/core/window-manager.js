@@ -165,6 +165,12 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
     render();
   }
 
+  /** Leva o foco do teclado à janela da frente, se houver uma. */
+  function focusCurrent() {
+    const win = focusedId && windows.get(focusedId);
+    if (win) focusInside(win);
+  }
+
   /** Leva o foco à janela visível mais ao fundo; repetir percorre todas. */
   function focusNext() {
     const next = order.map(id => windows.get(id)).find(win => win && !win.minimized && win.app.id !== focusedId)
@@ -317,7 +323,7 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
   compactQuery.addEventListener('change', render);
 
   return {
-    open, close, closeExcept, minimize, toggleDesktop, focusNext, isCompact, getState, getLayout, restoreLayout, resetLayout, remount,
+    open, close, closeExcept, minimize, toggleDesktop, focusNext, focusCurrent, isCompact, getState, getLayout, restoreLayout, resetLayout, remount,
     /** @param {(state: DesktopState) => void} listener */
     subscribe(listener) {
       listeners.add(listener);

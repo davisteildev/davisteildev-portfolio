@@ -53,7 +53,8 @@ export default {
 
         <div class="actions">
           <button type="button" class="btn btn-primary" data-open="projetos">${t('Ver projetos')}</button>
-          <button type="button" class="btn" data-open="curriculo">${t('Currículo')}</button>
+          <button type="button" class="btn" data-start-tour>${t('Tour rápido')}</button>
+          <button type="button" class="btn" data-open="mapa">${t('Abrir o mapa')}</button>
           <button type="button" class="btn" data-open="contato">${t('Falar comigo')}</button>
         </div>
       </div>

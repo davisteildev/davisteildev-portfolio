@@ -13,10 +13,10 @@ import { copyEmail, showToast } from './feedback.js';
 const both = (...texts) => texts.map(inBothLanguages).join(' ');
 
 /**
- * @param {{ apps: App[], openApp(id: AppId, param?: string): void, openProject(id: string): void }} options
+ * @param {{ apps: App[], openApp(id: AppId, param?: string): void, openProject(id: string): void, startTour(): void }} options
  * @returns {SearchEntry[]}
  */
-export function buildSearchIndex({ apps, openApp, openProject }) {
+export function buildSearchIndex({ apps, openApp, openProject, startTour }) {
   const visit = /** @param {string} url */ url => { window.open(url, '_blank', 'noreferrer'); };
 
   return [
@@ -64,6 +64,7 @@ export function buildSearchIndex({ apps, openApp, openProject }) {
       ...courses.map(({ name, org, status }) => ({ label: tName(name), detail: `${tName(org)} · ${t(status)}`, keywords: 'curso certificado course certificate', alt: both(name) }))
     ].map(item => /** @type {SearchEntry} */ ({ ...item, group: 'Formação e experiência', icon: 'curso', tone: 'ceu', run: () => openApp('sobre') })),
     ...[
+      { label: 'Fazer o tour rápido', detail: t('Quatro paradas, cerca de 30 segundos'), keywords: 'tour guia guide show around', icon: 'tour', run: startTour },
       { label: 'Copiar e-mail', detail: profile.email, keywords: 'email mail', icon: 'copiar', run: copyEmail },
       { label: 'Abrir currículo', detail: t('PDF de uma página, em português'), keywords: 'cv curriculum resume baixar download', icon: 'curriculo', run: () => visit(profile.resumePdfPath) },
       { label: 'Abrir LinkedIn', detail: t('Perfil em nova aba'), icon: 'linkedin', run: () => visit(profile.linkedin) },

@@ -83,10 +83,6 @@
     color: #fff;
   }
 
-  .identity .mobile-only {
-    flex-basis: 100%;
-  }
-
   .identity .btn-primary {
     border-color: transparent;
     background: var(--ipe);

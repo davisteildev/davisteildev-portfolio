@@ -6,7 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { ROOT, DESKTOP, PHONE, scenario, runScenarios, settled, pageUrl } = require('./helpers.cjs');
 
-const HASHES = ['inicio', 'projetos', 'projetos/weather', 'projetos/retrosound', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
+const HASHES = ['inicio', 'mapa', 'projetos', 'projetos/weather', 'projetos/retrosound', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const lang = page => page.getAttribute('html', 'lang');
 const toEnglish = page => page.click('.taskbar [data-lang="en"]');
 const missing = page => page.evaluate(async () => {
@@ -105,6 +105,16 @@ scenario('idioma: em inglês não sobra texto em português no computador', DESK
     await page.click('.os-window.is-focused [data-action="min"]');
   }
   await inspect('área de trabalho');
+  await page.click('.identity [data-start-tour]');
+  for (const id of ['backend', 'frontend', 'qualidade', 'impacto']) {
+    await page.click(`#win-mapa [data-domain-pick="${id}"]`);
+    await inspect(`mapa ${id}`);
+  }
+  for (let step = 1; step < 4; step += 1) {
+    await page.click('#tour [data-tour="next"]');
+    await inspect(`tour ${step + 1}`);
+  }
+  await page.click('#tour [data-tour="next"]');
   await page.click('#startBtn');
   await inspect('menu');
   await page.click('#clockBtn');

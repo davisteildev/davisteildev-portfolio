@@ -23,10 +23,16 @@ export function createRouter(apps, onNavigate) {
 
   return {
     current,
-    /** @param {Route} route */
-    record({ app, param }) {
+    /**
+     * replace troca a entrada atual em vez de criar outra: Voltar pula as duas.
+     * @param {Route} route
+     * @param {{ replace?: boolean }} [options]
+     */
+    record({ app, param }, { replace = false } = {}) {
       const target = `#${app.hash}${param ? `/${param}` : ''}`;
-      if (location.hash !== target) history.pushState({ app: app.id, depth: depthOf(app.id) + 1 }, '', target);
+      if (location.hash === target) return;
+      if (replace) history.replaceState({ app: app.id, depth: 1 }, '', target);
+      else history.pushState({ app: app.id, depth: depthOf(app.id) + 1 }, '', target);
     },
     /** Verdadeiro quando Voltar desfaz exatamente a abertura deste aplicativo. @param {AppId} id */
     canGoBackFrom: id => depthOf(id) > 0,

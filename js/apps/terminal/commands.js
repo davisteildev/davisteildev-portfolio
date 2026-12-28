@@ -85,7 +85,16 @@ export const commands = [
   {
     names: ['ls'],
     description: 'lista os arquivos',
-    run: ({ print }) => print(t('LEIA-ME  Projetos/{{ids}}  Sobre  Competencias  Curriculo.pdf  Contato  Laboratorio  Lixeira', { ids: projects.map(project => project.id).join(',') }), 'term-ok')
+    run: ({ print }) => print(t('LEIA-ME  Mapa  Projetos/{{ids}}  Sobre  Competencias  Curriculo.pdf  Contato  Laboratorio  Lixeira', { ids: projects.map(project => project.id).join(',') }), 'term-ok')
+  },
+  opens(['mapa', 'map'], 'map', 'perfil, projetos e áreas em um mapa', 'mapa', 'Abrindo o Mapa...'),
+  {
+    names: ['tour'],
+    description: 'quatro paradas em cerca de 30 segundos',
+    run({ print, system }) {
+      print(t('Começando o tour...'), 'term-ok');
+      system.startTour();
+    }
   },
   opens(['projetos', 'projects', 'cd projetos'], 'projects', 'abre a pasta ~/Projetos/', 'projetos', 'Abrindo ~/Projetos/...'),
   {

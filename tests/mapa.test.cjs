@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { ROOT, DESKTOP, PHONE, scenario, runScenarios, settled } = require('./helpers.cjs');
+const { ROOT, DESKTOP, PHONE, PHONE_LANDSCAPE, scenario, runScenarios, settled } = require('./helpers.cjs');
 
 const STATIONS = ['nucleo', 'projetos', 'areas', 'trajetoria', 'competencias', 'laboratorio', 'contato'];
 const front = page => page.$eval('.os-window.is-focused', el => el.dataset.appId);
@@ -129,5 +129,16 @@ test('mapa: a linha é feita só de retas e quartos de círculo, em zigue-zague'
   assert.equal(branchRoute({ x: 100, y: 0 }, { x: 200, y: 80 }, 40, 16), 'M100 0V24a16 16 0 0 0 16 16H184a16 16 0 0 1 16 16V80');
   assert.equal(branchRoute({ x: 200, y: 0 }, { x: 100, y: 80 }, 40, 16), 'M200 0V24a16 16 0 0 1 -16 16H116a16 16 0 0 0 -16 16V80');
 });
+
+for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE], ['celular deitado', PHONE_LANDSCAPE]]) {
+  scenario(`mapa (${name}): o nome das áreas cabe em até duas linhas`, options, '#mapa', async page => {
+    for (const lang of ['pt', 'en']) {
+      await page.evaluate(async code => (await import(new URL('js/core/i18n.js', location.href).href)).setLanguage(code), lang);
+      const tall = await page.$$eval('#win-mapa .domain strong', els => els
+        .filter(el => el.offsetHeight > parseFloat(getComputedStyle(el).lineHeight) * 2.2).map(el => el.textContent));
+      assert.deepEqual(tall, [], lang);
+    }
+  });
+}
 
 runScenarios('Mapa do Sistema');

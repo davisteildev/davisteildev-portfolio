@@ -711,11 +711,10 @@
 
 .terminal-chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 8px 14px;
-  overflow-x: auto;
   flex-shrink: 0;
-  scrollbar-width: none;
 }
 
 .term-chip {

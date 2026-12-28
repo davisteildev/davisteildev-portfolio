@@ -300,7 +300,7 @@ for (const hash of ['', '#inicio', '#mapa', '#projetos', '#projetos/weather', '#
       const small = [...document.querySelectorAll('body *')].filter(visible)
         .filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12)
         .map(el => el.textContent.trim());
-      const wide = [...document.querySelectorAll('.window-body, .desktop, html')].filter(el => el.scrollWidth > el.clientWidth).map(el => el.className);
+      const wide = [...document.querySelectorAll('.window-body, .window-body *, .desktop, html')].filter(el => el.checkVisibility() && !el.matches('.sr-only') && getComputedStyle(el).overflowX !== 'visible').filter(el => el.scrollWidth > el.clientWidth).map(el => el.className);
       return { controls, small, wide };
     });
     assert.deepEqual(found, { controls: [], small: [], wide: [] });

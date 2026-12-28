@@ -525,6 +525,15 @@
   }
 }
 
+/* Quatro áreas em pouco espaço: ícone em cima, para o nome caber em duas linhas */
+@container (max-width: 760px) {
+  .domain {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+  }
+}
+
 @container (max-width: 620px) {
   .map-projects,
   .map-domains {
@@ -544,9 +553,6 @@
   }
 
   .domain {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 12px;
     overflow-wrap: anywhere;
   }
 }

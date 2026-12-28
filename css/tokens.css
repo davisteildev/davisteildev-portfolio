@@ -381,9 +381,7 @@ html:not(.js) :is(.os-shell, .case-shell-page, .skip-link, .start-menu, .tray-po
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     transition: none !important;
   }
 }

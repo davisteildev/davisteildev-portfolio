@@ -153,7 +153,7 @@ const breakFile = async (page, file, response) => {
   await page.goto('about:blank');
 };
 
-scenario('falha: um aplicativo com defeito avisa e não derruba os outros', DESKTOP, '', async page => {
+scenario('falha: um aplicativo com defeito avisa e não derruba os outros', { ...DESKTOP, provoked: /^Falha ao abrir sobre/ }, '', async page => {
   await breakFile(page, 'js/apps/sobre.js', {
     contentType: 'text/javascript',
     body: "export default { id: 'sobre', hash: 'sobre', icon: 'sobre', tone: 'terra', title: 'Sobre mim', shortTitle: 'Sobre', description: '', desktopIcon: 'Sobre mim', pinned: true, width: 500, height: 400, render() { throw new Error('teste'); } };"
@@ -165,7 +165,7 @@ scenario('falha: um aplicativo com defeito avisa e não derruba os outros', DESK
 });
 
 for (const [name, response] of [['com erro ao executar', { contentType: 'text/javascript', body: 'nada.existe();' }], ['que não é JavaScript', { contentType: 'text/plain', body: '' }]]) {
-  scenario(`falha: com um módulo ${name}, o resumo com contato aparece`, DESKTOP, '', async page => {
+  scenario(`falha: com um módulo ${name}, o resumo com contato aparece`, { ...DESKTOP, provoked: /^Failed to load module script/ }, '', async page => {
     page.removeAllListeners('pageerror');
     await breakFile(page, 'js/shell/clock.js', response);
     await page.goto(pageUrl(''));
@@ -227,5 +227,26 @@ scenario('enquadramento: em tela baixa, os ícones cabem em duas colunas', DESKT
     assert.deepEqual(cut, [], `${width}x${height}`);
   }
 });
+
+for (const [name, options, open] of [['computador', DESKTOP, ['#startBtn', '#clockBtn', '.taskbar-search']], ['celular', PHONE, ['.mobile-dock [data-open-search]']]]) {
+  scenario(`movimento reduzido (${name}): janelas, menus, busca e tour surgem prontos, sem nenhuma animação`, { ...options, reducedMotion: 'reduce' }, '', async page => {
+    /* No mesmo instante do clique, antes de qualquer quadro novo. */
+    const after = selector => page.evaluate(target => {
+      document.querySelector(target).click();
+      return {
+        animações: document.getAnimations().length,
+        transparentes: [...document.querySelectorAll('.os-window, .start-menu, .tray-popover, .tour, .cmd-panel, [role="dialog"]')]
+          .filter(el => el.checkVisibility() && getComputedStyle(el).opacity !== '1').map(el => el.id || el.className)
+      };
+    }, selector);
+    const ready = { animações: 0, transparentes: [] };
+    for (const selector of open) {
+      assert.deepEqual(await after(selector), ready, selector);
+      await page.keyboard.press('Escape');
+    }
+    assert.deepEqual(await after('.desktop-icon[data-app-id="contato"]'), ready, 'contato');
+    assert.deepEqual(await after('.identity [data-start-tour]'), ready, 'tour');
+  });
+}
 
 runScenarios('Experiência');

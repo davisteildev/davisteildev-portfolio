@@ -34,10 +34,11 @@ after(async () => {
   server.close();
 });
 
-/* Abre a página e falha se houver erro de script, arquivo ausente, pedido a
-   outro site ou violação da política de segurança (CSP). */
+/* Abre a página e falha se houver erro de script ou no console, arquivo ausente, pedido a
+   outro site ou violação da política de segurança (CSP). Quem provoca um erro de
+   propósito diz qual em `provoked`, e só ele é aceito. */
 const scenarios = [];
-function scenario(name, options, url, run) {
+function scenario(name, { provoked, ...options }, url, run) {
   scenarios.push([name, async () => {
     const context = await browser.newContext(options);
     context.setDefaultTimeout(10000);
@@ -50,7 +51,7 @@ function scenario(name, options, url, run) {
     });
     const page = await context.newPage();
     page.on('pageerror', error => problems.push(error.message));
-    page.on('console', message => { if (/Content Security Policy/.test(message.text())) problems.push(message.text()); });
+    page.on('console', message => { if (message.type() === 'error' && !provoked?.test(message.text())) problems.push(message.text()); });
     page.on('response', response => { if (response.status() >= 400) problems.push(response.url()); });
     try {
       await page.goto(base + url);
@@ -69,10 +70,24 @@ function runScenarios(title) {
   });
 }
 
-/* Espera as animações acabarem. Uma animação cancelada também acabou. */
-const settled = page => page.evaluate(() => Promise.allSettled(document.getAnimations()
-  .filter(animation => animation.effect.getTiming().iterations !== Infinity)
-  .map(animation => animation.finished)));
+/* Espera a tela parar: nenhuma animação em curso e nenhuma rolagem por alguns quadros.
+   A rolagem suave conta, porque só no fim dela a parada atual do mapa muda de cor. */
+const settled = page => page.evaluate(async () => {
+  const running = () => document.getAnimations().filter(animation =>
+    animation.playState === 'running' && animation.effect.getTiming().iterations !== Infinity);
+  const scrolled = () => [document.scrollingElement, ...document.querySelectorAll('[data-scroller], .window-body')]
+    .map(el => el.scrollTop).join();
+  const deadline = performance.now() + 5000;
+  let last = scrolled();
+  for (let still = 0; still < 5 && performance.now() < deadline;) {
+    // Uma animação cancelada também acabou.
+    await Promise.allSettled(running().map(animation => animation.finished));
+    await new Promise(requestAnimationFrame);
+    const current = scrolled();
+    still = current === last && !running().length ? still + 1 : 0;
+    last = current;
+  }
+});
 
 const pageUrl = url => base + url;
 

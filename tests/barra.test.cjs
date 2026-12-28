@@ -32,7 +32,8 @@ for (const [name, options, url, bar] of [
   });
 }
 
-scenario('barra: tudo cabe na tela, sem sobrepor, do notebook ao monitor grande', DESKTOP, '', async page => {
+for (const lang of ['pt', 'en']) scenario(`barra (${lang}): tudo cabe na tela, sem sobrepor, do notebook ao monitor grande`, DESKTOP, '', async page => {
+  await page.click(`.taskbar [data-lang="${lang}"]`);
   for (const width of [768, 800, 1024, 1100, 1240, 1280, 1366, 1536, 1920]) {
     await page.setViewportSize({ width, height: 768 });
     await settled(page);
@@ -73,6 +74,29 @@ scenario('modos: no computador, o modo leitura fica só na barra', DESKTOP, '', 
 scenario('modos: no celular, o modo leitura abre a partir da tela inicial', PHONE, '', async page => {
   await page.tap('.identity [data-quick-open="recrutador"]');
   assert.equal(await front(page), 'recrutador');
+});
+
+scenario('barra: o aplicativo em uso aparece inteiro, com o nome, nos dois idiomas', DESKTOP, '', async page => {
+  const cut = () => page.evaluate(() => {
+    const root = document.querySelector('.taskbar-apps').getBoundingClientRect();
+    const { left, right } = document.querySelector('.task-item.is-active').getBoundingClientRect();
+    const search = document.querySelector('.taskbar-search');
+    const box = search.getBoundingClientRect();
+    const lens = search.querySelector('svg').getBoundingClientRect().width;
+    const key = search.querySelector('kbd').getBoundingClientRect();
+    return { esquerda: left < root.left - 1, direita: right > root.right + 1, busca: lens < 16 || key.right > box.right };
+  });
+  for (const lang of ['pt', 'en']) {
+    for (const width of [768, 1024, 1366]) {
+      await page.setViewportSize({ width, height: 768 });
+      await page.click(`.taskbar [data-lang="${lang}"]`);
+      for (const hash of ['riseup', 'laboratorio', 'lixeira', 'mapa', 'lista']) {
+        await page.evaluate(value => { location.hash = value; }, hash);
+        await page.waitForFunction(id => document.querySelector('.os-window.is-focused')?.id.endsWith(id), hash === 'lista' ? 'recrutador' : hash);
+        assert.deepEqual(await cut(), { esquerda: false, direita: false, busca: false }, `${lang} ${width} ${hash}`);
+      }
+    }
+  }
 });
 
 runScenarios('Barra fixa');

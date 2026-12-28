@@ -60,7 +60,17 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
       button.classList.toggle('is-minimized', Boolean(win?.minimized));
       button.setAttribute('aria-label', title + status);
     }
+    if (focusedId) reveal(focusedId);
   });
+
+  /** Com muitas janelas, a barra rola: o aplicativo em uso fica sempre à mostra. @param {AppId} id */
+  function reveal(id) {
+    const button = buttons.get(id);
+    if (!button) return;
+    const [bar, item] = [root, button].map(el => el.getBoundingClientRect());
+    if (item.left < bar.left) root.scrollLeft -= bar.left - item.left;
+    else if (item.right > bar.right) root.scrollLeft += item.right - bar.right;
+  }
 
   find('#showDesktop').addEventListener('click', windowManager.toggleDesktop);
 

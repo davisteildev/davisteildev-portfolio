@@ -3,6 +3,7 @@
 import { renderAppError } from './apps/app-error.js';
 import { apps } from './apps/index.js';
 import { closest, find, findAll } from './core/dom.js';
+import { onLanguageChange, setLanguage, startLanguage, t } from './core/i18n.js';
 import { applyTheme, getTheme, loadLayout, saveLayout, setTheme } from './core/preferences.js';
 import { createRouter } from './core/router.js';
 import { createSearch } from './core/search.js';
@@ -29,15 +30,16 @@ const appById = /** @param {AppId} id */ id => {
 
 applyTheme(getTheme()); // troca um valor salvo inválido e ajusta a cor do navegador
 paintWallpaper(find('.wallpaper'));
-startClock();
 mountQuickLinks();
+startLanguage();
+startClock();
 
 const lightbox = createLightbox();
 
 /* O que cada aplicativo pode pedir ao sistema. */
 /** @type {System} */
 const system = {
-  openApp, closeApp, openProject, goUp, copyEmail, celebrate, setTheme, resetLayout,
+  openApp, closeApp, openProject, goUp, copyEmail, celebrate, setTheme, setLanguage, resetLayout,
   search: text => search(text),
   openLightbox: lightbox.open
 };
@@ -74,8 +76,9 @@ const desktop = createDesktop({ apps, windowManager, openApp });
 const taskbar = createTaskbar({ apps, windowManager, openApp, closeApp });
 createModeSwitch({ windowManager, openApp, closeApp });
 const menus = createMenus({ apps, openApp, reboot: () => playReboot(restart) });
-const search = createSearch(buildSearchIndex({ apps, openApp, openProject }));
-const palette = createPalette({ search, onOpen: menus.closeAll });
+const createIndex = () => createSearch(buildSearchIndex({ apps, openApp, openProject }));
+let search = createIndex();
+const palette = createPalette({ search: text => search(text), onOpen: menus.closeAll });
 
 /**
  * Sem param, uma janela já aberta volta na tela em que estava.
@@ -125,7 +128,7 @@ function restart() {
 
 function resetLayout() {
   windowManager.resetLayout();
-  showToast('Layout padrão restaurado');
+  showToast(t('Layout padrão restaurado'));
 }
 
 /* Reabre as janelas da última visita. O layout salvo é do desktop: o celular
@@ -150,6 +153,11 @@ function keepSession() {
   windowManager.subscribe(() => { timer ??= setTimeout(save, 300); });
   addEventListener('pagehide', () => { if (timer) save(); });
 }
+
+onLanguageChange(() => {
+  search = createIndex();
+  windowManager.remount();
+});
 
 findAll('[data-quick-open]').forEach(button => {
   button.addEventListener('click', () => openApp(/** @type {AppId} */ (button.dataset.quickOpen)));

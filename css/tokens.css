@@ -344,6 +344,11 @@ html:not(.js) :is(.os-shell, .case-shell-page, .skip-link, .start-menu, .tray-po
   display: none;
 }
 
+/* Em inglês, espera a tradução em vez de piscar em português */
+.js[lang="en"]:not([data-ready]) :is(.os-shell, .case-shell-page) {
+  visibility: hidden;
+}
+
 .static-profile {
   max-width: 760px;
   margin: 0 auto;

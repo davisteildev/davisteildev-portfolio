@@ -1,0 +1,167 @@
+/* Português e inglês: interface, aplicativos, busca, persistência e textos sem tradução. */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { ROOT, DESKTOP, PHONE, scenario, runScenarios, settled, pageUrl } = require('./helpers.cjs');
+
+const HASHES = ['inicio', 'projetos', 'projetos/weather', 'projetos/retrosound', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'lixeira', 'sistema', 'lista'];
+const lang = page => page.getAttribute('html', 'lang');
+const toEnglish = page => page.click('.taskbar [data-lang="en"]');
+const missing = page => page.evaluate(async () => {
+  const { missingTranslations } = await import(new URL('js/core/i18n.js', location.href).href);
+  return [...missingTranslations];
+});
+
+/* Texto visível e nomes acessíveis que ainda parecem português. */
+const portuguese = page => page.evaluate(() => {
+  const NAMES = /Brasília|Português|\S+@gmail\.com/g;
+  const WORDS = /[ãõçâêô]|\b(?:não|você|para|com|abrir|projeto|projetos|vaga|estágio|sobre|uma|dos|das|fechar|buscar|voltar|código)\b/i;
+  const found = [];
+  const check = text => { if (WORDS.test(text.replace(NAMES, ''))) found.push(text.trim().slice(0, 80)); };
+  for (const el of document.querySelectorAll('body *')) {
+    if (!el.checkVisibility() || el.closest('[lang="pt-BR"]')) continue;
+    for (const node of el.childNodes) if (node.nodeType === 3) check(node.data);
+    for (const name of ['aria-label', 'title', 'placeholder', 'alt']) if (el.hasAttribute(name)) check(el.getAttribute(name));
+  }
+  return [...new Set(found)];
+});
+
+scenario('idioma: começa em português e troca na hora, sem recarregar nem perder as janelas', DESKTOP, '#contato', async page => {
+  assert.equal(await lang(page), 'pt-BR');
+  assert.equal(await page.getAttribute('.taskbar [data-lang="pt"]', 'aria-pressed'), 'true');
+  await page.evaluate(() => { window.sameVisit = true; });
+  await toEnglish(page);
+  assert.equal(await lang(page), 'en');
+  assert.equal(await page.getAttribute('.taskbar [data-lang="en"]', 'aria-pressed'), 'true');
+  assert.equal(await page.innerText('#win-contato .window-title'), 'Contact');
+  assert.match(await page.innerText('#win-contato .window-body'), /Copy e-mail/);
+  assert.equal(await page.getAttribute('.desktop-icon[data-app-id="projetos"]', 'aria-label'), 'Open Projects');
+  assert.match(await page.title(), /Interactive Portfolio/);
+  assert.equal(await page.locator('.os-window').count(), 2);
+  assert.equal(await page.evaluate(() => window.sameVisit), true);
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.lang), 'en', 'o foco fica no botão');
+  await page.click('.taskbar [data-lang="pt"]');
+  assert.equal(await lang(page), 'pt-BR');
+  assert.equal(await page.innerText('#win-contato .window-title'), 'Contato');
+  assert.equal(await page.getAttribute('.desktop-icon[data-app-id="projetos"]', 'aria-label'), 'Abrir Projetos');
+});
+
+scenario('idioma: a escolha vale após recarregar e na página do RiseUp', DESKTOP, '', async page => {
+  await toEnglish(page);
+  await page.reload();
+  assert.equal(await lang(page), 'en');
+  assert.equal(await page.innerText('.identity-goal strong'), 'Looking for an internship or junior role.');
+  await page.goto(pageUrl('riseup.html'));
+  assert.equal(await lang(page), 'en');
+  assert.match(await page.innerText('.case-content'), /What I built and reviewed/);
+  await page.click('[data-lang="pt"]');
+  assert.match(await page.innerText('.case-content'), /O que eu construí e revisei/);
+  await page.goto(pageUrl(''));
+  assert.equal(await lang(page), 'pt-BR');
+});
+
+scenario('idioma: um valor salvo inválido volta ao português', DESKTOP, '', async page => {
+  await page.evaluate(() => localStorage.setItem('davios-lang', 'xx'));
+  await page.reload();
+  assert.equal(await lang(page), 'pt-BR');
+  assert.equal(await page.getAttribute('.taskbar [data-lang="pt"]', 'aria-pressed'), 'true');
+});
+
+scenario('idioma: a tela interna aberta continua aberta', DESKTOP, '#projetos/weather', async page => {
+  await toEnglish(page);
+  assert.equal(await page.locator('#win-projetos [data-identity="weather"] .study-content').count(), 1);
+  assert.match(await page.innerText('#win-projetos .study-content'), /Only the latest request counts/);
+});
+
+for (const [code, terms] of [['pt', [['vinil', /RetroSound/], ['vinyl', /RetroSound/], ['weather', /Weather/], ['currículo', /Currículo/], ['skills', /Competências/]]],
+  ['en', [['vinyl', /RetroSound/], ['vinil', /RetroSound/], ['clima', /Weather/], ['resume', /résumé/i], ['competencias', /Skills/], ['light theme', /Light theme/], ['internship', /Contact/]]]]) {
+  scenario(`idioma: a busca encontra nos dois idiomas (${code})`, DESKTOP, '', async page => {
+    await page.click(`.taskbar [data-lang="${code}"]`);
+    for (const [text, expected] of terms) {
+      await page.keyboard.press('Control+k');
+      await page.fill('#cmdInput', text);
+      assert.match(await page.innerText('#cmdList'), expected, text);
+      await page.keyboard.press('Escape');
+    }
+    await page.keyboard.press('Control+k');
+    await page.fill('#cmdInput', 'retrosound');
+    await page.keyboard.press('Enter');
+    assert.equal(new URL(page.url()).hash, '#projetos/retrosound');
+  });
+}
+
+scenario('idioma: em inglês não sobra texto em português no computador', DESKTOP, '', async page => {
+  await toEnglish(page);
+  const found = {};
+  const inspect = async name => {
+    const texts = await portuguese(page);
+    if (texts.length) found[name] = texts;
+  };
+  for (const hash of HASHES) {
+    await page.evaluate(value => { location.hash = value; }, hash);
+    await inspect(hash);
+    await page.click('.os-window.is-focused [data-action="min"]');
+  }
+  await inspect('área de trabalho');
+  await page.click('#startBtn');
+  await inspect('menu');
+  await page.click('#clockBtn');
+  await inspect('relógio');
+  for (const text of ['', 'python', 'zzzz']) {
+    await page.keyboard.press('Control+k');
+    await page.fill('#cmdInput', text);
+    await inspect(`busca ${text}`);
+    await page.keyboard.press('Escape');
+  }
+  await page.click('.task-item[data-task-id="terminal"]');
+  for (const command of ['help', 'whoami', 'neofetch', 'ls', 'open', 'search', 'search zzzz', 'theme', 'lang', 'lang en', 'email', 'unknown', 'sudo hire']) {
+    await page.fill('.terminal-input', command);
+    await page.press('.terminal-input', 'Enter');
+  }
+  await page.click('.task-item[data-task-id="terminal"]');
+  await inspect('terminal');
+  assert.deepEqual(found, {});
+  assert.deepEqual(await missing(page), []);
+});
+
+scenario('idioma: no celular, troca pela barra do topo e não sobra português', PHONE, '', async page => {
+  await page.tap('.mobile-statusbar [data-lang="en"]');
+  assert.equal(await lang(page), 'en');
+  assert.deepEqual(await portuguese(page), []);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await page.goto(pageUrl('riseup.html'));
+  assert.deepEqual(await portuguese(page), []);
+  assert.deepEqual(await missing(page), []);
+});
+
+scenario('idioma: o terminal troca com o comando idioma', DESKTOP, '#terminal', async page => {
+  await page.keyboard.type('idioma en');
+  await page.keyboard.press('Enter');
+  assert.equal(await lang(page), 'en');
+  assert.match(await page.innerText('.terminal-output'), /Looking for an internship/);
+  assert.equal(await page.evaluate(() => document.activeElement.matches('.terminal-input')), true, 'dá para continuar digitando');
+});
+
+scenario('idioma: o resumo estático continua marcado como português', { ...DESKTOP }, '', async page => {
+  assert.equal(await page.getAttribute('#staticProfile', 'lang'), 'pt-BR');
+  await settled(page);
+});
+
+test('idioma: toda tradução tem texto e ainda é usada', async () => {
+  const flat = text => text.replace(/\s+/g, ' ');
+  const { en } = await import(pathToFileURL(path.join(ROOT, 'js/data/en.js')).href);
+  const files = fs.readdirSync(path.join(ROOT, 'js'), { recursive: true }).filter(name => name.endsWith('.js') && !name.endsWith('en.js')).map(name => path.join('js', name));
+  const source = ['index.html', 'riseup.html', ...files].map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');
+  // No HTML, & é &amp;.
+  const site = flat(source.replaceAll('&amp;', '&'));
+  for (const [key, value] of Object.entries(en)) {
+    assert.ok(value.trim(), `sem tradução: ${key}`);
+    assert.ok(site.includes(flat(key.replaceAll('&amp;', '&'))), `tradução sem uso: ${key}`);
+    // As lacunas {n} precisam ser as mesmas nos dois idiomas.
+    assert.deepEqual((value.match(/\{\w+\}/g) ?? []).sort(), (key.match(/\{\w+\}/g) ?? []).sort(), key);
+  }
+});
+
+runScenarios('Idioma');

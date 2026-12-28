@@ -1,5 +1,6 @@
 /** @import { App, AppId } from '../types' */
 import { closest, find } from '../core/dom.js';
+import { onLanguageChange, t } from '../core/i18n.js';
 import { mountThemePicker } from '../core/theme-picker.js';
 import { appIcon } from '../data/icons.js';
 import { showToast } from './feedback.js';
@@ -10,11 +11,14 @@ import { showToast } from './feedback.js';
  */
 export function createMenus({ apps, openApp, reboot }) {
   const list = find('#startMenuList');
-  list.innerHTML = apps.map(app => `
+  const renderList = () => {
+    list.innerHTML = apps.map(app => `
     <button type="button" class="start-menu-item" data-open-app="${app.id}">
-      ${appIcon(app)}<span><strong>${app.shortTitle}</strong><small>${app.description}</small></span>
+      ${appIcon(app)}<span><strong>${t(app.shortTitle)}</strong><small>${t(app.description)}</small></span>
     </button>
   `).join('');
+  };
+  renderList();
 
   const menus = [
     { button: find('#startBtn'), panel: find('#startMenu') },
@@ -49,7 +53,11 @@ export function createMenus({ apps, openApp, reboot }) {
     closeAll();
     reboot();
   });
-  mountThemePicker(find('#trayPopover [data-theme-picker]'), label => showToast(`Tema alterado: ${label}`));
+  const renderThemes = mountThemePicker(find('#trayPopover [data-theme-picker]'), label => showToast(t('Tema alterado: {label}', { label })));
+  onLanguageChange(() => {
+    renderList();
+    renderThemes();
+  });
 
   return {
     closeAll,

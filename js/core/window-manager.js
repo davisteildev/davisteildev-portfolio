@@ -222,6 +222,21 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
     render();
   }
 
+  /** Monta de novo o conteúdo de cada janela, na mesma posição, ordem, tela interna e rolagem. */
+  function remount() {
+    const scroller = /** @param {Win} win */ ({ frame }) => frame.body.querySelector('.window-body') ?? frame.body;
+    windows.forEach(win => {
+      const hadFocus = win.frame.body.contains(document.activeElement);
+      const { scrollTop } = scroller(win);
+      win.frame.renew();
+      win.view = mount(win.app, win.frame.body);
+      win.view?.show(win.param);
+      scroller(win).scrollTop = scrollTop;
+      if (hadFocus) focusInside(win);
+    });
+    render();
+  }
+
   function resetLayout() {
     rects.clear();
     windows.forEach(win => {
@@ -302,7 +317,7 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
   compactQuery.addEventListener('change', render);
 
   return {
-    open, close, closeExcept, minimize, toggleDesktop, focusNext, isCompact, getState, getLayout, restoreLayout, resetLayout,
+    open, close, closeExcept, minimize, toggleDesktop, focusNext, isCompact, getState, getLayout, restoreLayout, resetLayout, remount,
     /** @param {(state: DesktopState) => void} listener */
     subscribe(listener) {
       listeners.add(listener);

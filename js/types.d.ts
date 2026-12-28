@@ -4,6 +4,8 @@
 export type AppId = 'readme' | 'projetos' | 'riseup' | 'sobre' | 'competencias' | 'curriculo'
   | 'terminal' | 'contato' | 'lixeira' | 'sistema' | 'recrutador';
 
+export type Language = 'pt' | 'en';
+
 export type Tone = 'cobalt' | 'ipe' | 'terra' | 'mata' | 'ceu' | 'grafite';
 
 /* ---- Dados ---- */
@@ -79,6 +81,7 @@ export interface System {
   copyEmail(): Promise<void>;
   celebrate(): void;
   setTheme(id: string): void;
+  setLanguage(language: string): void;
   resetLayout(): void;
   search(text: string): SearchEntry[];
   openLightbox(src: string, title: string, description: string): void;
@@ -115,6 +118,8 @@ export interface SearchEntry {
   label: string;
   detail: string;
   keywords?: string;
+  /* Os mesmos textos no outro idioma: contam menos que os que estão à mostra. */
+  alt?: string;
   icon: string;
   tone: Tone;
   run(): void;

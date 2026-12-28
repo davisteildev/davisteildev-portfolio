@@ -1,8 +1,9 @@
 /* Animação opcional do botão "Reiniciar". Nunca roda ao carregar a página. */
 import { find } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { OS_VERSION } from '../data/profile.js';
 
-const LINES = ['Fechando janelas', 'Restaurando o layout padrão', `Iniciando o DaviOS ${OS_VERSION}`];
+const LINES = ['Fechando janelas', 'Restaurando o layout padrão', 'Iniciando o DaviOS {version}'];
 
 /** @param {() => void} onDone */
 export function playReboot(onDone) {
@@ -12,7 +13,7 @@ export function playReboot(onDone) {
   LINES.forEach((text, index) => {
     setTimeout(() => {
       const line = document.createElement('p');
-      line.textContent = text;
+      line.textContent = t(text, { version: OS_VERSION });
       overlay.append(line);
     }, index * 260);
   });

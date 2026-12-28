@@ -1,5 +1,6 @@
 /** @import { App, AppId } from '../types' */
 import { find } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { appIcon } from '../data/icons.js';
 
 /**
@@ -22,8 +23,7 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
     button.type = 'button';
     button.className = 'task-item';
     button.dataset.taskId = app.id;
-    button.title = app.shortTitle;
-    button.innerHTML = `${appIcon(app)}<span>${app.shortTitle}</span>`;
+    button.innerHTML = `${appIcon(app)}<span class="task-label"></span>`;
     button.addEventListener('click', () => {
       if (windowManager.getState().focusedId === app.id) windowManager.minimize(app.id);
       else openApp(app.id);
@@ -51,11 +51,14 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
       }
       const button = buttons.get(app.id) ?? createButton(app);
       const active = app.id === focusedId;
-      const status = !win ? '' : win.minimized ? ', minimizado' : active ? ', em uso' : ', aberto';
+      const title = t(app.shortTitle);
+      const status = !win ? '' : `, ${t(win.minimized ? 'minimizado' : active ? 'em uso' : 'aberto')}`;
+      button.title = title;
+      find('.task-label', button).textContent = title;
       button.classList.toggle('is-open', Boolean(win));
       button.classList.toggle('is-active', active);
       button.classList.toggle('is-minimized', Boolean(win?.minimized));
-      button.setAttribute('aria-label', app.shortTitle + status);
+      button.setAttribute('aria-label', title + status);
     }
   });
 

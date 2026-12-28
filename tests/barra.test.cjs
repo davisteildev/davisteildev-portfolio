@@ -66,6 +66,10 @@ scenario('modos: o botão acompanha a janela aberta por outro caminho', DESKTOP,
   assert.deepEqual(await pressed(page), ['interativo']);
 });
 
+scenario('modos: no computador, o modo leitura fica só na barra', DESKTOP, '', async page => {
+  assert.equal(await page.locator('.identity [data-quick-open="recrutador"]').isVisible(), false);
+});
+
 scenario('modos: no celular, o modo leitura abre a partir da tela inicial', PHONE, '', async page => {
   await page.tap('.identity [data-quick-open="recrutador"]');
   assert.equal(await front(page), 'recrutador');

@@ -1,3 +1,4 @@
+import { t } from '../core/i18n.js';
 import { connectRiseUpContent, renderRiseUpContent } from './riseup-content.js';
 
 /** @type {import('../types').App} */
@@ -17,8 +18,8 @@ export default {
   render(container, system) {
     container.innerHTML = `
       <div class="toolbar">
-        <span class="path">Projetos / RiseUp</span>
-        <span>Código privado</span>
+        <span class="path">${t('Projetos')} / RiseUp</span>
+        <span>${t('Código privado')}</span>
       </div>
       <div class="window-body">${renderRiseUpContent({ standalone: false })}</div>
     `;

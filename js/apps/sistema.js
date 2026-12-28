@@ -1,4 +1,5 @@
 import { find } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { mountThemePicker } from '../core/theme-picker.js';
 import { monogram } from '../data/icons.js';
 import { OS_VERSION } from '../data/profile.js';
@@ -24,25 +25,25 @@ export default {
           ${monogram}
           <div>
             <h3>DaviOS ${OS_VERSION}</h3>
-            <p class="text">HTML, CSS e JavaScript, sem framework.</p>
+            <p class="text">${t('HTML, CSS e JavaScript, sem framework.')}</p>
           </div>
         </div>
         <section>
-          <h3 class="heading">Tema</h3>
+          <h3 class="heading">${t('Tema')}</h3>
           <div class="theme-swatches" data-theme-picker></div>
         </section>
         <section class="desktop-only">
-          <h3 class="heading">Janelas</h3>
-          <p class="text">Posição e tamanho ficam salvos neste navegador. Arraste uma janela até a borda para encaixá-la.</p>
-          <button type="button" class="btn btn-sm" data-reset-layout>Restaurar layout padrão</button>
+          <h3 class="heading">${t('Janelas')}</h3>
+          <p class="text">${t('Posição e tamanho ficam salvos neste navegador. Arraste uma janela até a borda para encaixá-la.')}</p>
+          <button type="button" class="btn btn-sm" data-reset-layout>${t('Restaurar layout padrão')}</button>
         </section>
         <section class="desktop-only">
-          <h3 class="heading">Atalhos</h3>
+          <h3 class="heading">${t('Atalhos')}</h3>
           <ul class="rows shortcuts">
-            <li><kbd>Ctrl K</kbd><span>Buscar em tudo</span></li>
-            <li><kbd>F6</kbd><span>Alternar entre janelas</span></li>
-            <li><kbd>Esc</kbd><span>Fechar a janela em uso</span></li>
-            <li><kbd>Setas</kbd><span>Mover a janela, com o foco no ícone da barra de título. Com Shift, redimensionam.</span></li>
+            <li><kbd>Ctrl K</kbd><span>${t('Buscar em tudo')}</span></li>
+            <li><kbd>F6</kbd><span>${t('Alternar entre janelas')}</span></li>
+            <li><kbd>Esc</kbd><span>${t('Fechar a janela em uso')}</span></li>
+            <li><kbd>${t('Setas')}</kbd><span>${t('Mover a janela, com o foco no ícone da barra de título. Com Shift, redimensionam.')}</span></li>
           </ul>
         </section>
       </div>

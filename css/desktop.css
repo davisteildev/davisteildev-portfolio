@@ -358,7 +358,7 @@ kbd {
 }
 
 /* Só o aplicativo em uso mostra o nome */
-.task-item span:not(.app-icon) {
+.task-item .task-label {
   display: none;
 }
 
@@ -368,7 +368,7 @@ kbd {
   color: var(--ink);
 }
 
-.task-item.is-active span:not(.app-icon) {
+.task-item.is-active .task-label {
   display: inline;
 }
 
@@ -485,6 +485,47 @@ button.tray-clock:hover {
   transform: translateY(-2px);
 }
 
+.lang-switch {
+  display: flex;
+}
+
+.lang-switch button {
+  position: relative;
+  height: 38px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.lang-switch button:hover,
+.lang-switch button[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* O idioma em uso leva o mesmo traço do aplicativo em uso */
+.lang-switch button::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 7px;
+  right: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  scale: 0 1;
+  transition: scale 0.22s var(--ease-out);
+}
+
+.lang-switch button[aria-pressed="true"]::after {
+  scale: 1 1;
+}
+
 .bar-cv {
   display: inline-flex;
   align-items: center;
@@ -569,7 +610,7 @@ button.tray-clock {
 
 @media (max-width: 1140px) {
   .os-shell .bar-cv-verb,
-  .task-item.is-active span:not(.app-icon) {
+  .task-item.is-active .task-label {
     display: none;
   }
 
@@ -586,6 +627,20 @@ button.tray-clock {
 
   .taskbar-search {
     padding: 0 11px;
+  }
+}
+
+@media (max-width: 860px) {
+  .os-shell .taskbar {
+    gap: 6px;
+  }
+
+  .mode-switch button {
+    padding: 0 7px;
+  }
+
+  .taskbar .bar-link {
+    width: 34px;
   }
 }
 
@@ -1008,7 +1063,7 @@ button.tray-clock {
 
 /* Só no celular (css/mobile.css) */
 .mobile-statusbar,
-.mobile-only,
+.btn.mobile-only,
 .mobile-dock {
   display: none;
 }

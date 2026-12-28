@@ -185,4 +185,69 @@ scenario('idioma: em inglês, Tab completa os nomes que a ajuda mostra', DESKTOP
   }
 });
 
+/* Textos que existem no dicionário do outro idioma. Não depende de uma lista de
+   palavras e vale nos dois sentidos: inglês no modo PT também é erro. */
+const foreign = (page, language) => page.evaluate(async code => {
+  const { en } = await import(new URL('js/data/en.js', location.href).href);
+  const clean = text => text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const pairs = Object.entries(en).map(([key, value]) => [clean(key), clean(value)]);
+  const own = new Set(pairs.map(pair => pair[code === 'pt' ? 0 : 1]));
+  const other = new Set(pairs.map(pair => pair[code === 'pt' ? 1 : 0]).filter(text => !own.has(text)));
+  // "CV" vale nos dois idiomas.
+  other.delete('CV');
+  const found = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (!el.checkVisibility() || el.closest('[data-lang]')) continue;
+    const texts = [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.data);
+    texts.push(...['aria-label', 'title', 'placeholder', 'alt'].map(name => el.getAttribute(name) ?? ''));
+    found.push(...texts.map(clean).filter(text => other.has(text)));
+  }
+  return [...new Set(found)];
+}, language);
+
+for (const [name, options, bar, search] of [['computador', DESKTOP, '.taskbar', '.taskbar-search'], ['celular', PHONE, '.mobile-statusbar', '.mobile-dock [data-open-search]']]) {
+  for (const code of ['pt', 'en']) {
+    scenario(`idioma: nenhum texto do outro idioma (${name}, ${code})`, options, '', async page => {
+      await page.click(`${bar} [data-lang="${code}"]`);
+      const found = {};
+      const inspect = async place => {
+        const texts = await foreign(page, code);
+        if (texts.length) found[place] = texts;
+      };
+      await inspect('início');
+      for (const hash of HASHES) {
+        await page.evaluate(value => { location.hash = value; }, hash);
+        await inspect(hash);
+      }
+      await page.goto(pageUrl('riseup.html'));
+      await inspect('página do RiseUp');
+      // Sem as janelas da visita anterior, que cobririam a apresentação.
+      await page.evaluate(() => localStorage.removeItem('davios-layout'));
+      await page.goto(pageUrl(''));
+      await page.click('.identity [data-start-tour]');
+      for (let step = 1; step <= 4; step += 1) {
+        await inspect(`tour ${step}`);
+        await page.click('#tour [data-tour="next"]');
+      }
+      await page.goto('about:blank');
+      await page.goto(pageUrl(''));
+      for (const text of ['', 'riseup', 'skills', 'zzzz']) {
+        await page.click(search);
+        await page.fill('#cmdInput', text);
+        await inspect(`busca "${text}"`);
+        await page.keyboard.press('Escape');
+      }
+      assert.deepEqual(found, {});
+    });
+  }
+}
+
+scenario('idioma: em inglês, o RiseUp tem um nome só', DESKTOP, '#lista', async page => {
+  await toEnglish(page);
+  assert.doesNotMatch(await page.innerText('#win-recrutador'), /Padaria/);
+  await page.keyboard.press('Control+k');
+  await page.fill('#cmdInput', 'padaria');
+  assert.match(await page.innerText('#cmdList'), /RiseUp — Dona Cuca Bakery/);
+});
+
 runScenarios('Idioma');

@@ -39,7 +39,7 @@ export default {
           <div class="recruiter-projects">
             ${projects.map(project => `
               <article>
-                <h4>${esc(project.title)}</h4>
+                <h4>${esc(tName(project.title))}</h4>
                 <p class="meta">${t(project.kind === 'equipe' ? 'Em equipe' : 'Individual')} · ${esc(t(project.status))}</p>
                 <p class="text">${esc(t(project.summary))}</p>
                 <div class="actions">

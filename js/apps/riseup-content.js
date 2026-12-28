@@ -35,8 +35,8 @@ export function renderRiseUpContent({ standalone }) {
           <span class="tag">${esc(tName(r.period))}</span>
         </div>
         ${standalone
-          ? `<h1 class="case-hero-title">${esc(r.title)}</h1>`
-          : `<h3 class="case-hero-title">${esc(r.title)}</h3>`}
+          ? `<h1 class="case-hero-title">${esc(tName(r.title))}</h1>`
+          : `<h3 class="case-hero-title">${esc(tName(r.title))}</h3>`}
         <p class="case-subtitle">${esc(t(r.overview))}</p>
       </header>
 

@@ -27,7 +27,7 @@ const renderCard = project => `
     ${renderCover(project)}
     <div class="project-info">
       <p class="meta">${t(KIND[project.kind])} · ${esc(t(project.status))} · ${esc(tName(project.period))}</p>
-      <h3>${esc(project.title)}</h3>
+      <h3>${esc(tName(project.title))}</h3>
       <p class="text">${esc(t(project.summary))}</p>
       ${renderTags(project.tags)}
       <div class="actions">
@@ -65,7 +65,7 @@ const renderStudy = project => `
     <header class="study-hero">
       <div>
         <p class="meta">${t(KIND[project.kind])} · ${esc(tName(project.period))}</p>
-        <h3 tabindex="-1">${esc(project.title)}</h3>
+        <h3 tabindex="-1">${esc(tName(project.title))}</h3>
         <p>${esc(t(project.summary))}</p>
         <div class="actions">${renderLinks(project)}</div>
       </div>

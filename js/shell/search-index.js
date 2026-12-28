@@ -22,10 +22,10 @@ export function buildSearchIndex({ apps, openApp, openProject, startTour }) {
   return [
     ...projects.map(project => /** @type {SearchEntry} */ ({
       group: 'Projetos',
-      label: project.title,
+      label: tName(project.title),
       detail: t(project.summary),
       keywords: `${both(...project.tags, project.status)} projeto project ${project.kind}`,
-      alt: both(project.summary),
+      alt: both(project.title, project.summary),
       icon: project.id,
       tone: 'ipe',
       run: () => openProject(project.id)

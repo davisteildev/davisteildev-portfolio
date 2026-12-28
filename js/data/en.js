@@ -152,6 +152,8 @@ export const en = {
   'Lógica de programação na graduação': 'Programming logic at university',
   'Versionamento deste portfólio': 'Version control of this portfolio',
   'Curso do TIC em Trilhas / UCB e repositórios públicos': 'TIC em Trilhas / UCB course and public repositories',
+  'RiseUp — Padaria Dona Cuca': 'RiseUp — Dona Cuca Bakery',
+  'IA Skills Fest': 'AI Skills Fest',
   'RiseUp — Padaria Dona Cuca (Residência UCB + Porto Digital)': 'RiseUp — Dona Cuca Bakery (UCB + Porto Digital Residency)',
   'Integração da IA (Google Gemini) ao back-end em Python/FastAPI com banco MySQL, implementação do back-end em equipe e apoio na revisão e melhorias de segurança.': 'Integrated AI (Google Gemini) into the Python/FastAPI back-end with a MySQL database, built the back-end with the team and supported security review and improvements.',
   'Access — Residência Tecnológica UCB + Porto Digital (2º lugar / 10 finalistas)': 'Access — UCB + Porto Digital Technology Residency (2nd place / 10 finalists)',

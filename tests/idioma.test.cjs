@@ -174,4 +174,15 @@ test('idioma: toda tradução tem texto e ainda é usada', async () => {
   }
 });
 
+scenario('idioma: em inglês, Tab completa os nomes que a ajuda mostra', DESKTOP, '#terminal', async page => {
+  await page.click('.taskbar [data-lang="en"]');
+  const input = page.locator('#win-terminal input');
+  for (const [typed, expected] of [['pro', 'projects'], ['open w', 'open weather'], ['theme cl', 'theme claro'], ['abrir w', 'abrir weather']]) {
+    await input.fill(typed);
+    await input.press('Tab');
+    assert.equal((await input.inputValue()).trim(), expected);
+    await input.focus();
+  }
+});
+
 runScenarios('Idioma');

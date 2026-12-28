@@ -109,4 +109,22 @@ scenario('tour: no celular deitado, sobra a maior parte da tela para a página',
   }
 });
 
+scenario('tour: no celular, o leitor de tela alcança o cartão', PHONE, '', async page => {
+  const modal = () => page.getAttribute('.os-window.is-focused', 'aria-modal');
+  await page.tap('.identity [data-start-tour]');
+  assert.equal(await modal(), 'false', 'uma janela modal esconderia o cartão');
+  await page.tap('#tour [data-tour="close"]');
+  assert.equal(await modal(), 'true');
+});
+
+scenario('tour: o painel do relógio abre na frente do cartão', DESKTOP, '', async page => {
+  await page.click('#win-readme [data-start-tour]');
+  await page.click('button.tray-clock');
+  const hidden = await page.$$eval('.tray-popover button', els => els.filter(el => el.checkVisibility()).filter(el => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return !el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  }).map(el => el.textContent.trim()));
+  assert.deepEqual(hidden, []);
+});
+
 runScenarios('Tour guiado');

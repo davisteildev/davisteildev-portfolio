@@ -214,11 +214,13 @@ export function completeCommand(text) {
   const input = text.trimStart().toLowerCase();
   if (!input) return null;
 
-  let options = commands.flatMap(({ names, argumentOptions = [], freeArgument }) => {
-    const command = names.find(name => name.startsWith(input));
-    // Um nome por comando basta: "pro" sugere projetos, não projetos e projects.
+  let options = commands.flatMap(({ names, english, argumentOptions = [], freeArgument }) => {
+    // Um nome por comando basta, no idioma da ajuda: "pro" sugere projetos ou projects.
+    const known = getLanguage() === 'en' && english ? [english, ...names] : names;
+    const command = known.find(name => name.startsWith(input));
     if (command) return argumentOptions.length || freeArgument ? `${command} ` : command;
-    return argumentOptions.map(option => `${names[0]} ${option}`).filter(option => option.startsWith(input));
+    const typed = names.find(name => input.startsWith(`${name} `));
+    return argumentOptions.map(option => `${typed} ${option}`).filter(option => option.startsWith(input));
   });
   // Texto igual a um comando inteiro: nada a completar.
   if (options.includes(input)) options = options.filter(option => option !== input && option.trim() !== input);

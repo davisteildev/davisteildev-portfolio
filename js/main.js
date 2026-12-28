@@ -1,5 +1,5 @@
 /* Monta o DaviOS: liga aplicativos, janelas, endereços e interface. */
-/** @import { App, AppId, System } from './types' */
+/** @import { App, AppId, AppView, System } from './types' */
 import { renderAppError } from './apps/app-error.js';
 import { apps } from './apps/index.js';
 import { closest, find, findAll } from './core/dom.js';
@@ -46,10 +46,10 @@ const system = {
 };
 
 /* Um aplicativo com defeito mostra um aviso na própria janela, sem afetar os outros. */
-/** @type {(app: App, body: HTMLElement) => { show(param: string): void } | null} */
-function mount(app, body) {
+/** @type {(app: App, body: HTMLElement, kept?: string) => AppView | null} */
+function mount(app, body, kept) {
   try {
-    return app.render(body, system) || null;
+    return app.render(body, system, kept) || null;
   } catch (error) {
     console.error(`Falha ao abrir ${app.id}`, error);
     renderAppError(body, system);
@@ -57,12 +57,15 @@ function mount(app, body) {
   }
 }
 
+// Telas estreitas e celulares deitados: um aplicativo por vez, em tela cheia.
+// A mesma condição está em css/mobile.css.
+const compactQuery = matchMedia('(max-width: 767px), (max-height: 480px)');
+
 const windowManager = createWindowManager({
   layer: find('#windowLayer'),
-  // Telas estreitas e celulares deitados: um aplicativo por vez, em tela cheia.
-  // A mesma condição está em css/mobile.css.
-  compactQuery: matchMedia('(max-width: 767px), (max-height: 480px)'),
+  compactQuery,
   mount,
+  isModal: () => !tour.isOpen(), // o cartão do tour fica fora da janela
   requestClose: closeApp,
   fallbackFocus: (id, reason) => (reason === 'minimize' ? taskbar.getButton(id) : desktop.getIcon(id) ?? taskbar.getButton(id))
 });
@@ -82,7 +85,7 @@ const createIndex = () => createSearch(buildSearchIndex({ apps, openApp, openPro
 let search = createIndex();
 const palette = createPalette({ search: text => search(text), onOpen: menus.closeAll });
 
-const tour = createTour({ visit: visitOnTour, returnFocus: windowManager.focusCurrent });
+const tour = createTour({ visit: visitOnTour, onClose: windowManager.refresh, returnFocus: windowManager.focusCurrent });
 /** Janela que só está aberta por causa do tour. @type {AppId | null} */
 let tourWindow = null;
 
@@ -98,7 +101,8 @@ function visitOnTour(id, first) {
   const previous = tourWindow;
   windowManager.open(appById(id), { moveFocus: false, param: '' });
   tourWindow = wasOpen ? null : id;
-  if (previous && previous !== id) windowManager.close(previous);
+  if (windowManager.isCompact()) windowManager.closeExcept(id);
+  else if (previous && previous !== id) windowManager.close(previous);
   // O tour inteiro é uma entrada no histórico: no celular, Voltar sai dele de uma vez.
   router.record({ app: appById(id), param: '' }, { replace: !first });
 }
@@ -128,6 +132,7 @@ function goUp(id) {
 
 /** No celular, fechar equivale a Voltar; o roteador remove a janela em seguida. @param {AppId} id */
 function closeApp(id) {
+  if (windowManager.isCompact()) tour.close({ moveFocus: false });
   if (windowManager.isCompact() && router.canGoBackFrom(id)) {
     router.leave(id);
   } else {
@@ -155,10 +160,15 @@ function resetLayout() {
   showToast(t('Layout padrão restaurado'));
 }
 
+/** O layout salvo já foi lido. Antes disso, salvar apagaria o da última visita. */
+let sessionRead = false;
+
 /* Reabre as janelas da última visita. O layout salvo é do desktop: o celular
    não o usa nem o altera. */
 function restoreSession() {
-  const layout = windowManager.isCompact() ? null : loadLayout(apps.map(app => app.id));
+  if (windowManager.isCompact()) return false;
+  sessionRead = true;
+  const layout = loadLayout(apps.map(app => app.id));
   if (!layout) return false;
   windowManager.restoreLayout(layout, appById);
   // A apresentação nunca fica fora da primeira tela.
@@ -172,11 +182,20 @@ function keepSession() {
   const save = () => {
     clearTimeout(timer);
     timer = undefined;
-    if (!windowManager.isCompact()) saveLayout(windowManager.getLayout());
+    if (sessionRead && !windowManager.isCompact()) saveLayout(windowManager.getLayout());
   };
   windowManager.subscribe(() => { timer ??= setTimeout(save, 300); });
   addEventListener('pagehide', () => { if (timer) save(); });
 }
+
+/* A página abriu em tela estreita e só agora ficou larga: o que estava aberto
+   continua na frente do que volta da última visita. */
+compactQuery.addEventListener('change', () => {
+  if (sessionRead || windowManager.isCompact()) return;
+  const front = windowManager.getState().focusedId;
+  restoreSession();
+  if (front) windowManager.open(appById(front), { moveFocus: false });
+});
 
 onLanguageChange(() => {
   search = createIndex();
@@ -211,6 +230,8 @@ const reloaded = navigation?.type === 'reload';
 if (linked && !(restored && reloaded)) {
   if (!restored && !windowManager.isCompact()) windowManager.open(appById('readme'), { moveFocus: false });
   windowManager.open(linked.app, { param: linked.param });
+} else if (linked) {
+  windowManager.showInside(linked.app.id, linked.param);
 } else if (!restored) {
   openWelcome({ moveFocus: false });
 }

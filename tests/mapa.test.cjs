@@ -69,10 +69,12 @@ scenario('mapa: a linha passa por todas as paradas e se refaz com a janela', DES
       ramais: [...stage.querySelectorAll('.route-branch')].filter(el => el.checkVisibility()).length
     };
   });
-  assert.deepEqual(await measure(), { longe: [], fora: false, ramais: 4 });
+  assert.deepEqual(await measure(), { longe: [], fora: false, ramais: 5 });
   await page.focus('#win-mapa .win-grip');
   for (let i = 0; i < 25; i += 1) await page.keyboard.press('Shift+ArrowLeft');
   await page.waitForFunction(() => document.querySelector('#win-mapa .map-stage').dataset.shape === 'coluna');
+  // A linha é refeita no quadro seguinte ao da última mudança de tamanho.
+  await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
   assert.deepEqual(await measure(), { longe: [], fora: false, ramais: 0 });
 });
 

@@ -103,8 +103,8 @@ export default {
   width: 860,
   height: 580,
   flush: true,
-  render(container, system) {
-    let tag = '';
+  render(container, system, kept = '') {
+    let tag = kept;
 
     function showCards() {
       const list = tag ? projectsWith(tag) : projects;
@@ -136,6 +136,6 @@ export default {
     }
 
     show('');
-    return { show };
+    return { show, keep: () => tag };
   }
 };

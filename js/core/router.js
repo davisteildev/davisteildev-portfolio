@@ -16,10 +16,26 @@ export function createRouter(apps, onNavigate) {
     return app ? { app, param } : null;
   }
 
-  /* depth: quantas telas seguidas deste aplicativo estão no histórico. */
-  const depthOf = /** @param {AppId} id */ id => (history.state?.app === id ? Number(history.state.depth) || 1 : 0);
+  /* O que cada entrada do histórico guarda:
+     - depth: quantas telas seguidas deste aplicativo há até aqui
+     - landed: a primeira delas é o endereço de chegada, sem nada nosso antes
+     - fromMain: a entrada anterior é a tela principal do mesmo aplicativo */
+  const depthOf = /** @param {AppId} id */ id => {
+    if (history.state) return history.state.app === id ? Number(history.state.depth) || 1 : 0;
+    return current()?.app.id === id ? 1 : 0;
+  };
+  const isLanded = () => (history.state ? Boolean(history.state.landed) : current() !== null);
 
-  addEventListener('popstate', () => onNavigate(current()));
+  const cleanCurrent = () => history.replaceState(null, '', cleanUrl());
+
+  /** Fechando um aplicativo aberto pelo endereço de chegada, que perde o #. */
+  let leavingLanded = false;
+
+  addEventListener('popstate', () => {
+    if (leavingLanded) cleanCurrent();
+    leavingLanded = false;
+    onNavigate(current());
+  });
 
   return {
     current,
@@ -31,19 +47,32 @@ export function createRouter(apps, onNavigate) {
     record({ app, param }, { replace = false } = {}) {
       const target = `#${app.hash}${param ? `/${param}` : ''}`;
       if (location.hash === target) return;
-      if (replace) history.replaceState({ app: app.id, depth: 1 }, '', target);
-      else history.pushState({ app: app.id, depth: depthOf(app.id) + 1 }, '', target);
+      if (replace) {
+        history.replaceState({ app: app.id, depth: 1, landed: isLanded() }, '', target);
+        return;
+      }
+      const before = current();
+      const depth = depthOf(app.id);
+      history.pushState({
+        app: app.id,
+        depth: depth + 1,
+        landed: depth > 0 && isLanded(),
+        fromMain: before?.app === app && !before.param
+      }, '', target);
     },
-    /** Verdadeiro quando Voltar desfaz exatamente a abertura deste aplicativo. @param {AppId} id */
-    canGoBackFrom: id => depthOf(id) > 0,
+    /** Verdadeiro quando há uma tela nossa antes da abertura deste aplicativo, ou o endereço de chegada. @param {AppId} id */
+    canGoBackFrom: id => depthOf(id) > (isLanded() ? 1 : 0),
     /** Volta ao ponto anterior à abertura do aplicativo. @param {AppId} id */
-    leave: id => history.go(-depthOf(id)),
-    /** Verdadeiro quando a tela anterior é do mesmo aplicativo. @param {AppId} id */
-    canGoUpIn: id => depthOf(id) > 1,
+    leave(id) {
+      leavingLanded = isLanded();
+      history.go((leavingLanded ? 1 : 0) - depthOf(id));
+    },
+    /** Verdadeiro quando a tela anterior é a principal do mesmo aplicativo. @param {AppId} id */
+    canGoUpIn: id => depthOf(id) > 1 && Boolean(history.state?.fromMain),
     back: () => history.back(),
     /** @param {App} app */
     forget(app) {
-      if (current()?.app === app) history.replaceState(null, '', cleanUrl());
+      if (current()?.app === app) cleanCurrent();
     }
   };
 }

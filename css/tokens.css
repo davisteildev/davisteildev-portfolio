@@ -83,6 +83,7 @@
   --shadow-window-active: 0 28px 70px rgb(var(--shadow) / 0.7), 0 4px 14px rgb(var(--shadow) / 0.4);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --z-taskbar: 900;
+  --z-tour: 940;
   --z-menu: 950;
   --z-modal: 1100;
   --z-toast: 1200;

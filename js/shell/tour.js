@@ -7,10 +7,11 @@ import { tourSteps } from '../data/tour.js';
 
 /**
  * - visit(app, first): mostra o aplicativo da parada, sem levar o foco
+ * - onClose(): o cartão saiu da tela
  * - returnFocus(): devolve o foco à janela que ficou aberta
- * @param {{ visit(app: AppId, first: boolean): void, returnFocus(): void }} options
+ * @param {{ visit(app: AppId, first: boolean): void, onClose(): void, returnFocus(): void }} options
  */
-export function createTour({ visit, returnFocus }) {
+export function createTour({ visit, onClose, returnFocus }) {
   const card = find('#tour');
   const back = find('[data-tour="back"]', card);
   const next = find('[data-tour="next"]', card);
@@ -49,6 +50,7 @@ export function createTour({ visit, returnFocus }) {
     if (card.hidden) return false;
     card.hidden = true;
     document.documentElement.classList.remove('is-touring');
+    onClose();
     if (moveFocus) returnFocus();
     return true;
   }
@@ -68,5 +70,5 @@ export function createTour({ visit, returnFocus }) {
   });
   onLanguageChange(() => { if (!card.hidden) render(); });
 
-  return { start, close };
+  return { start, close, isOpen: () => !card.hidden };
 }

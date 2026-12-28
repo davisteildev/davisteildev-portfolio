@@ -1,6 +1,6 @@
 /* Fonte única do estado das janelas: abertas, ordem, foco, minimizada,
    maximizada e posição. A interface acompanha por subscribe(). */
-/** @import { App, AppId, DesktopState, Layout, Rect, SnapZone } from '../types' */
+/** @import { App, AppId, AppView, DesktopState, Layout, Rect, SnapZone } from '../types' */
 import { fitRect, initialRect, moveRect, resizeRect, snapRect, snapZone } from './geometry.js';
 import { canFocus } from './focus.js';
 import { createFrame } from './window-frame.js';
@@ -10,7 +10,7 @@ import { createFrame } from './window-frame.js';
  *   app: App,
  *   frame: ReturnType<typeof createFrame>,
  *   opener: Element | null,
- *   view: { show(param: string): void } | null,
+ *   view: AppView | null,
  *   param: string,
  *   rect: Rect | null,
  *   beforeSnap: Rect | null,
@@ -21,17 +21,19 @@ import { createFrame } from './window-frame.js';
 
 /**
  * - mount(app, body): monta o conteúdo do aplicativo
+ * - isModal(): em tela cheia, se a janela é a única coisa em uso
  * - requestClose(id): fechar pela interface passa por aqui, por causa do histórico
  * - fallbackFocus(id): elemento que recebe o foco quando a janela some
  * @param {{
  *   layer: HTMLElement,
  *   compactQuery: MediaQueryList,
- *   mount(app: App, body: HTMLElement): { show(param: string): void } | null,
+ *   mount(app: App, body: HTMLElement, kept?: string): AppView | null,
+ *   isModal(): boolean,
  *   requestClose(id: AppId): void,
  *   fallbackFocus(id: AppId, reason: 'minimize' | 'close'): HTMLElement | undefined
  * }} options
  */
-export function createWindowManager({ layer, compactQuery, mount, requestClose, fallbackFocus }) {
+export function createWindowManager({ layer, compactQuery, mount, isModal, requestClose, fallbackFocus }) {
   /** @type {Map<AppId, Win>} */
   const windows = new Map();
   /** Posição escolhida pela pessoa, mesmo com a janela fechada. @type {Map<AppId, Rect>} */
@@ -78,6 +80,7 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
         minimized: win.minimized,
         maximized: win.maximized,
         compact,
+        modal: compact && isModal(),
         zIndex: 10 + order.indexOf(id)
       });
     });
@@ -120,14 +123,19 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
       windows.set(app.id, win);
       layer.append(frame.el);
     }
-    if (param !== undefined && win.view) {
-      win.view.show(param);
-      win.param = param;
-    }
+    if (param !== undefined) showInside(app.id, param);
     activate(app.id);
     openCount += 1;
     if (moveFocus) focusInside(win);
     return win.param;
+  }
+
+  /** Muda a tela interna de uma janela aberta, sem trazê-la para a frente. @type {(id: AppId, param: string) => void} */
+  function showInside(id, param) {
+    const win = windows.get(id);
+    if (!win?.view?.show) return;
+    win.view.show(param);
+    win.param = param;
   }
 
   /** @param {AppId} id */
@@ -195,6 +203,7 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
     if (!win) return;
     const hadFocus = win.frame.el.contains(document.activeElement);
     windows.delete(id);
+    preview.hidden = true; // a janela pode fechar no meio de um arraste
     order = order.filter(other => other !== id);
     if (focusedId === id) focusedId = topVisible();
     win.frame.remove();
@@ -222,7 +231,7 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
     for (const { id, minimized, maximized } of layout.open) {
       open(findApp(id), { moveFocus: false });
       const win = windows.get(id);
-      if (win) Object.assign(win, { minimized: Boolean(minimized), maximized: Boolean(maximized) });
+      if (win) Object.assign(win, { rect: rects.get(id) ?? win.rect, minimized: Boolean(minimized), maximized: Boolean(maximized) });
     }
     focusedId = topVisible();
     render();
@@ -230,14 +239,14 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
 
   /** Monta de novo o conteúdo de cada janela, na mesma posição, ordem, tela interna e rolagem. */
   function remount() {
-    const scroller = /** @param {Win} win */ ({ frame }) => frame.body.querySelector('.window-body') ?? frame.body;
+    const scroller = /** @param {Win} win */ ({ frame }) => frame.body.querySelector('.window-body, [data-scroller]') ?? frame.body;
     windows.forEach(win => {
       const hadFocus = win.frame.body.contains(document.activeElement);
       const { scrollTop } = scroller(win);
       win.frame.renew();
-      win.view = mount(win.app, win.frame.body);
-      win.view?.show(win.param);
-      scroller(win).scrollTop = scrollTop;
+      win.view = mount(win.app, win.frame.body, win.view?.keep?.());
+      win.view?.show?.(win.param);
+      scroller(win).scrollTo({ top: scrollTop, behavior: 'instant' });
       if (hadFocus) focusInside(win);
     });
     render();
@@ -266,13 +275,14 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
 
     /** @param {Rect} rect */
     const apply = rect => {
+      if (windows.get(id) !== win) return;
       win.rect = rect;
       rects.set(id, rect);
       render();
     };
     /** @param {SnapZone | null} next */
     const suggest = next => {
-      zone = next;
+      zone = windows.get(id) === win ? next : null;
       preview.hidden = !zone;
       if (!zone) return;
       const rect = snapRect(zone, area());
@@ -323,7 +333,8 @@ export function createWindowManager({ layer, compactQuery, mount, requestClose, 
   compactQuery.addEventListener('change', render);
 
   return {
-    open, close, closeExcept, minimize, toggleDesktop, focusNext, focusCurrent, isCompact, getState, getLayout, restoreLayout, resetLayout, remount,
+    open, showInside, close, closeExcept, minimize, toggleDesktop, focusNext, focusCurrent, isCompact, getState, getLayout, restoreLayout, resetLayout, remount,
+    refresh: render,
     /** @param {(state: DesktopState) => void} listener */
     subscribe(listener) {
       listeners.add(listener);

@@ -41,6 +41,8 @@ function scenario(name, options, url, run) {
   scenarios.push([name, async () => {
     const context = await browser.newContext(options);
     context.setDefaultTimeout(10000);
+    // Com todos os arquivos de teste rodando juntos, abrir a página pode demorar.
+    context.setDefaultNavigationTimeout(30000);
     const problems = [];
     await context.route(u => !u.href.startsWith(base), route => {
       problems.push(`pedido externo: ${route.request().url()}`);

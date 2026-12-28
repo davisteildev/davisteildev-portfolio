@@ -28,4 +28,7 @@ export const findAll = (selector, root = document) => [...root.querySelectorAll(
  */
 export const closest = (event, selector) => (event.target instanceof Element ? event.target.closest(selector) : null);
 
+/** checkVisibility não existe em Safari anterior ao 17.4. @param {Element} el */
+export const isVisible = el => (typeof el.checkVisibility === 'function' ? el.checkVisibility() : el.getClientRects().length > 0);
+
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

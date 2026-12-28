@@ -598,7 +598,7 @@
   position: fixed;
   right: 18px;
   bottom: calc(var(--taskbar-h) + 18px);
-  z-index: 960;
+  z-index: var(--z-tour);
   width: min(372px, calc(100vw - 24px));
   padding: 18px;
   border: 1px solid var(--accent);
@@ -662,6 +662,7 @@
     right: 0;
     bottom: 0;
     left: 0;
+    z-index: calc(var(--z-menu) + 1); /* aqui as janelas ocupam a camada dos menus */
     width: auto;
     padding: 14px 16px max(14px, env(safe-area-inset-bottom));
     border-width: 1px 0 0;

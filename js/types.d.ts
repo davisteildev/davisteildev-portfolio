@@ -148,8 +148,15 @@ export interface App {
   startMaximized?: boolean;
   position?(areaWidth: number, areaHeight: number, width: number, height: number): { left: number; top: number };
   onFocus?(el: HTMLElement, context: { compact: boolean }): void;
-  /* Monta o conteúdo. Quem tem telas internas devolve show(param). */
-  render(container: HTMLElement, system: System): void | { show(param: string): void };
+  /* Monta o conteúdo. kept é o que keep() devolveu antes de montar de novo. */
+  render(container: HTMLElement, system: System, kept?: string): void | AppView;
+}
+
+export interface AppView {
+  /* Mostra uma tela interna. */
+  show?(param: string): void;
+  /* Uma escolha de quem visita que deve sobreviver à troca de idioma. */
+  keep?(): string;
 }
 
 export interface Route { app: App; param: string }

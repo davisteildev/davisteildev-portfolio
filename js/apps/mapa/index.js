@@ -187,7 +187,7 @@ export default {
   width: 1180,
   height: 720,
   flush: true,
-  render(container, system) {
+  render(container, system, kept = domains[0].id) {
     container.innerHTML = `
       <div class="map-layout">
         <nav class="map-index" aria-label="${t('Paradas do mapa')}">
@@ -197,7 +197,7 @@ export default {
             `).join('')}
           </ol>
         </nav>
-        <div class="map-scroll">
+        <div class="map-scroll" data-scroller>
           <div class="map-stage">
             <svg class="map-routes" aria-hidden="true">
               ${projects.flatMap(project => project.domains.map(domain => `<path class="route-branch" data-from="${esc(project.id)}" data-to="${domain}" data-domains="${domain}"/>`)).join('')}
@@ -231,7 +231,7 @@ export default {
       findAll('[data-domains]', stage).forEach(el => el.classList.toggle(el.matches('path') ? 'is-active' : 'is-lit', (el.dataset.domains ?? '').split(' ').includes(domain.id)));
       find('.domain-panel', stage).innerHTML = renderDomainPanel(domain);
     }
-    pick(domains[0].id);
+    pick(kept);
 
     /* ---- Índice: leva à parada e acompanha a rolagem ---- */
 
@@ -276,5 +276,6 @@ export default {
     });
 
     new ResizeObserver(() => drawRoutes(stage)).observe(stage);
+    return { keep: () => stage.dataset.domain ?? '' };
   }
 };

@@ -2,7 +2,7 @@
    Só relata intenções; quem decide o estado é window-manager.js. */
 /** @import { App, Rect } from '../types' */
 import { appIcon, icons } from '../data/icons.js';
-import { closest, find, findAll, reducedMotion } from './dom.js';
+import { isVisible, closest, find, findAll, reducedMotion } from './dom.js';
 import { t } from './i18n.js';
 
 const DIRECTIONS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
@@ -139,8 +139,8 @@ export function createFrame(app, on) {
       body.replaceWith(next);
       body = next;
     },
-    /** @param {{ rect: Rect | null, focused: boolean, minimized: boolean, maximized: boolean, compact: boolean, zIndex: number }} state */
-    update({ rect, focused, minimized, maximized, compact, zIndex }) {
+    /** @param {{ rect: Rect | null, focused: boolean, minimized: boolean, maximized: boolean, compact: boolean, modal: boolean, zIndex: number }} state */
+    update({ rect, focused, minimized, maximized, compact, modal, zIndex }) {
       if (rect) {
         el.style.left = `${rect.left}px`;
         el.style.top = `${rect.top}px`;
@@ -152,7 +152,7 @@ export function createFrame(app, on) {
       el.classList.toggle('is-minimized', minimized);
       el.classList.toggle('is-maximized', maximized);
       el.inert = minimized;
-      el.setAttribute('aria-modal', String(compact));
+      el.setAttribute('aria-modal', String(modal));
       grip.disabled = compact || maximized;
       const title = t(app.title);
       if (maximized) name(maxButton, t('Restaurar {title}', { title }), t('Restaurar'));
@@ -160,7 +160,7 @@ export function createFrame(app, on) {
     },
     /* A janela já saiu do estado: aqui só termina a animação de saída. */
     remove() {
-      if (reducedMotion() || !el.checkVisibility()) {
+      if (reducedMotion() || !isVisible(el)) {
         el.remove();
         return;
       }

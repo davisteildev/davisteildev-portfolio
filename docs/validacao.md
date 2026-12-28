@@ -18,6 +18,12 @@
 - Com movimento reduzido, cada mudança de estilo ainda criava transições curtíssimas em toda a página.
 - No celular deitado, o cartão do tour cobria metade da tela.
 - Em 768 px, o botão Mostrar área de trabalho saía da tela com o novo ícone na barra.
+- Recarregar um estudo de caso mostrava a pasta de projetos.
+- Abrir o site em uma janela estreita e depois ampliar apagava o layout salvo.
+- O botão de voltar à pasta podia abrir outro estudo de caso.
+- No celular, quem chegava por link direto precisava fechar Projetos duas vezes.
+- Em Safari anterior ao 17.4, janelas não fechavam e menus não abriam. A correção foi testada em Chromium sem a função que falta, não em um Safari antigo.
+- A prévia do encaixe ficava na tela se a janela fechasse durante o arraste.
 - O índice do mapa podia marcar a parada errada se a rolagem engasgasse.
 
 ### Testes

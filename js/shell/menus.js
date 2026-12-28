@@ -1,5 +1,5 @@
 /** @import { App, AppId } from '../types' */
-import { closest, find } from '../core/dom.js';
+import { isVisible, closest, find } from '../core/dom.js';
 import { onLanguageChange, t } from '../core/i18n.js';
 import { mountThemePicker } from '../core/theme-picker.js';
 import { appIcon } from '../data/icons.js';
@@ -34,7 +34,7 @@ export function createMenus({ apps, openApp, reboot }) {
 
   for (const menu of menus) {
     menu.button.addEventListener('click', () => {
-      const willOpen = !menu.panel.checkVisibility();
+      const willOpen = !isVisible(menu.panel);
       closeAll();
       setOpen(menu, willOpen);
       if (willOpen) find('button', menu.panel).focus();

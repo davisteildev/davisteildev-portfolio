@@ -132,3 +132,13 @@ test('encaixe: bordas e cantos escolhem a área certa', async () => {
   assert.equal(a.width, b.width);
   assert.ok(a.left >= 0 && a.left + a.width <= b.left && b.left + b.width <= area.width, 'lado a lado, sem sobrepor');
 });
+
+test('áreas: toda tecnologia usada em um projeto tem esse projeto na área', async () => {
+  const [{ domains, inDomain }, { projects, projectsWith }] = await Promise.all([load('data/domains.js'), load('data/projects.js')]);
+  for (const { id, skills } of domains) {
+    for (const skill of skills.filter(name => projectsWith(name).length)) {
+      const shown = inDomain(projects, id);
+      assert.ok(projectsWith(skill).some(project => shown.includes(project)), `${id}: ${skill} sem projeto`);
+    }
+  }
+});

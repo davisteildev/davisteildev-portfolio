@@ -12,7 +12,7 @@ export const projects = [
     kind: 'equipe',
     status: 'Código privado',
     period: 'ago – dez 2026',
-    domains: ['backend', 'qualidade'],
+    domains: ['backend', 'frontend', 'qualidade'],
     summary: 'Plataforma de gestão com módulos de vendas, estoque, clientes, financeiro e relatórios com IA. Atuei na integração do Google Gemini com FastAPI e MySQL, no apoio geral ao back-end e na revisão de segurança.',
     tags: ['Python', 'FastAPI', 'APIs REST', 'MySQL', 'SQL', 'Google Gemini', 'React', 'TypeScript', 'Pytest', 'Testes de integração', 'Revisão de segurança'],
     links: { page: 'riseup.html' },

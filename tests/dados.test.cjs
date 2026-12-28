@@ -3,10 +3,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
-const load = name => import(path.join(ROOT, 'js', name));
+const load = name => import(pathToFileURL(path.join(ROOT, 'js', name)).href);
 const filled = value => typeof value === 'string' && value.trim() !== '';
 
 /* Largura e altura no cabeçalho de um .webp (formato VP8). */

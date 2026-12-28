@@ -40,6 +40,7 @@ const scenarios = [];
 function scenario(name, options, url, run) {
   scenarios.push([name, async () => {
     const context = await browser.newContext(options);
+    context.setDefaultTimeout(10000);
     const problems = [];
     await context.route(u => !u.href.startsWith(base), route => {
       problems.push(`pedido externo: ${route.request().url()}`);

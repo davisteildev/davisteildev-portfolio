@@ -4,12 +4,14 @@ import { applyTheme, getTheme } from './core/preferences.js';
 import { startClock } from './shell/clock.js';
 import { copyEmail } from './shell/feedback.js';
 import { createLightbox } from './shell/lightbox.js';
+import { mountQuickLinks } from './shell/quick-links.js';
 import { paintWallpaper } from './shell/wallpaper.js';
 import { find } from './core/dom.js';
 
 applyTheme(getTheme());
 paintWallpaper(find('.wallpaper'));
 startClock();
+mountQuickLinks();
 
 const lightbox = createLightbox();
 const host = find('#riseupStandalone');

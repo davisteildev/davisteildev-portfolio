@@ -9,16 +9,27 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex: 0 0 38px;
-    padding: 0 16px;
+    flex: 0 0 54px;
+    padding: 0 10px 0 16px;
     background: var(--taskbar-bg);
     border-bottom: 1px solid var(--window-border);
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
   }
 
   .mobile-statusbar-brand {
-    font-size: 15px;
+    font-size: 17px;
+  }
+
+  .bar-link {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bar-cv {
+    height: 44px;
+  }
+
+  .mobile-only {
+    display: inline-flex;
   }
 
   .desktop {
@@ -65,6 +76,10 @@
     border-color: #fff;
     background: transparent;
     color: #fff;
+  }
+
+  .identity .mobile-only {
+    flex-basis: 100%;
   }
 
   .identity .btn-primary {

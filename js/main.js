@@ -13,7 +13,9 @@ import { createDesktop } from './shell/desktop.js';
 import { celebrate, copyEmail, showToast } from './shell/feedback.js';
 import { createLightbox } from './shell/lightbox.js';
 import { createMenus } from './shell/menus.js';
+import { createModeSwitch } from './shell/mode-switch.js';
 import { createPalette } from './shell/palette.js';
+import { mountQuickLinks } from './shell/quick-links.js';
 import { playReboot } from './shell/reboot.js';
 import { buildSearchIndex } from './shell/search-index.js';
 import { createTaskbar } from './shell/taskbar.js';
@@ -28,6 +30,7 @@ const appById = /** @param {AppId} id */ id => {
 applyTheme(getTheme()); // troca um valor salvo inválido e ajusta a cor do navegador
 paintWallpaper(find('.wallpaper'));
 startClock();
+mountQuickLinks();
 
 const lightbox = createLightbox();
 
@@ -69,6 +72,7 @@ const router = createRouter(apps, route => {
 
 const desktop = createDesktop({ apps, windowManager, openApp });
 const taskbar = createTaskbar({ apps, windowManager, openApp, closeApp });
+createModeSwitch({ windowManager, openApp, closeApp });
 const menus = createMenus({ apps, openApp, reboot: () => playReboot(restart) });
 const search = createSearch(buildSearchIndex({ apps, openApp, openProject }));
 const palette = createPalette({ search, onOpen: menus.closeAll });

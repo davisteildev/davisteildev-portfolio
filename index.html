@@ -43,8 +43,7 @@
     <!-- Barra de status, só no celular -->
     <header class="mobile-statusbar" aria-label="Barra de status">
       <span class="mobile-statusbar-brand"><svg class="ds-mark" viewBox="0 0 640 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="60"><path d="M30 30H110A120 120 0 0 1 110 270H30Z"/><path d="M500 30H380A60 60 0 0 0 380 150H440A60 60 0 0 1 440 270H320"/></g><circle class="ds-dot" cx="590" cy="268" r="32"/></svg></span>
-      <span class="status"><i class="status-dot" aria-hidden="true"></i> Disponível para estágio e júnior</span>
-      <span data-clock-time>--:--</span>
+      <div class="quick-links" data-quick-links></div>
     </header>
 
     <main class="desktop" id="desktop" aria-label="Área de trabalho de Davi Steil">
@@ -57,6 +56,7 @@
         <div class="actions">
           <button type="button" class="btn btn-primary" data-quick-open="projetos">Ver projetos</button>
           <button type="button" class="btn" data-quick-copy>Copiar e-mail</button>
+          <button type="button" class="btn mobile-only" data-quick-open="recrutador">Modo leitura</button>
         </div>
       </section>
 
@@ -69,7 +69,11 @@
       <button type="button" class="taskbar-search" data-open-search aria-label="Buscar projetos, tecnologias e ações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Buscar projeto ou tecnologia</span><kbd>Ctrl K</kbd></button>
       <div class="taskbar-apps" id="taskbarApps" role="group" aria-label="Aplicativos e janelas"></div>
       <div class="taskbar-right">
-        <button type="button" class="tray-btn" data-quick-open="recrutador" title="Tudo em uma página, para leitura rápida">Modo Recrutador</button>
+        <div class="mode-switch" role="group" aria-label="Modo de visualização">
+          <button type="button" data-mode="interativo" aria-pressed="true" title="Área de trabalho com janelas">Interativo</button>
+          <button type="button" data-mode="leitura" aria-pressed="false" title="Modo Recrutador: tudo em uma página, para leitura rápida">Leitura</button>
+        </div>
+        <div class="quick-links" data-quick-links></div>
         <button type="button" class="tray-clock" id="clockBtn" aria-expanded="false" aria-controls="trayPopover" title="Hora de Brasília e temas">
           <strong data-clock-time>--:--</strong>
           <span data-clock-date>--/--/----</span>

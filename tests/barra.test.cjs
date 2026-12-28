@@ -43,7 +43,7 @@ scenario('barra: tudo cabe na tela, sem sobrepor, do notebook ao monitor grande'
         fora: boxes.filter(box => box.left < 0 || box.right > innerWidth + 0.5).map(box => box.name),
         sobre: boxes.slice(1).filter((box, i) => box.left < boxes[i].right - 0.5).map(box => box.name),
         // Os aplicativos fixos continuam à mostra, sem precisar rolar a barra.
-        apps: document.querySelector('.taskbar-apps').clientWidth >= 200
+        apps: (el => el.scrollWidth <= el.clientWidth)(document.querySelector('.taskbar-apps'))
       };
     });
     assert.deepEqual(found, { fora: [], sobre: [], apps: true }, `${width}px`);

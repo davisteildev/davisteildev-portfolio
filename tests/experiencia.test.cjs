@@ -206,4 +206,26 @@ scenario('movimento reduzido: abrir e minimizar são imediatos', { ...DESKTOP, r
   assert.equal(await page.locator('#win-contato').count(), 0);
 });
 
+scenario('entrada: ícones e apresentação chegam em sequência e não ficam presos à animação', DESKTOP, '', async page => {
+  const entering = await page.evaluate(() => document.getAnimations().filter(item => item.animationName === 'arriveUp').length);
+  assert.ok(entering >= 10, String(entering));
+  await settled(page);
+  assert.deepEqual(await page.$$eval('.desktop-icon', els => els.filter(el => getComputedStyle(el).transform !== 'none').length), 0);
+});
+
+scenario('entrada: com movimento reduzido, tudo já está no lugar', { ...DESKTOP, reducedMotion: 'reduce' }, '#mapa', async page => {
+  await page.waitForFunction(() => document.getAnimations().every(item => item.playState !== 'running'));
+  assert.equal(await page.$$eval('body *', els => els.filter(el => getComputedStyle(el).transitionProperty !== 'none').length), 0);
+});
+
+scenario('enquadramento: em tela baixa, os ícones cabem em duas colunas', DESKTOP, '', async page => {
+  for (const [width, height] of [[1366, 768], [1366, 690], [1366, 650], [1366, 625], [1280, 585]]) {
+    await page.setViewportSize({ width, height });
+    const columns = await page.$$eval('.desktop-icon', els => new Set(els.map(el => el.offsetLeft)).size);
+    assert.equal(columns, 2, `${width}x${height}`);
+    const cut = await page.$$eval('.desktop-icon', els => els.filter(el => el.scrollHeight > el.clientHeight + 1).map(el => el.innerText));
+    assert.deepEqual(cut, [], `${width}x${height}`);
+  }
+});
+
 runScenarios('Experiência');

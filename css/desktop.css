@@ -226,8 +226,25 @@ body.os-mode {
   overflow-wrap: anywhere;
 }
 
-/* Notebook com pouca altura útil: os dez ícones em duas colunas */
-@media (max-height: 680px) and (min-width: 768px) {
+/* Chegada: ícones e apresentação sobem em sequência, uma vez. Só o deslocamento
+   é animado: o texto nunca fica transparente. */
+.desktop-icon,
+.identity > * {
+  animation: arriveUp 0.5s var(--ease-out) backwards;
+}
+
+.desktop-icon:nth-child(2),
+.identity > :nth-child(2) { animation-delay: 0.03s; }
+.desktop-icon:nth-child(3),
+.identity > :nth-child(3) { animation-delay: 0.06s; }
+.desktop-icon:nth-child(4),
+.identity > :nth-child(n + 4) { animation-delay: 0.09s; }
+.desktop-icon:nth-child(5) { animation-delay: 0.12s; }
+.desktop-icon:nth-child(6) { animation-delay: 0.15s; }
+.desktop-icon:nth-child(n + 7) { animation-delay: 0.18s; }
+
+/* Notebook com pouca altura útil: os doze ícones em duas colunas */
+@media (max-height: 700px) and (min-width: 768px) {
   .desktop-icons {
     grid-template-rows: repeat(auto-fill, 86px);
   }
@@ -239,6 +256,27 @@ body.os-mode {
 
   .desktop-icon .app-icon {
     font-size: 42px;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 768px) {
+  .desktop-icons {
+    grid-template-rows: repeat(auto-fill, 74px);
+    gap: 3px 4px;
+  }
+
+  .desktop-icon {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .desktop-icon .app-icon {
+    font-size: 34px;
+  }
+
+  .desktop-icon-label {
+    font-size: 0.75rem;
+    line-height: 1.15;
   }
 }
 
@@ -272,6 +310,16 @@ body.os-mode {
 
 .start-button .ds-dot {
   fill: var(--ipe);
+}
+
+.start-button .ds-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.start-button:hover .ds-dot {
+  transform: translateY(-60px);
 }
 
 .start-button:hover,
@@ -399,6 +447,7 @@ kbd {
 
 .taskbar-right {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 4px;
   height: 100%;
@@ -647,6 +696,14 @@ button.tray-clock {
 
   .taskbar .bar-link {
     width: 34px;
+  }
+
+  .taskbar .taskbar-apps {
+    gap: 0;
+  }
+
+  .taskbar .task-item {
+    padding: 0 5px;
   }
 }
 
@@ -1085,6 +1142,12 @@ button.tray-clock {
   from {
     opacity: 0;
     transform: translateY(-12px);
+  }
+}
+
+@keyframes arriveUp {
+  from {
+    transform: translateY(18px);
   }
 }
 

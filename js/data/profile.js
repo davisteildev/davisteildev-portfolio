@@ -1,7 +1,7 @@
 /* Perfil público. Não inclua telefone, tokens nem credenciais, nem tecnologia
    que não tenha sido usada: tests/dados.test.cjs confere. */
 
-export const OS_VERSION = '3.0';
+export const OS_VERSION = '4.0';
 
 export const profile = {
   name: 'Davi Steil',

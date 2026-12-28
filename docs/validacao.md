@@ -1,5 +1,34 @@
 # Registro de validação
 
+## Ciclo 8: auditoria da versão 4 (28/12/2026)
+
+### Como foi feita
+
+- Uma sonda à parte dos testes abriu o site em quatro telas (1366×768, 1024×768, 390×844 e 844×390), nos dois idiomas e nos cinco temas: 1.720 estados, com todos os aplicativos, mapa, tour, menus e busca.
+- Procurou erro de console, arquivo ausente, pedido externo, rolagem lateral, texto cortado, controle sem nome ou coberto, texto do outro idioma, contraste e animação com movimento reduzido.
+- Boa parte das capturas foi revista em miniatura, em Obsidiana (português) e Claro (inglês). Dos outros três temas, só telas avulsas foram vistas; neles, a garantia vem do contraste medido.
+
+### Problemas corrigidos
+
+- Em inglês, a barra cortava aplicativos em 1024 px e o nome do aplicativo em uso em 1366 px. O teste só media em português.
+- Com movimento reduzido, menus, busca e janelas ainda passavam um quadro transparentes. Agora surgem prontos.
+- Em inglês, o RiseUp aparecia com dois nomes ("Padaria Dona Cuca" e "Dona Cuca Bakery"), e um curso ficava como "IA Skills Fest".
+- No celular deitado, o nome de uma área do mapa quebrava em três linhas.
+- No celular, os atalhos do terminal rolavam para o lado. Agora quebram a linha.
+
+### Testes
+
+- O contraste no celular cobria só a tela inicial e a página do RiseUp. Agora cobre todos os aplicativos, as quatro paradas do tour e a busca. O número das paradas do mapa também entrou na medição.
+- O idioma é conferido pelo dicionário inteiro e nos dois sentidos: inglês no modo PT também é erro.
+- A barra é medida nos dois idiomas e com vários aplicativos abertos.
+- Qualquer erro no console reprova o teste. Antes, só violação de CSP reprovava.
+- A espera dos testes agora inclui a rolagem suave. Sem isso, o contraste podia ser medido no meio da troca de cor de uma parada do mapa, e o teste falhava de vez em quando.
+
+### Limitações
+
+- As mesmas do ciclo anterior.
+- A sonda não faz parte do repositório. O que ela achou virou teste.
+
 ## Ciclo 7: mapa, tour, inglês e Laboratório (28/12/2026)
 
 ### Feito

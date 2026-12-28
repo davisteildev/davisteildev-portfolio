@@ -28,7 +28,7 @@ scenario('desktop: a tela inicial mostra só o LEIA-ME', DESKTOP, '', async page
 });
 
 for (const [hash, id] of [['projetos', 'projetos'], ['riseup', 'riseup'], ['sobre', 'sobre'], ['curriculo', 'curriculo'],
-  ['terminal', 'terminal'], ['contato', 'contato'], ['competencias', 'competencias'], ['lixeira', 'lixeira'], ['lista', 'recrutador'], ['sistema', 'sistema'], ['inicio', 'readme']]) {
+  ['terminal', 'terminal'], ['contato', 'contato'], ['competencias', 'competencias'], ['laboratorio', 'laboratorio'], ['lixeira', 'lixeira'], ['lista', 'recrutador'], ['sistema', 'sistema'], ['inicio', 'readme']]) {
   scenario(`desktop: link direto #${hash} abre à frente`, DESKTOP, `#${hash}`, async page => {
     assert.equal(await front(page), id);
     assert.equal(await focusOwner(page), `janela:${id}`);
@@ -157,7 +157,7 @@ scenario('desktop: a janela respeita o tamanho mínimo e nunca sai do alcance', 
   assert.ok(box.x <= 1366 - 140 && box.y + 40 <= bar.y);
 });
 
-for (const hash of ['inicio', 'projetos', 'projetos/weather', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'lixeira', 'sistema']) {
+for (const hash of ['inicio', 'projetos', 'projetos/weather', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema']) {
   scenario(`desktop: #${hash} não corta conteúdo na largura mínima`, DESKTOP, `#${hash}`, async page => {
     await page.focus('.os-window.is-focused .win-grip');
     for (let i = 0; i < 25; i += 1) await page.keyboard.press('Shift+ArrowLeft');
@@ -291,7 +291,7 @@ scenario('celular: link direto fecha para a tela inicial', PHONE, '#contato', as
   assert.equal(new URL(page.url()).hash, '');
 });
 
-for (const hash of ['', '#inicio', '#projetos', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#lixeira', '#lista', '#sistema']) {
+for (const hash of ['', '#inicio', '#projetos', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#laboratorio', '#lixeira', '#lista', '#sistema']) {
   scenario(`celular ${hash || 'início'}: toque de 44 px, texto de 12 px e sem rolagem lateral`, { ...PHONE, viewport: { width: 360, height: 740 } }, hash, async page => {
     const found = await page.evaluate(() => {
       const visible = el => el.checkVisibility() && !el.closest('[inert]') && !el.matches('.skip-link, :disabled');
@@ -310,7 +310,7 @@ for (const hash of ['', '#inicio', '#projetos', '#projetos/weather', '#projetos/
 /* A fonte de reserva muda com o sistema; letras mais largas não podem cortar o conteúdo. */
 scenario('celular: letras mais largas não criam rolagem lateral', { ...PHONE, bypassCSP: true, viewport: { width: 360, height: 740 } }, '', async page => {
   const problems = [];
-  for (const hash of ['', '#inicio', '#projetos', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#lixeira', '#lista', '#sistema']) {
+  for (const hash of ['', '#inicio', '#projetos', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#laboratorio', '#lixeira', '#lista', '#sistema']) {
     await page.goto('about:blank');
     await page.goto(pageUrl(hash));
     await page.addStyleTag({ content: '* { letter-spacing: 0.08em !important; }' });
@@ -422,6 +422,20 @@ scenario('terminal: setas percorrem o histórico nos dois sentidos', DESKTOP, '#
   assert.deepEqual([await press('ArrowDown'), await press('ArrowDown')], ['ls', '']);
 });
 
+scenario('laboratório: cada item mostra objetivo, construção, habilidades e aplicação', DESKTOP, '#laboratorio', async page => {
+  const items = page.locator('#win-laboratorio .lab-item');
+  assert.equal(await items.count(), 3);
+  for (const item of await items.all()) {
+    const labels = await item.locator('dt').allTextContents();
+    for (const label of ['Objetivo', 'O que foi construído', 'Habilidades aplicadas', 'Como se aplica']) assert.ok(labels.includes(label), label);
+  }
+  // Só o que parou explica por que parou.
+  assert.equal(await items.locator('dt', { hasText: 'Por que parou' }).count(), 1);
+  assert.match(await page.innerText('#win-laboratorio [data-lab="access"]'), /2º lugar/);
+  await page.click('#win-laboratorio [data-open="lixeira"]');
+  assert.equal(await front(page), 'lixeira');
+});
+
 scenario('lixeira: cada item traz tentativa, resultado e aprendizado', DESKTOP, '#lixeira', async page => {
   const items = page.locator('.trash-item');
   assert.equal(await items.count(), 5);
@@ -431,9 +445,9 @@ scenario('lixeira: cada item traz tentativa, resultado e aprendizado', DESKTOP, 
   }
 });
 
-test('lixeira: os commits citados existem no histórico', t => {
+test('lixeira e laboratório: os commits citados existem no histórico', t => {
   if (!fs.existsSync(path.join(ROOT, '.git'))) return t.skip('cópia sem histórico do Git');
-  const source = fs.readFileSync(path.join(ROOT, 'js/data/experiments.js'), 'utf8');
+  const source = ['experiments', 'lab'].map(name => fs.readFileSync(path.join(ROOT, `js/data/${name}.js`), 'utf8')).join('\n');
   for (const [, commit] of source.matchAll(/commit: '(\w+)'/g)) execFileSync('git', ['cat-file', '-e', `${commit}^{commit}`], { cwd: ROOT });
 });
 

@@ -46,21 +46,25 @@ export const skills = [
   }
 ];
 
+/** @type {import('../types').Experience[]} */
 export const experiences = [
   {
     title: 'RiseUp — Padaria Dona Cuca (Residência UCB + Porto Digital)',
     period: 'ago – dez 2026',
-    desc: 'Integração da IA (Google Gemini) ao back-end em Python/FastAPI com banco MySQL, implementação do back-end em equipe e apoio na revisão e melhorias de segurança.'
+    desc: 'Integração da IA (Google Gemini) ao back-end em Python/FastAPI com banco MySQL, implementação do back-end em equipe e apoio na revisão e melhorias de segurança.',
+    domains: ['backend', 'qualidade']
   },
   {
     title: 'Access — Residência Tecnológica UCB + Porto Digital (2º lugar / 10 finalistas)',
     period: '2026',
-    desc: 'Primeiro projeto da Residência: solução educacional inclusiva para lógica de programação e conteúdos STEM. Colaboração nas jornadas de uso, protótipo navegável e documentação.'
+    desc: 'Primeiro projeto da Residência: solução educacional inclusiva para lógica de programação e conteúdos STEM. Colaboração nas jornadas de uso, protótipo navegável e documentação.',
+    domains: ['impacto']
   },
   {
     title: 'Monitoria de informática para pessoas idosas — UCB',
     period: 'mar – jul 2026',
-    desc: 'Iniciativa coletiva de inclusão digital, apoiando aulas de tecnologia básica e explicando ferramentas digitais de forma clara e acessível.'
+    desc: 'Iniciativa coletiva de inclusão digital, apoiando aulas de tecnologia básica e explicando ferramentas digitais de forma clara e acessível.',
+    domains: ['impacto']
   }
 ];
 

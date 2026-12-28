@@ -6,7 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { ROOT, DESKTOP, PHONE, scenario, runScenarios, settled, pageUrl } = require('./helpers.cjs');
 
-const HASHES = ['inicio', 'projetos', 'projetos/weather', 'projetos/retrosound', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'lixeira', 'sistema', 'lista'];
+const HASHES = ['inicio', 'projetos', 'projetos/weather', 'projetos/retrosound', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const lang = page => page.getAttribute('html', 'lang');
 const toEnglish = page => page.click('.taskbar [data-lang="en"]');
 const missing = page => page.evaluate(async () => {

@@ -178,6 +178,12 @@ body.os-mode {
   width: fit-content;
   height: 100%;
   align-content: start;
+  /* A grade calcula uma largura maior que as colunas: só os ícones recebem o clique */
+  pointer-events: none;
+}
+
+.desktop-icon {
+  pointer-events: auto;
 }
 
 .desktop-icon {

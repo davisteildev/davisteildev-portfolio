@@ -85,7 +85,7 @@ export const commands = [
   {
     names: ['ls'],
     description: 'lista os arquivos',
-    run: ({ print }) => print(t('LEIA-ME  Projetos/{{ids}}  Sobre  Competencias  Curriculo.pdf  Contato  Lixeira', { ids: projects.map(project => project.id).join(',') }), 'term-ok')
+    run: ({ print }) => print(t('LEIA-ME  Projetos/{{ids}}  Sobre  Competencias  Curriculo.pdf  Contato  Laboratorio  Lixeira', { ids: projects.map(project => project.id).join(',') }), 'term-ok')
   },
   opens(['projetos', 'projects', 'cd projetos'], 'projects', 'abre a pasta ~/Projetos/', 'projetos', 'Abrindo ~/Projetos/...'),
   {
@@ -160,6 +160,7 @@ export const commands = [
       else printUsage(print, 'idioma', 'pt | en');
     }
   },
+  opens(['laboratorio', 'laboratório', 'lab'], 'lab', 'abre protótipos e iniciativas', 'laboratorio', 'Abrindo Laboratório...'),
   opens(['lixeira', 'trash'], 'trash', 'experimentos e aprendizados', 'lixeira', 'Abrindo Lixeira...', 'term-amber'),
   {
     names: ['sudo contratar', 'sudo hire', 'sudo hire davi'],

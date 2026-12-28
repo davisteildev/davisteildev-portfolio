@@ -2,7 +2,7 @@
    (npm run typecheck): o navegador nunca carrega este arquivo. */
 
 export type AppId = 'readme' | 'projetos' | 'riseup' | 'sobre' | 'competencias' | 'curriculo'
-  | 'terminal' | 'contato' | 'lixeira' | 'sistema' | 'recrutador';
+  | 'terminal' | 'contato' | 'laboratorio' | 'lixeira' | 'sistema' | 'recrutador';
 
 export type Language = 'pt' | 'en';
 
@@ -24,6 +24,47 @@ export interface CaseStudy {
   decisions: { title: string; text: string }[];
 }
 
+export type DomainId = 'backend' | 'frontend' | 'qualidade' | 'impacto';
+
+/* Uma área de atuação, no Mapa e no Laboratório. */
+export interface Domain {
+  id: DomainId;
+  title: string;
+  icon: string;
+  tone: Tone;
+  summary: string;
+  skills: string[]; // nomes que existem em data/profile.js
+}
+
+/* Protótipo, iniciativa ou ideia que não é um projeto principal. */
+export interface LabItem {
+  id: string;
+  title: string;
+  kind: 'prototipo' | 'iniciativa' | 'ideia';
+  status: 'concluido' | 'pausado' | 'substituido' | 'ideia';
+  period: string;
+  domains: DomainId[];
+  goal: string;
+  /* O que foi construído. Só uma ideia pode não ter. */
+  built?: string;
+  skills: string[];
+  result?: string;
+  /* Obrigatório em pausado e substituido, e só neles. */
+  stoppedBecause?: string;
+  /* Como o que foi aprendido serve a problemas reais. */
+  application: string;
+  links?: { demo?: string; repo?: string };
+  /* Versão pública deste repositório em que o item pode ser visto. */
+  commit?: string;
+}
+
+export interface Experience {
+  title: string;
+  period: string;
+  desc: string;
+  domains: DomainId[];
+}
+
 export interface Project {
   id: string; // também é o endereço: #projetos/<id>
   title: string;
@@ -31,6 +72,7 @@ export interface Project {
   kind: 'equipe' | 'individual';
   status: string;
   period: string;
+  domains: DomainId[];
   summary: string;
   tags: string[];
   links: { demo?: string; repo?: string; page?: string };

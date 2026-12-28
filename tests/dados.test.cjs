@@ -41,6 +41,44 @@ test('competências: toda tecnologia tem um projeto ou uma explicação', async 
   for (const { name, note } of skills.flatMap(group => group.items)) assert.ok(projectsWith(name).length || filled(note), `${name}: sem projeto nem explicação`);
 });
 
+test('laboratório: todo item cumpre o contrato e diz por que parou', async () => {
+  const { lab } = await load('data/lab.js');
+  const { domains } = await load('data/domains.js');
+  const ids = lab.map(item => item.id);
+  assert.equal(new Set(ids).size, ids.length, 'id repetido');
+  assert.ok(ids.includes('access') && ids.includes('monitoria'));
+  for (const item of lab) {
+    for (const field of ['title', 'period', 'goal', 'application']) assert.ok(filled(item[field]), `${item.id}.${field}`);
+    assert.match(item.id, /^[a-z0-9-]+$/);
+    assert.ok(['prototipo', 'iniciativa', 'ideia'].includes(item.kind), `${item.id}: tipo`);
+    assert.ok(['concluido', 'pausado', 'substituido', 'ideia'].includes(item.status), `${item.id}: situação`);
+    // Uma ideia ainda não tem nada pronto; o resto precisa dizer o que foi feito.
+    assert.ok(item.status === 'ideia' || filled(item.built), `${item.id}: o que foi construído`);
+    assert.equal(['pausado', 'substituido'].includes(item.status), filled(item.stoppedBecause), `${item.id}: por que parou`);
+    assert.ok(item.skills.length && item.skills.every(filled), `${item.id}: habilidades`);
+    assert.ok(item.domains.length && item.domains.every(id => domains.some(domain => domain.id === id)), `${item.id}: área`);
+    for (const link of Object.values(item.links ?? {})) assert.equal(new URL(link).protocol, 'https:');
+  }
+});
+
+test('áreas: projetos, experiências e competências apontam para áreas que existem', async () => {
+  const { domains } = await load('data/domains.js');
+  const { projects } = await load('data/projects.js');
+  const { experiences, skills } = await load('data/profile.js');
+  assert.deepEqual(domains.map(domain => domain.title), ['Back-end & IA', 'Front-end & Web', 'Qualidade & Engenharia', 'Impacto Social & Educação']);
+  const ids = domains.map(domain => domain.id);
+  for (const item of [...projects, ...experiences]) assert.ok(item.domains.length && item.domains.every(id => ids.includes(id)), item.title);
+  const known = skills.flatMap(group => group.items.map(item => item.name));
+  for (const { id, summary, skills: names } of domains) {
+    assert.ok(filled(summary), id);
+    assert.deepEqual(names.filter(name => !known.includes(name)), [], id);
+    assert.ok([...projects, ...experiences].some(item => item.domains.includes(id)), `${id}: área sem nada para mostrar`);
+  }
+  // Nenhuma competência fica fora do mapa, salvo a que só tem nota de estudo.
+  const mapped = domains.flatMap(domain => domain.skills);
+  assert.deepEqual(known.filter(name => !mapped.includes(name)), ['C']);
+});
+
 test('o resumo estático acompanha os dados', async () => {
   const { projects } = await load('data/projects.js');
   const { profile } = await load('data/profile.js');

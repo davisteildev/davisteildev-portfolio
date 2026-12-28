@@ -9,8 +9,9 @@ import competencias from './competencias.js';
 import curriculo from './curriculo.js';
 import contato from './contato.js';
 import terminal from './terminal/index.js';
+import laboratorio from './laboratorio.js';
 import lixeira from './lixeira.js';
 import sistema from './sistema.js';
 import recrutador from './recrutador.js';
 
-export const apps = [readme, projetos, riseup, sobre, competencias, curriculo, contato, terminal, lixeira, sistema, recrutador];
+export const apps = [readme, projetos, riseup, sobre, competencias, curriculo, contato, terminal, laboratorio, lixeira, sistema, recrutador];

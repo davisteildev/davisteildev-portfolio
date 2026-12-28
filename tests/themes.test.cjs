@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { DESKTOP, PHONE, scenario, runScenarios, settled } = require('./helpers.cjs');
 
 const THEMES = ['obsidian', 'claro', 'crt', 'midnight', 'paper-dark'];
-const HASHES = ['inicio', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'lixeira', 'sistema', 'lista'];
+const HASHES = ['inicio', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const currentTheme = page => page.getAttribute('html', 'data-theme');
 
 /* Contraste do texto visível contra o pior fundo possível atrás dele,

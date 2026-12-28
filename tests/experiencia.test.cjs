@@ -52,7 +52,7 @@ scenario('barra: Mostrar área de trabalho esconde tudo e traz de volta', DESKTO
   await page.click('#showDesktop');
   assert.equal(await front(page), null);
   assert.equal(await page.locator('.identity h1').isVisible(), true);
-  await page.click('.identity [data-quick-copy]', { trial: true });
+  for (const button of await page.locator('.identity .btn:visible').all()) await button.click({ trial: true });
   await page.click('#showDesktop');
   assert.equal(await front(page), 'contato');
   assert.equal(await page.locator('.os-window:not(.is-minimized)').count(), 2);

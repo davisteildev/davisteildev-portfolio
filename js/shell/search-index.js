@@ -3,6 +3,7 @@
 /** @import { App, AppId, SearchEntry } from '../types' */
 import { getLanguage, inBothLanguages, setLanguage, t, tName } from '../core/i18n.js';
 import { setTheme } from '../core/preferences.js';
+import { lab } from '../data/lab.js';
 import { courses, experiences, profile, skills } from '../data/profile.js';
 import { projects, projectsWith } from '../data/projects.js';
 import { themes } from '../data/themes.js';
@@ -28,6 +29,16 @@ export function buildSearchIndex({ apps, openApp, openProject }) {
       icon: project.id,
       tone: 'ipe',
       run: () => openProject(project.id)
+    })),
+    ...lab.map(item => /** @type {SearchEntry} */ ({
+      group: 'Laboratório',
+      label: t(item.title),
+      detail: t(item.goal),
+      keywords: `${both(...item.skills)} prototipo prototype`,
+      alt: both(item.title, item.goal),
+      icon: 'laboratorio',
+      tone: 'terra',
+      run: () => openApp('laboratorio')
     })),
     ...apps.map(app => ({
       group: 'Aplicativos',

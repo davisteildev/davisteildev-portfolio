@@ -1,5 +1,37 @@
 # Registro de validação
 
+## Ciclo 7: mapa, tour, inglês e Laboratório (28/12/2026)
+
+### Feito
+
+- A barra fixa tem GitHub, LinkedIn, download do currículo, `Interativo | Leitura` e `PT | EN`.
+- O site inteiro está em português e inglês. A troca é imediata, fica salva e muda também a busca, o terminal e o `lang` da página.
+- O Mapa do Sistema liga núcleo, projetos, áreas, trajetória, competências, laboratório e contato em uma linha. Escolher uma área acende o que pertence a ela.
+- O tour percorre quatro paradas (mapa, RiseUp, competências e contato). Só avança quando a pessoa pede, e Esc ou "Sair do tour" encerra.
+- O Laboratório reúne protótipos, iniciativas e ideias. Hoje tem três itens, todos já citados no perfil ou no histórico do repositório.
+- Ícones e apresentação entram em sequência. Com movimento reduzido, as transições ficam desligadas.
+
+### Problemas corrigidos
+
+- Os testes de dados não rodavam no Windows.
+- A grade de ícones cobria botões da apresentação em algumas larguras, e o clique não chegava a eles.
+- Com movimento reduzido, cada mudança de estilo ainda criava transições curtíssimas em toda a página.
+- No celular deitado, o cartão do tour cobria metade da tela.
+- Em 768 px, o botão Mostrar área de trabalho saía da tela com o novo ícone na barra.
+- O índice do mapa podia marcar a parada errada se a rolagem engasgasse.
+
+### Testes
+
+- Testes novos: barra e modos, idioma (interface, `lang`, preferência salva, busca, textos sem tradução), mapa, tour, contrato do Laboratório, entrada dos ícones e telas baixas.
+- O contraste também foi medido no mapa, com cada área acesa, e no cartão do tour, nos cinco temas.
+
+### Limitações
+
+- As mesmas do ciclo anterior: só Chromium, com toque e celulares emulados.
+- O currículo existe só em português, também para quem escolhe inglês.
+- Sem escolha salva, o site abre em português, qualquer que seja o idioma do navegador.
+- Os cerca de 30 segundos do tour são uma estimativa de leitura. Não foram medidos com pessoas.
+
 ## Ciclo 6: revisão profunda (24/12/2026)
 
 ### Problemas corrigidos

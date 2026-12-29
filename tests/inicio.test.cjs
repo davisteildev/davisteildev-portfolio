@@ -109,6 +109,46 @@ for (const [lang, metric, limit] of [['pt', /72,5× e 8,1×/, /Nenhum bug real e
   });
 }
 
+/* ---- Resumo do caso: o que é, minha fatia, stack, resultado e limite ---- */
+
+for (const [name, url, root, says] of [
+  ['TestBot', '#projetos/testbot', '#win-projetos', [/com apoio de IA/, /402 testes/, /Nenhum bug real em produção/]],
+  ['RiseUp', '#riseup', '#win-riseup', [/Integrei o Google Gemini/, /8 testes/, /Código privado/]],
+  ['RiseUp, página', 'riseup.html', '.case-page-window', [/Integrei o Google Gemini/, /8 testes/, /Código privado/]]]) {
+  for (const [size, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
+    scenario(`resumo do caso (${name}, ${size}): responde tudo na primeira tela, sem rolar`, options, url, async page => {
+      await settled(page);
+      const brief = page.locator(`${root} .brief`);
+      assert.deepEqual(await brief.locator('dt').allTextContents(), ['O que é', 'Minha fatia', 'Stack', 'Resultado', 'Limite']);
+      for (const words of says) assert.match(await brief.innerText(), words);
+      const [bottom, limit] = await brief.evaluate(el => {
+        const frame = el.closest('.window-body')?.getBoundingClientRect().bottom ?? Infinity;
+        const bar = document.querySelector('.case-shell-page .taskbar')?.getBoundingClientRect().top ?? Infinity;
+        return [el.getBoundingClientRect().bottom, Math.min(frame, bar, innerHeight)];
+      });
+      assert.ok(bottom <= limit, `${bottom} > ${limit}`);
+    });
+  }
+}
+
+scenario('TestBot: a grade de números não deixa célula vazia', DESKTOP, '#projetos/testbot', async page => {
+  for (const maximize of [false, true]) {
+    if (maximize) await page.click('#win-projetos [data-action="max"]');
+    await settled(page);
+    const rows = await page.$$eval('.metrics > div', els => Object.values(Object.groupBy(els, el => Math.round(el.getBoundingClientRect().top))).map(row => row.length));
+    assert.equal(new Set(rows).size, 1, rows.join());
+  }
+});
+
+scenario('Sobre: cursos e idiomas ficam em colunas alinhadas', DESKTOP, '#sobre', async page => {
+  await settled(page);
+  assert.equal(new Set(await page.$$eval('#win-sobre .rows li > span', els => els.map(el => Math.round(el.getBoundingClientRect().left)))).size, 1);
+});
+
+scenario('RiseUp no celular: a barra da página cabe em uma linha', PHONE, 'riseup.html', async page => {
+  assert.ok((await page.locator('.case-shell-page .taskbar').boundingBox()).height <= 60);
+});
+
 scenario('TestBot: aparece em Projetos, Mapa, Competências, Modo Recrutador, Terminal e busca', DESKTOP, '', async page => {
   for (const [hash, app] of [['projetos', 'projetos'], ['mapa', 'mapa'], ['competencias', 'competencias'], ['lista', 'recrutador']]) {
     await page.evaluate(value => { location.hash = value; }, hash);

@@ -56,6 +56,21 @@ scenario('layout: se tudo foi fechado, a próxima visita começa na apresentaç�
   await onlyHome(page);
 });
 
+/* Outra aba é outra visita: a sessão da primeira não vai junto. */
+scenario('layout: numa visita nova, as janelas voltam minimizadas e a apresentação fica à vista', DESKTOP, '', async page => {
+  await page.click('.task-item[data-task-id="contato"]');
+  await nudge(page, 'contato', 'ArrowRight', 'ArrowDown');
+  const before = await box(page, 'contato');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('davios-layout'))?.rects.contato);
+  const visit = await page.context().newPage();
+  await visit.goto(page.url().split('#')[0]);
+  await visit.waitForFunction(() => document.documentElement.dataset.ready);
+  assert.equal(await visit.locator('.os-window:visible').count(), 0);
+  assert.equal(await visit.locator('.identity h1').isVisible(), true);
+  await visit.click('.task-item[data-task-id="contato"]');
+  assert.deepEqual(await box(visit, 'contato'), before);
+});
+
 scenario('layout: link direto abre à frente do layout salvo', DESKTOP, '#sobre', async page => {
   const url = page.url();
   await page.goto('about:blank');

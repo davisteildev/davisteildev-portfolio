@@ -115,6 +115,22 @@ test('TestBot: números, limites e tecnologias como medidos, sem prometer demais
   for (const limit of [/Nenhum bug real em produção/, /plantados/, /0,83× e 0,28×/, /Não corrige código/]) assert.match(limits, limit);
   assert.match(testbot.summary, /Não corrige código/);
   assert.deepEqual(testbot.links, {}, 'o repositório é privado');
+  // A leitura das explicações foi uma só, de quem desenvolveu: não foi às cegas.
+  assert.doesNotMatch(JSON.stringify(testbot), /às cegas/);
+});
+
+test('TestBot: o apoio de IA que o repositório declara aparece no site, no README e nos dois currículos', async () => {
+  const { projects } = await load('data/projects.js');
+  assert.match(projects.find(project => project.id === 'testbot').study.brief.role, /com apoio de IA/);
+  for (const [name, words] of [['README.md', /TestBot \(Cobaia\)\*\* \*\(individual, com apoio de IA/], ['curriculo/Curriculo_Davi_Steil.html', /TestBot<\/strong>, com apoio de IA/], ['curriculo/Curriculo_Davi_Steil_EN.html', /TestBot<\/strong>, built with AI assistance/]]) assert.match(read(name), words, name);
+});
+
+test('o cargo é o mesmo no site e nos dois currículos', async () => {
+  const { profile } = await load('data/profile.js');
+  const { en } = await load('data/en.js');
+  const headline = name => read(name).match(/<p class="headline">([^<]*)</)[1].replace('&amp;', '&');
+  assert.ok(headline('curriculo/Curriculo_Davi_Steil.html').startsWith(profile.role));
+  assert.ok(headline('curriculo/Curriculo_Davi_Steil_EN.html').startsWith(en[profile.role]));
 });
 
 test('provas da abertura: o total de testes do DaviOS é o do README, e cada uma leva a algum lugar', async () => {

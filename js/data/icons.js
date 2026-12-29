@@ -12,6 +12,7 @@ export const icons = {
   tour: line('<path d="M6 21V4"/><path d="M6 5h11l-2.5 4L17 13H6"/>'),
   projetos: line('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/>'),
   riseup: line('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12v9"/><path d="M20 7.5L12 12 4 7.5"/>'),
+  testbot: line('<path d="M9 3h6M10 3v3M14 3v3"/><rect x="6" y="6" width="12" height="14" rx="5"/><path d="M6 11H3M6 16H3.5M18 11h3M18 16h2.5"/><path d="M9.5 13l2 2 3.5-4"/>'),
   weather: line('<path d="M7 18a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17 9.6 4.2 4.2 0 0 1 17 18z"/>'),
   retrosound: line('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 6a6 6 0 0 1 6 6"/>'),
   sobre: line('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.4-4 4.7-6 8-6s6.6 2 8 6"/>'),

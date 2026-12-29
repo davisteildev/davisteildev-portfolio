@@ -64,7 +64,7 @@ const renderStudy = project => `
   <div class="window-body study" data-identity="${esc(project.id)}">
     <header class="study-hero">
       <div>
-        <p class="meta">${t(KIND[project.kind])} · ${esc(tName(project.period))}</p>
+        <p class="meta">${t(KIND[project.kind])} · ${esc(t(project.status))} · ${esc(tName(project.period))}</p>
         <h3 tabindex="-1">${esc(tName(project.title))}</h3>
         <p>${esc(t(project.summary))}</p>
         <div class="actions">${renderLinks(project)}</div>
@@ -83,6 +83,18 @@ const renderStudy = project => `
           ${project.study.decisions.map(({ title, text }) => `<article><h5>${esc(t(title))}</h5><p>${esc(t(text))}</p></article>`).join('')}
         </div>
       </section>
+      ${project.study.metrics ? `
+        <section>
+          <h4>${t('Números medidos')}</h4>
+          <dl class="metrics">
+            ${project.study.metrics.map(({ value, label }) => `<div><dt>${esc(tName(value))}</dt><dd>${esc(t(label))}</dd></div>`).join('')}
+          </dl>
+        </section>` : ''}
+      ${project.study.limits ? `
+        <section class="limits">
+          <h4>${t('Limites honestos')}</h4>
+          <ul>${project.study.limits.map(item => `<li>${esc(t(item))}</li>`).join('')}</ul>
+        </section>` : ''}
       <section><h4>${t('Tecnologias')}</h4>${renderTags(project.tags)}</section>
     </div>
   </div>
@@ -96,7 +108,7 @@ export default {
   tone: 'ipe',
   title: 'Projetos',
   shortTitle: 'Projetos',
-  description: 'RiseUp, Weather App e RetroSound',
+  description: 'RiseUp, TestBot, Weather App e RetroSound',
   keywords: 'pasta portfolio trabalhos cases estudos demo codigo',
   desktopIcon: 'Projetos',
   pinned: true,

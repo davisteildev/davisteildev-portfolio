@@ -1,6 +1,7 @@
 import { closest } from '../core/dom.js';
 import { esc, externalLink } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
+import { resume } from '../core/resume.js';
 import { experiences, profile, skills } from '../data/profile.js';
 import { projects } from '../data/projects.js';
 import { connectActions } from './actions.js';
@@ -29,7 +30,8 @@ export default {
           </div>
           <div class="actions">
             <button type="button" class="btn btn-primary" data-copy-email>${t('Copiar e-mail')}</button>
-            ${externalLink(profile.resumePdfPath, t('Currículo (PDF)'), 'btn')}
+            ${externalLink(resume().pdf, t('Currículo (PDF)'), 'btn')}
+            ${externalLink(profile.sourceUrl, t('Código do DaviOS'), 'btn')}
             ${externalLink(profile.linkedin, 'LinkedIn', 'btn')}
           </div>
         </header>

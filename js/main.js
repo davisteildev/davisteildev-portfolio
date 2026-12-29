@@ -7,11 +7,13 @@ import { onLanguageChange, setLanguage, startLanguage, t } from './core/i18n.js'
 import { applyTheme, getTheme, loadLayout, saveLayout, setTheme } from './core/preferences.js';
 import { createRouter } from './core/router.js';
 import { createSearch } from './core/search.js';
+import { connectResumeLinks } from './core/resume.js';
 import { createWindowManager } from './core/window-manager.js';
 import { findProject } from './data/projects.js';
 import { startClock } from './shell/clock.js';
 import { createDesktop } from './shell/desktop.js';
 import { celebrate, copyEmail, showToast } from './shell/feedback.js';
+import { createHome } from './shell/home.js';
 import { createLightbox } from './shell/lightbox.js';
 import { createMenus } from './shell/menus.js';
 import { createModeSwitch } from './shell/mode-switch.js';
@@ -34,6 +36,7 @@ paintWallpaper(find('.wallpaper'));
 connectWallpaper(find('#desktop'));
 mountQuickLinks();
 startLanguage();
+connectResumeLinks();
 startClock();
 
 const lightbox = createLightbox();
@@ -83,6 +86,7 @@ const router = createRouter(apps, route => {
   if (route) windowManager.open(route.app, { param: route.param });
 });
 
+createHome({ openApp, openProject });
 const desktop = createDesktop({ apps, windowManager, openApp });
 const taskbar = createTaskbar({ apps, windowManager, openApp, closeApp });
 createModeSwitch({ windowManager, openApp, closeApp });
@@ -147,18 +151,12 @@ function closeApp(id) {
   }
 }
 
-/* Primeira tela: LEIA-ME ao lado da identidade no desktop; tela inicial no celular. */
-/** @param {{ moveFocus?: boolean }} [options] */
-function openWelcome(options) {
-  if (windowManager.isCompact()) return;
-  windowManager.open(appById('readme'), options);
-}
-
 function reboot() {
   menus.closeAll();
   playReboot(restart);
 }
 
+/* A área de trabalho limpa, com a apresentação à vista, como na primeira visita. */
 function restart() {
   tour.close({ moveFocus: false });
   // No celular, o aplicativo aberto é uma entrada do histórico: sai por ele.
@@ -166,7 +164,7 @@ function restart() {
   if (windowManager.isCompact() && focusedId) closeApp(focusedId);
   else windowManager.closeExcept(null);
   windowManager.resetLayout();
-  openWelcome();
+  find('.identity .btn').focus({ preventScroll: true });
 }
 
 function resetLayout() {
@@ -185,8 +183,6 @@ function restoreSession() {
   const layout = loadLayout(apps.map(app => app.id));
   if (!layout) return false;
   windowManager.restoreLayout(layout, appById);
-  // A apresentação nunca fica fora da primeira tela.
-  if (!windowManager.getState().focusedId) windowManager.open(appById('readme'), { moveFocus: false });
   return true;
 }
 
@@ -242,12 +238,9 @@ const restored = restoreSession();
 const [navigation] = /** @type {PerformanceNavigationTiming[]} */ (performance.getEntriesByType('navigation'));
 const reloaded = navigation?.type === 'reload';
 if (linked && !(restored && reloaded)) {
-  if (!restored && !windowManager.isCompact()) windowManager.open(appById('readme'), { moveFocus: false });
   windowManager.open(linked.app, { param: linked.param });
 } else if (linked) {
   windowManager.showInside(linked.app.id, linked.param);
-} else if (!restored) {
-  openWelcome({ moveFocus: false });
 }
 keepSession();
 document.documentElement.dataset.ready = 'true';

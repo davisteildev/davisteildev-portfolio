@@ -124,6 +124,7 @@
   padding: 0 8px 0 12px;
   background: var(--window-titlebar);
   border-bottom: 1px solid var(--window-border);
+  box-shadow: var(--edge);
   user-select: none;
   flex-shrink: 0;
 }
@@ -158,7 +159,7 @@
 }
 
 :is(.os-window.is-focused, .case-page-window) .window-corner {
-  opacity: 0.38;
+  opacity: 0.26;
   transform: none;
 }
 
@@ -354,7 +355,7 @@
 
 .path {
   color: var(--ink);
-  font-weight: 600;
+  font-family: var(--font-mono);
 }
 
 /* ---- Componentes ---- */
@@ -406,7 +407,8 @@
 
 .meta {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
 }
 
 .hint {
@@ -432,6 +434,7 @@
   border: 1px solid var(--window-border-active);
   border-radius: var(--radius);
   background: var(--window-surface);
+  box-shadow: var(--edge);
   color: var(--ink);
   font-size: 0.9rem;
   font-weight: 600;
@@ -488,6 +491,7 @@
 .btn-primary:hover {
   border-color: transparent;
   background: var(--accent);
+  box-shadow: none;
   color: var(--accent-ink);
 }
 
@@ -504,6 +508,7 @@
 .btn-ghost {
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
   color: var(--ink-secondary);
 }
 
@@ -527,12 +532,13 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  padding: 2px 8px;
+  border: 1px solid var(--window-border);
   border-radius: 5px;
-  background: var(--window-surface-hover);
+  background: var(--window-surface);
   color: var(--ink-secondary);
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 /* Lista de linhas: rótulo, descrição e estado */

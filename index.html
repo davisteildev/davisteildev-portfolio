@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1530">
+  <meta name="theme-color" content="#0a0e18">
   <title data-i18n>Davi Steil — Back-end (Python, FastAPI &amp; IA) | Portfólio Interativo</title>
   <meta name="description" content="Portfólio interativo de Davi Steil em formato de computador pessoal. Estudante de Ciência da Computação (UCB) com foco em back-end — busco estágio ou vaga júnior.">
   <link rel="canonical" href="https://davisteildev.github.io/davisteildev-portfolio/">
@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="DaviOS — Davi Steil">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Davi Steil — Back-end com Python, FastAPI &amp; IA">
-  <meta property="og:description" content="Portfólio em estilo desktop interativo: explore projetos (RiseUp, Weather App, RetroSound), terminal, currículo e contato. Aberto a estágio e júnior.">
+  <meta property="og:description" content="Portfólio em estilo desktop interativo: projetos com diagramas reais (RiseUp, TestBot, Weather App, RetroSound), currículo e contato. Aberto a estágio e júnior.">
   <meta property="og:url" content="https://davisteildev.github.io/davisteildev-portfolio/">
   <meta property="og:image" content="https://davisteildev.github.io/davisteildev-portfolio/assets/og-preview.png">
   <meta property="og:image:width" content="1200">
@@ -50,18 +50,24 @@
     </header>
 
     <main class="desktop" id="desktop" aria-label="Área de trabalho de Davi Steil" data-i18n-attrs="aria-label">
-      <!-- Quem sou, sempre na área de trabalho: ao fundo no computador, no topo no celular -->
+      <!-- Quem sou: a primeira tela. Nenhuma janela abre sozinha por cima dela.
+           As provas e os destaques vêm de js/shell/home.js. -->
       <section class="identity" aria-label="Apresentação" data-i18n-attrs="aria-label">
-        <h1>Davi Steil</h1>
-        <p class="identity-role" data-i18n>Back-end com Python, FastAPI &amp; IA</p>
-        <p class="identity-goal" data-i18n>Estudante de Ciência da Computação na UCB. <strong>Busco estágio ou vaga júnior.</strong></p>
-        <p class="identity-award" data-i18n>2º lugar / 10 finalistas com o projeto Access, na Residência UCB + Porto Digital.</p>
-        <div class="actions">
-          <button type="button" class="btn btn-primary" data-quick-open="projetos" data-i18n>Ver projetos</button>
-          <button type="button" class="btn" data-start-tour data-i18n>Tour rápido</button>
-          <button type="button" class="btn" data-quick-copy data-i18n>Copiar e-mail</button>
-          <button type="button" class="btn mobile-only" data-quick-open="recrutador" data-i18n>Modo leitura</button>
+        <div class="identity-card">
+          <h1>Davi Steil</h1>
+          <p class="identity-role" data-i18n>Back-end com Python, FastAPI &amp; IA</p>
+          <p class="identity-goal" data-i18n>Estudante de Ciência da Computação na UCB. <strong>Busco estágio ou vaga júnior.</strong></p>
+          <p class="identity-meta" data-i18n>Brasília, DF · Inglês B2 (Cambridge)</p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" data-quick-open="projetos" data-i18n>Ver projetos</button>
+            <a class="btn" href="curriculo/Curriculo_Davi_Steil.pdf" download data-resume-pdf data-i18n>Baixar CV (PDF)</a>
+            <a class="btn" href="https://github.com/davisteildev/davisteildev-portfolio" target="_blank" rel="noreferrer" data-i18n>Código do DaviOS</a>
+            <button type="button" class="btn" data-quick-copy data-i18n>Copiar e-mail</button>
+            <button type="button" class="btn btn-ghost" data-start-tour data-i18n>Tour rápido</button>
+            <button type="button" class="btn btn-ghost mobile-only" data-quick-open="recrutador" data-i18n>Modo leitura</button>
+          </div>
         </div>
+        <div class="home-more" id="homeMore"></div>
       </section>
 
       <nav class="desktop-icons" id="desktopIcons" aria-label="Aplicativos da área de trabalho" data-i18n-attrs="aria-label"></nav>
@@ -81,7 +87,7 @@
       </div>
       <div class="actions">
         <button type="button" class="btn btn-sm" data-tour="back" data-i18n>Voltar</button>
-        <a class="btn btn-sm" href="curriculo/Curriculo_Davi_Steil.pdf" download data-tour-resume data-i18n>Baixar CV</a>
+        <a class="btn btn-sm" href="curriculo/Curriculo_Davi_Steil.pdf" download data-tour-resume data-resume-pdf data-i18n>Baixar CV</a>
         <button type="button" class="btn btn-sm btn-primary" data-tour="next"></button>
       </div>
     </section>
@@ -176,9 +182,12 @@
     <h1>Davi Steil — Back-end (Python, FastAPI &amp; IA)</h1>
     <p>Estudante de Ciência da Computação (UCB) · Busco estágio ou vaga júnior em Desenvolvimento de Software.</p>
     <p>E-mail: <a href="mailto:davipsteil@gmail.com">davipsteil@gmail.com</a> · <a href="https://www.linkedin.com/in/davi-steil">LinkedIn</a> · <a href="https://github.com/davisteildev">GitHub</a></p>
-    <p><a href="curriculo/Curriculo_Davi_Steil.pdf">Ver currículo (PDF)</a></p>
+    <p>Currículo em PDF: <a href="curriculo/Curriculo_Davi_Steil.pdf">português</a> · <a href="curriculo/Curriculo_Davi_Steil_EN.pdf" lang="en" hreflang="en">English</a></p>
+    <p><a href="https://github.com/davisteildev/davisteildev-portfolio">Código deste site (DaviOS)</a>, sem framework e com testes automatizados.</p>
     <h2>RiseUp — Padaria Dona Cuca</h2>
     <p>Plataforma de gestão feita em equipe na Residência Tecnológica UCB + Porto Digital, com Python, FastAPI, MySQL, Google Gemini, React e TypeScript. <a href="riseup.html">Ver estudo de caso</a></p>
+    <h2>TestBot (Cobaia)</h2>
+    <p>Ferramenta individual em Python que testa programas por ações, repete a falha e a reduz a uma prova mínima, para o dev corrigir. 402 testes, 0 alarmes falsos. Nenhum bug real em produção foi encontrado até hoje. Código privado.</p>
     <h2>The Weather App</h2>
     <p>Clima por cidade e localização, com previsão horária, favoritos e animações em Canvas. <a href="https://davisteildev.github.io/The-Weather-App/">Demo</a> · <a href="https://github.com/davisteildev/The-Weather-App">Código</a></p>
     <h2>RetroSound</h2>

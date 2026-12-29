@@ -142,6 +142,14 @@ export const commands = [
     }
   },
   opens(['riseup'], 'riseup', 'abre o estudo de caso RiseUp', 'riseup', 'Abrindo o estudo de caso RiseUp...'),
+  {
+    names: ['testbot', 'cobaia'],
+    description: 'abre o estudo de caso TestBot',
+    run({ print, system }) {
+      system.openProject('testbot');
+      print(t('Abrindo {title}...', { title: 'TestBot' }), 'term-ok');
+    }
+  },
   opens(['sobre', 'about'], 'about', 'formação, experiências e cursos', 'sobre', 'Abrindo Sobre...'),
   opens(['competencias', 'competências', 'skills'], 'skills', 'tecnologias e onde usei cada uma', 'competencias', 'Abrindo Competências...'),
   opens(['cv', 'curriculo', 'currículo', 'resume'], 'resume', 'abre o currículo (A4/PDF)', 'curriculo', 'Abrindo Curriculo_Davi_Steil.pdf...'),

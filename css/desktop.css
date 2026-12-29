@@ -49,6 +49,12 @@ body.os-mode {
 .tiles--mark .tile-3 { fill: var(--mark-3); }
 .tile-dot { fill: var(--mark-dot); }
 
+/* A assinatura fica ao fundo, como marca d'água: quem fala é a apresentação */
+.tiles--mark,
+.tile-dot {
+  opacity: 0.2;
+}
+
 /* No estudo de caso, a marca não disputa atenção com o texto */
 .case-shell-page .tiles--mark,
 .case-shell-page .tile-dot {
@@ -76,31 +82,55 @@ body.os-mode {
   pointer-events: auto;
 }
 
-/* ---- Identidade: fica atrás das janelas e nunca sai da área de trabalho ---- */
+/* ---- Apresentação: a primeira tela, ao lado dos ícones ----
+   O texto fixo vem do HTML; as provas e os destaques, de js/shell/home.js.
+   Tudo começa no topo: o que chega depois não empurra o que já se lê. */
 
 .identity {
   position: absolute;
-  right: 40px;
-  bottom: 36px;
-  width: min(430px, 40vw);
+  inset: 0 0 0 244px; /* duas colunas de ícones */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1120px;
+  padding: 30px 36px 24px 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--window-border-active) transparent;
+  /* Os vãos são do papel de parede: só o conteúdo recebe o clique */
+  pointer-events: none;
+}
+
+.identity :is(h1, p, a, button, article) {
+  pointer-events: auto;
+}
+
+.identity-card {
+  flex-shrink: 0;
 }
 
 .identity h1 {
-  font-size: clamp(2.6rem, 4.6vw, 4.2rem);
-  font-weight: 800;
-  font-stretch: 118%;
+  width: fit-content;
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 750;
+  font-stretch: 112%;
   letter-spacing: -0.035em;
-  line-height: 0.95;
+  line-height: 1;
+}
+
+.identity-card > p {
+  width: fit-content;
 }
 
 .identity-role {
   margin-top: 10px;
-  font-size: 1.12rem;
+  font-size: 1.2rem;
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .identity-goal {
-  margin-top: 6px;
+  margin-top: 2px;
   color: var(--ink-secondary);
 }
 
@@ -108,12 +138,147 @@ body.os-mode {
   color: var(--ink);
 }
 
-.identity-award {
-  display: none;
+.identity-meta {
+  margin-top: 6px;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
 }
 
 .identity .actions {
-  margin-top: 18px;
+  margin-top: 16px;
+}
+
+.identity .btn {
+  min-height: 38px;
+  padding: 4px 14px;
+}
+
+.home-more {
+  display: flex;
+  flex: 0 1 540px;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 262px;
+}
+
+/* Três provas em uma linha, cada uma com o lugar onde se confere */
+.home-proofs {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-window);
+  background: var(--window-bg);
+  box-shadow: var(--edge), var(--shadow-card);
+}
+
+.home-proofs li + li {
+  border-left: 1px solid var(--window-border);
+}
+
+.home-proof {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* um botão centraliza o conteúdo, um link não */
+  width: 100%;
+  height: 100%;
+  padding: 9px 14px 10px;
+  border: 0;
+  border-radius: calc(var(--radius-window) - 1px);
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.home-proof:hover {
+  background: rgb(var(--tint) / 0.05);
+}
+
+.home-proof strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.home-proof span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* Os dois destaques. O diagrama ocupa a altura que sobrar */
+.home-cards {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto; /* diagramas e textos alinhados entre os cartões */
+  gap: 0 12px;
+  min-height: 0;
+}
+
+.home-card {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-height: 0;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-window);
+  background: var(--window-bg);
+  box-shadow: var(--edge), var(--shadow-card);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.home-card:hover {
+  border-color: var(--window-border-active);
+  background: var(--window-surface);
+}
+
+.home-card .project-cover {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: calc(var(--radius-window) - 1px) calc(var(--radius-window) - 1px) 0 0;
+}
+
+.home-card-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  justify-content: space-between;
+  gap: 0 10px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--window-border);
+}
+
+.home-card h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* O botão vale para o cartão inteiro */
+.home-card-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-window);
+  background: transparent;
+  cursor: pointer;
+}
+
+.home-card p {
+  flex-basis: 100%;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+  font-size: 0.86rem;
+  line-height: 1.4;
 }
 
 /* Convite discreto para o tour, até o primeiro clique ou tecla (js/shell/tour.js).
@@ -142,22 +307,44 @@ body.os-mode {
   }
 }
 
-/* Com pouca altura, a identidade fica mais baixa e não encosta na marca */
-@media (max-height: 680px) {
+/* Com pouca altura, o nome e os vãos cedem para os diagramas */
+@media (max-height: 700px) {
   .identity {
-    bottom: 22px;
+    gap: 10px;
+    padding-block: 16px 12px;
   }
 
   .identity h1 {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
+  }
+
+  .identity-role {
+    margin-top: 6px;
+    font-size: 1.08rem;
   }
 
   .identity-goal {
     font-size: 0.92rem;
   }
 
+  .identity-meta {
+    margin-top: 2px;
+  }
+
   .identity .actions {
-    margin-top: 12px;
+    margin-top: 10px;
+  }
+
+  .home-more {
+    gap: 8px;
+  }
+
+  .home-proof {
+    padding-block: 6px 7px;
+  }
+
+  .home-card-text {
+    padding-block: 7px 9px;
   }
 }
 
@@ -190,7 +377,16 @@ body.os-mode {
   position: absolute;
   inset: 0;
   border-radius: 100% 0 0 0;
-  background: rgb(255 255 255 / 0.17);
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* Um filete de luz, como nas janelas */
+.app-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 
 .app-icon svg {
@@ -241,7 +437,7 @@ body.os-mode {
 
 .desktop-icon .app-icon {
   font-size: 48px;
-  box-shadow: 0 6px 16px rgb(var(--shadow) / 0.35);
+  box-shadow: var(--shadow-card);
   transition: transform 0.42s var(--ease-spring);
 }
 
@@ -277,7 +473,9 @@ body.os-mode {
 /* Chegada: ícones e apresentação sobem em sequência, uma vez. Só o deslocamento
    é animado: o texto nunca fica transparente. */
 .desktop-icon,
-.identity > * {
+.identity-card > *,
+.home-proofs,
+.home-card {
   animation: arriveUp 0.62s var(--ease-spring) backwards;
 }
 
@@ -286,11 +484,14 @@ body.os-mode {
 }
 
 .desktop-icon:nth-child(2),
-.identity > :nth-child(2) { animation-delay: 0.04s; }
+.identity-card > :nth-child(2) { animation-delay: 0.04s; }
 .desktop-icon:nth-child(3),
-.identity > :nth-child(3) { animation-delay: 0.08s; }
+.identity-card > :nth-child(3) { animation-delay: 0.08s; }
 .desktop-icon:nth-child(4),
-.identity > :nth-child(n + 4) { animation-delay: 0.12s; }
+.identity-card > :nth-child(n + 4) { animation-delay: 0.12s; }
+.home-proofs { animation-delay: 0.16s; }
+.home-card { animation-delay: 0.2s; }
+.home-card + .home-card { animation-delay: 0.24s; }
 .desktop-icon:nth-child(5) { animation-delay: 0.16s; }
 .desktop-icon:nth-child(6) { animation-delay: 0.2s; }
 .desktop-icon:nth-child(7) { animation-delay: 0.24s; }
@@ -347,6 +548,7 @@ body.os-mode {
   padding: 0 0 0 10px;
   background: var(--taskbar-bg);
   border-top: 1px solid var(--window-border);
+  box-shadow: var(--edge);
 }
 
 .start-button {
@@ -730,9 +932,9 @@ button.tray-clock:hover {
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 button.tray-clock {
@@ -845,7 +1047,7 @@ button.tray-clock {
   border: 1px solid var(--window-border-active);
   border-radius: var(--radius-window);
   background: var(--window-bg);
-  box-shadow: var(--shadow-window-active);
+  box-shadow: var(--edge), var(--shadow-window-active);
   animation: popUp 0.2s var(--ease-out) both;
 }
 
@@ -862,14 +1064,11 @@ button.tray-clock {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 18px 20px;
-  background: var(--cobalt);
-  color: #fff;
-  font-size: 30px;
-}
-
-.start-menu-head .ds-dot {
-  fill: var(--ipe);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--window-border);
+  background: var(--window-titlebar);
+  box-shadow: var(--edge);
+  font-size: 28px;
 }
 
 .start-menu-head div {
@@ -883,11 +1082,8 @@ button.tray-clock {
 }
 
 .start-menu-head small {
+  color: var(--ink-secondary);
   font-size: 0.82rem;
-}
-
-.start-menu-head .status-dot {
-  background: #8df0bf;
 }
 
 .start-menu-list {
@@ -1029,7 +1225,7 @@ button.tray-clock {
   border: 1px solid var(--window-border-active);
   border-radius: var(--radius-window);
   background: var(--window-bg);
-  box-shadow: var(--shadow-window-active);
+  box-shadow: var(--edge), var(--shadow-window-active);
   overflow: hidden;
   animation: popUp 0.18s var(--ease-out) both;
 }
@@ -1071,8 +1267,8 @@ button.tray-clock {
 .cmd-group {
   padding: 10px 10px 4px;
   color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 .cmd-item {

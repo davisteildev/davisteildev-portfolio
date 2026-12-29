@@ -22,6 +22,45 @@ export interface CaseStudy {
   problem: string;
   features: string[];
   decisions: { title: string; text: string }[];
+  /* Só números medidos, com o contexto que os explica. */
+  metrics?: { value: string; label: string }[];
+  /* O que o projeto não faz ou não provou. */
+  limits?: string[];
+}
+
+/* Uma caixa do diagrama, em unidades do desenho (js/apps/project-cover.js). */
+export interface DiagramNode {
+  id: string;
+  x: number;
+  y: number;
+  title: string;
+  detail?: string;
+  /* destaque: a parte que a legenda explica. opcional: contorno tracejado. */
+  kind?: 'destaque' | 'opcional';
+}
+
+/* Uma seta de uma caixa a outra. O terceiro item a deixa tracejada. */
+export type DiagramEdge = [from: string, to: string, dashed?: 'tracejada'];
+
+export interface DiagramView { nodes: DiagramNode[]; edges: DiagramEdge[] }
+
+export interface Diagram {
+  /* Descreve o fluxo inteiro para quem usa leitor de tela. */
+  label: string;
+  /* O que o destaque quer dizer. */
+  legend: string;
+  full: DiagramView;
+  /* Para espaços pequenos: menos caixas, letra ainda legível. */
+  mini: DiagramView;
+}
+
+/* Uma prova curta na área de trabalho, sempre com o lugar onde conferir. */
+export interface Proof {
+  value: string;
+  label: string;
+  open?: AppId;
+  project?: string;
+  href?: string;
 }
 
 export type DomainId = 'backend' | 'frontend' | 'qualidade' | 'impacto';
@@ -79,6 +118,11 @@ export interface Project {
   /* Aplicativo próprio do estudo de caso; sem ele, o caso abre em Projetos. */
   app?: AppId;
   cover?: Cover;
+  /* Sem captura: o diagrama da arquitetura ou, na falta dele, as etapas em ordem. */
+  diagram?: Diagram;
+  scheme?: string[];
+  /* Uma frase para o cartão da área de trabalho. Quem tem, aparece lá. */
+  highlight?: string;
   study?: CaseStudy;
 }
 

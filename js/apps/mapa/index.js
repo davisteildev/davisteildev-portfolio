@@ -49,7 +49,7 @@ function renderCore() {
 /** @param {Project} project */
 const renderProject = project => `
   <button type="button" class="map-project tilt" data-project="${esc(project.id)}" data-item="${esc(project.id)}">
-    ${renderCover(project)}
+    ${renderCover(project, { decorative: true })}
     <span class="map-project-text">
       <strong>${esc(project.shortTitle)}</strong>
       <small>${t(project.kind === 'equipe' ? 'Em equipe' : 'Individual')} · ${esc(tName(project.period))}</small>

@@ -19,16 +19,20 @@
   position: relative;
 }
 
-/* A linha também liga as paradas do índice */
+/* A linha também liga as paradas do índice: cada parada desenha a sua metade do
+   trecho, sem passar do próprio espaço */
+.map-index li:not(:first-child)::before,
 .map-index li:not(:last-child)::after {
   content: "";
   position: absolute;
   left: 21px;
-  top: 34px;
-  height: 20px;
+  height: 10px;
   width: 2px;
   background: var(--window-border-active);
 }
+
+.map-index li::before { top: 0; }
+.map-index li::after { bottom: 0; }
 
 .map-index button {
   display: flex;
@@ -233,9 +237,10 @@
   gap: 2px;
   height: calc(100% - 42px);
   padding: 20px;
-  border-radius: var(--radius-window) var(--radius-window) var(--radius-window) 0;
-  background: radial-gradient(circle at 100% 0, #2d62ec 0 38%, transparent 38.4%), var(--cobalt);
-  color: #fff;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-window);
+  background: var(--window-surface);
+  box-shadow: var(--edge), var(--shadow-card);
   font-size: 0.92rem;
 }
 
@@ -243,10 +248,6 @@
   margin-bottom: auto;
   align-self: flex-start;
   height: 34px;
-}
-
-.map-core .ds-dot {
-  fill: var(--ipe);
 }
 
 .map-core-name {
@@ -262,28 +263,29 @@
   margin-top: 14px;
 }
 
-.map-core .btn {
-  border-color: #fff;
-  background: transparent;
-  color: #fff;
-}
-
-.map-core .btn-primary {
-  border-color: transparent;
-  background: var(--ipe);
-  color: #241a00;
-}
-
-.map-core :focus-visible {
-  outline-color: #fff;
-}
-
-/* Projetos */
+/* Projetos: o principal à esquerda, inteiro; os outros ao lado */
 .map-projects {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  grid-template-rows: minmax(120px, 1fr) auto;
   gap: 14px;
   height: calc(100% - 42px);
+}
+
+.map-project:first-child { grid-row: 1 / -1; }
+
+.map-project:nth-child(2) {
+  flex-direction: row;
+  grid-column: 2 / -1;
+}
+
+.map-project:nth-child(2) .project-cover {
+  flex: 0 0 56%;
+}
+
+.map-project:nth-child(2) .map-project-text {
+  flex: 1 1 0;
+  align-content: center;
 }
 
 .map-project {
@@ -291,7 +293,7 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--window-border);
   border-radius: var(--radius-window);
   background: var(--window-surface);
   color: var(--ink);
@@ -307,8 +309,8 @@
   aspect-ratio: auto;
 }
 
-.map-project:not(:first-child) .project-cover {
-  height: 120px;
+.map-project:nth-child(n + 3) .project-cover {
+  height: 100px;
 }
 
 /* O recorte mantém inteiros o nome da cidade, o sol e o título da vitrine */
@@ -523,15 +525,6 @@
     margin: 0 8px;
     padding-inline: 22px;
   }
-
-  /* Capas mais baixas mostram mais da largura de cada captura */
-  .map-project .project-cover {
-    max-height: 152px;
-  }
-
-  .map-project-text {
-    margin-block: auto;
-  }
 }
 
 /* ---- Uma parada embaixo da outra (o mesmo limite de js/apps/mapa) ---- */
@@ -574,15 +567,25 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .map-projects {
+    grid-template-rows: none;
+  }
+
   .map-project:first-child {
+    grid-row: auto;
     grid-column: 1 / -1;
   }
 
   .map-project:first-child .project-cover {
-    min-height: 130px;
+    min-height: 170px;
   }
 
-  .map-project:not(:first-child) .project-cover {
+  .map-project:nth-child(2) {
+    grid-column: 1 / -1;
+    min-height: 124px;
+  }
+
+  .map-project:nth-child(n + 3) .project-cover {
     height: 84px;
   }
 
@@ -609,12 +612,22 @@
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 
+  .map-index li:not(:first-child)::before,
   .map-index li:not(:last-child)::after {
-    left: calc(50% + 16px);
-    right: calc(-50% + 16px);
     top: 21px;
+    bottom: auto;
     width: auto;
     height: 2px;
+  }
+
+  .map-index li:not(:first-child)::before {
+    left: 0;
+    right: calc(50% + 13px);
+  }
+
+  .map-index li:not(:last-child)::after {
+    left: calc(50% + 13px);
+    right: 0;
   }
 
   .map-index button {

@@ -1,5 +1,6 @@
 /* Design System do DaviOS.
-   Identidade: azulejos modulares, azul-cobalto e amarelo-ipê.
+   Identidade: azulejos modulares, azul-cobalto e amarelo-ipê, em uma estação de
+   trabalho sóbria: camadas próximas, bordas de 1 px e um filete de luz no topo.
    Um tema claro e quatro escuros. Contraste mínimo de 4,5:1 no texto,
    conferido em todos os temas por tests/themes.test.cjs. */
 
@@ -24,10 +25,10 @@
   color-scheme: dark;
 
   /* Papel de parede: fundo, três tons de azulejo e os da marca */
-  --desktop-bg: #0b1530;
-  --tile-1: #0e1a3b;
-  --tile-2: #122149;
-  --tile-3: #0a1229;
+  --desktop-bg: #0a0e18;
+  --tile-1: #0c111d;
+  --tile-2: #0f1523;
+  --tile-3: #080b13;
   --mark-base: #1c49c4;
   --mark-1: #2a5fe6;
   --mark-2: #1638a0;
@@ -35,18 +36,19 @@
   --mark-dot: #ffc62e;
 
   /* Superfícies */
-  --window-bg: #111a2f;
-  --window-surface: #19243e;
-  --window-surface-hover: #213050;
-  --window-titlebar: #0d1527;
-  --window-border: #2b3959;
-  --window-border-active: #536a9b;
-  --taskbar-bg: #0a1123;
-  --terminal-bg: #080d1a;
+  --window-bg: #111624;
+  --window-surface: #181f30;
+  --window-surface-hover: #212a3f;
+  --window-titlebar: #0d121e;
+  --window-border: #2f3a56;
+  --window-border-active: #5a6d98;
+  --taskbar-bg: #0a0e18;
+  --terminal-bg: #080b14;
 
   /* Canais RGB: relevo sutil sobre as superfícies e cor das sombras */
   --tint: 255 255 255;
-  --shadow: 2 6 18;
+  --shadow: 1 3 10;
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.07); /* o filete de luz no topo de janelas e cartões */
 
   /* Texto */
   --ink: #f2f5fb;
@@ -77,10 +79,12 @@
 
   /* Dimensões, elevação e ordem */
   --taskbar-h: 54px;
-  --radius-window: 12px;
+  --radius-window: 10px;
   --radius: 8px;
-  --shadow-window: 0 10px 28px rgb(var(--shadow) / 0.45);
-  --shadow-window-active: 0 28px 70px rgb(var(--shadow) / 0.7), 0 4px 14px rgb(var(--shadow) / 0.4);
+  /* Três distâncias: contato, corpo e ambiente */
+  --shadow-card: 0 1px 2px rgb(var(--shadow) / 0.4), 0 6px 16px rgb(var(--shadow) / 0.22);
+  --shadow-window: 0 1px 2px rgb(var(--shadow) / 0.4), 0 10px 26px rgb(var(--shadow) / 0.4);
+  --shadow-window-active: 0 2px 4px rgb(var(--shadow) / 0.4), 0 12px 28px rgb(var(--shadow) / 0.4), 0 32px 72px rgb(var(--shadow) / 0.55);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa um pouco do ponto e volta */
   --ease-window: cubic-bezier(0.3, 1.18, 0.5, 1); /* a mesma mola, contida: uma janela é grande */
@@ -94,9 +98,9 @@
 [data-theme="claro"] {
   color-scheme: light;
   --desktop-bg: #e3ebf7;
-  --tile-1: #d8e3f3;
-  --tile-2: #cddbf0;
-  --tile-3: #f0f5fc;
+  --tile-1: #dce6f4;
+  --tile-2: #d5e1f2;
+  --tile-3: #ebf1f9;
   --mark-base: #1f4fd1;
   --mark-1: #3a6cf0;
   --mark-2: #153ba6;
@@ -122,14 +126,16 @@
   --amber: #7d4f06;
   --danger: #c23a2e;
   --ok: #17663f;
-  --shadow-window: 0 8px 24px rgb(var(--shadow) / 0.16);
-  --shadow-window-active: 0 26px 60px rgb(var(--shadow) / 0.3), 0 3px 10px rgb(var(--shadow) / 0.14);
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --shadow-card: 0 1px 2px rgb(var(--shadow) / 0.1), 0 4px 12px rgb(var(--shadow) / 0.07);
+  --shadow-window: 0 1px 2px rgb(var(--shadow) / 0.12), 0 8px 24px rgb(var(--shadow) / 0.14);
+  --shadow-window-active: 0 2px 4px rgb(var(--shadow) / 0.1), 0 10px 24px rgb(var(--shadow) / 0.14), 0 28px 60px rgb(var(--shadow) / 0.22);
 }
 
 [data-theme="crt"] {
   --desktop-bg: #06120c;
-  --tile-1: #091a11;
-  --tile-2: #0c2417;
+  --tile-1: #08170f;
+  --tile-2: #0a1e13;
   --tile-3: #040d08;
   --mark-base: #14693f;
   --mark-1: #1f9159;

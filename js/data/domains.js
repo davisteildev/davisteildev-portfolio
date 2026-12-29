@@ -9,7 +9,7 @@ export const domains = [
     icon: 'servidor',
     tone: 'cobalt',
     summary: 'Meu foco: APIs, banco de dados e integração com IA.',
-    skills: ['Python', 'FastAPI', 'APIs REST', 'SQL', 'MySQL', 'Google Gemini']
+    skills: ['Python', 'FastAPI', 'APIs REST', 'SQL', 'MySQL', 'Google Gemini', 'SQLite', 'Node.js', 'Ollama']
   },
   {
     id: 'frontend',
@@ -25,7 +25,7 @@ export const domains = [
     icon: 'escudo',
     tone: 'mata',
     summary: 'Testes, revisão de segurança e versionamento.',
-    skills: ['Pytest', 'Testes de integração', 'Revisão de segurança', 'Git', 'GitHub']
+    skills: ['Pytest', 'unittest', 'Playwright', 'Testes de integração', 'Revisão de segurança', 'Git', 'GitHub']
   },
   {
     id: 'impacto',

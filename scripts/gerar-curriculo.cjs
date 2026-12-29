@@ -1,16 +1,21 @@
-/* Gera curriculo/Curriculo_Davi_Steil.pdf a partir do HTML: npm run curriculo.
-   Rode sempre que o HTML mudar; um teste avisa quando o PDF ficou para trás. */
+/* Gera os PDFs do currículo, em português e em inglês, a partir dos HTMLs:
+   npm run curriculo. Rode sempre que um HTML mudar; um teste avisa quando o PDF
+   ficou para trás. */
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const HTML = path.resolve(__dirname, '../curriculo/Curriculo_Davi_Steil.html');
-const PDF = HTML.replace(/\.html$/, '.pdf');
+/** @type {{ lang: string, html: string, pdf: string }[]} */
+const RESUMES = [['pt-BR', 'Curriculo_Davi_Steil'], ['en', 'Curriculo_Davi_Steil_EN']].map(([lang, name]) => ({
+  lang,
+  html: path.resolve(__dirname, `../curriculo/${name}.html`),
+  pdf: path.resolve(__dirname, `../curriculo/${name}.pdf`)
+}));
 
-/* Impressão digital do HTML, gravada como comentário no fim do PDF. */
-function sourceMark() {
-  const html = fs.readFileSync(HTML, 'utf8').replaceAll('\r\n', '\n');
+/* Impressão digital do HTML, gravada como comentário no fim do PDF dele. */
+function sourceMark(file) {
+  const html = fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
   return `%fonte-sha256:${createHash('sha256').update(html).digest('hex')}\n`;
 }
 
@@ -18,12 +23,16 @@ async function main() {
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage();
-    // A impressão usa só fontes do sistema, então a rede não é necessária.
-    await page.route(/^https?:/, route => route.abort());
-    await page.goto(pathToFileURL(HTML).href);
-    const pdf = await page.pdf({ preferCSSPageSize: true, tagged: true });
-    fs.writeFileSync(PDF, Buffer.concat([pdf, Buffer.from(sourceMark())]));
+    for (const { html, pdf } of RESUMES) {
+      const page = await browser.newPage();
+      // A impressão usa só fontes do sistema, então a rede não é necessária.
+      await page.route(/^https?:/, route => route.abort());
+      await page.goto(pathToFileURL(html).href);
+      const file = await page.pdf({ preferCSSPageSize: true, tagged: true });
+      fs.writeFileSync(pdf, Buffer.concat([file, Buffer.from(sourceMark(html))]));
+      await page.close();
+      console.log(`${path.basename(pdf)}: ${file.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length} página`);
+    }
   } finally {
     await browser.close();
   }
@@ -31,4 +40,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { PDF, sourceMark };
+module.exports = { RESUMES, sourceMark };

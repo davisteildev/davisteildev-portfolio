@@ -170,7 +170,7 @@ export function connectWallpaper(desktop) {
   }
   desktop.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || !finePointer() || reducedMotion()) return;
-    follow(closest(event, '.os-window') ? null : { x: event.clientX, y: event.clientY });
+    follow(closest(event, '.os-window, .home-proofs, .home-card') ? null : { x: event.clientX, y: event.clientY });
   }, { passive: true });
   desktop.addEventListener('pointerleave', () => follow(null));
 }

@@ -39,16 +39,18 @@ scenario('encaixe: soltar no topo maximiza', DESKTOP, '#contato', async page => 
 
 scenario('teclado: F6 percorre as janelas abertas', DESKTOP, '#sobre', async page => {
   await page.click('.task-item[data-task-id="contato"]');
+  await page.click('.task-item[data-task-id="projetos"]');
   const seen = [];
   for (let i = 0; i < 3; i += 1) {
     await page.keyboard.press('F6');
     seen.push(await front(page));
     assert.ok(await page.evaluate(() => Boolean(document.activeElement.closest('.os-window.is-focused'))));
   }
-  assert.deepEqual(seen, ['readme', 'sobre', 'contato']);
+  assert.deepEqual(seen, ['sobre', 'contato', 'projetos']);
 });
 
-scenario('barra: Mostrar área de trabalho esconde tudo e traz de volta', DESKTOP, '#contato', async page => {
+scenario('barra: Mostrar área de trabalho esconde tudo e traz de volta', DESKTOP, '#sobre', async page => {
+  await page.click('.task-item[data-task-id="contato"]');
   await page.click('#showDesktop');
   assert.equal(await front(page), null);
   assert.equal(await page.locator('.identity h1').isVisible(), true);
@@ -69,13 +71,13 @@ for (const id of ['weather', 'retrosound']) {
     assert.equal(await study.locator('img.project-cover').evaluate(async img => { await img.decode(); return img.naturalWidth; }), 960);
     assert.equal(await study.locator('.study-hero a[target="_blank"]').count(), 2);
     await page.click('#win-projetos [data-up]');
-    assert.equal(await page.locator('.project-card').count(), 3);
+    assert.equal(await page.locator('.project-card').count(), 4);
     assert.equal(hash(page), '#projetos');
   });
 }
 
 scenario('estudo de caso: endereço com projeto inexistente mostra a pasta', DESKTOP, '#projetos/nao-existe', async page => {
-  assert.equal(await page.locator('.project-card').count(), 3);
+  assert.equal(await page.locator('.project-card').count(), 4);
 });
 
 scenario('estudo de caso: no celular, Voltar vai do estudo à pasta e da pasta ao início', PHONE, '', async page => {
@@ -83,7 +85,7 @@ scenario('estudo de caso: no celular, Voltar vai do estudo à pasta e da pasta a
   await page.tap('button[data-project="weather"]');
   assert.equal(hash(page), '#projetos/weather');
   await page.goBack();
-  assert.equal(await page.locator('.project-card').count(), 3);
+  assert.equal(await page.locator('.project-card').count(), 4);
   await page.goBack();
   assert.equal(await page.locator('.os-window:not(.is-leaving)').count(), 0);
 });
@@ -175,9 +177,9 @@ for (const [name, response] of [['com erro ao executar', { contentType: 'text/ja
   });
 }
 
-/* O nome fica livre da marca, dos ícones e da barra em telas comuns de notebook. */
+/* O nome fica livre dos ícones e da barra em telas comuns de notebook. A marca ao fundo
+   pode passar por trás: themes.test.cjs mede o contraste do texto sobre ela. */
 scenario('enquadramento: apresentação legível em várias telas', DESKTOP, '', async page => {
-  await page.click('#showDesktop');
   for (const [width, height] of [[1024, 768], [1280, 585], [1366, 625], [1440, 760], [1536, 730], [1920, 945], [2560, 1300], [1920, 700], [800, 600]]) {
     await page.setViewportSize({ width, height });
     const found = await page.evaluate(() => {
@@ -185,16 +187,12 @@ scenario('enquadramento: apresentação legível em várias telas', DESKTOP, '',
       const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       const identity = rect('.identity');
       const icons = [...document.querySelectorAll('.desktop-icon')].map(icon => icon.getBoundingClientRect());
-      const view = document.querySelector('.wallpaper svg').getScreenCTM();
-      const mark = { left: 880 * view.a + view.e, right: 1552 * view.a + view.e, top: 80 * view.d + view.f, bottom: 400 * view.d + view.f };
-      const markShown = getComputedStyle(document.querySelector('.tiles--mark')).display !== 'none';
       return {
-        marca: markShown && hit(identity, mark),
         icones: icons.some(icon => hit(identity, icon) || icon.bottom > rect('.taskbar').top || icon.right > innerWidth),
         fora: identity.top < 0 || identity.bottom > rect('.taskbar').top
       };
     });
-    assert.deepEqual(found, { marca: false, icones: false, fora: false }, `${width}x${height}`);
+    assert.deepEqual(found, { icones: false, fora: false }, `${width}x${height}`);
   }
 });
 

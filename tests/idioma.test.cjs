@@ -6,7 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { ROOT, DESKTOP, PHONE, scenario, runScenarios, settled, pageUrl } = require('./helpers.cjs');
 
-const HASHES = ['inicio', 'mapa', 'projetos', 'projetos/weather', 'projetos/retrosound', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
+const HASHES = ['inicio', 'mapa', 'projetos', 'projetos/testbot', 'projetos/weather', 'projetos/retrosound', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const lang = page => page.getAttribute('html', 'lang');
 const toEnglish = page => page.click('.taskbar [data-lang="en"]');
 const missing = page => page.evaluate(async () => {
@@ -39,7 +39,7 @@ scenario('idioma: começa em português e troca na hora, sem recarregar nem perd
   assert.match(await page.innerText('#win-contato .window-body'), /Copy e-mail/);
   assert.equal(await page.getAttribute('.desktop-icon[data-app-id="projetos"]', 'aria-label'), 'Open Projects');
   assert.match(await page.title(), /Interactive Portfolio/);
-  assert.equal(await page.locator('.os-window').count(), 2);
+  assert.equal(await page.locator('.os-window').count(), 1);
   assert.equal(await page.evaluate(() => window.sameVisit), true);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.lang), 'en', 'o foco fica no botão');
   await page.click('.taskbar [data-lang="pt"]');
@@ -126,7 +126,7 @@ scenario('idioma: em inglês não sobra texto em português no computador', DESK
     await page.keyboard.press('Escape');
   }
   await page.click('.task-item[data-task-id="terminal"]');
-  for (const command of ['help', 'whoami', 'davifetch', 'shortcuts', 'tiles', 'party', 'ls', 'open', 'search', 'search zzzz', 'theme', 'lang', 'lang en', 'email', 'unknown', 'sudo hire']) {
+  for (const command of ['help', 'whoami', 'davifetch', 'shortcuts', 'tiles', 'party', 'testbot', 'ls', 'open', 'search', 'search zzzz', 'theme', 'lang', 'lang en', 'email', 'unknown', 'sudo hire']) {
     await page.fill('.terminal-input', command);
     await page.press('.terminal-input', 'Enter');
   }

@@ -1,4 +1,4 @@
-/* Versão 4.2: papel de parede vivo, trajeto das janelas, cartões, luz do mapa,
+/* Papel de parede vivo, trajeto das janelas, cartões, luz do mapa,
    inicialização, comandos novos e troca de tema. Cada efeito é conferido ligado,
    terminado (sem deixar resto) e desligado com movimento reduzido. */
 const assert = require('node:assert/strict');
@@ -7,7 +7,7 @@ const { DESKTOP, PHONE, PHONE_LANDSCAPE, scenario, runScenarios, settled } = req
 /* Sem escolha salva, o tema segue o sistema: aqui, sempre o escuro. */
 const DARK = { ...DESKTOP, colorScheme: 'dark' };
 const REDUCED = { ...DARK, reducedMotion: 'reduce' };
-const FREE = { x: 640, y: 660 }; // entre os ícones, o LEIA-ME e a apresentação
+const FREE = { x: 620, y: 90 }; // à direita do nome, sem nada por cima e fora da marca
 const box = (page, selector) => page.locator(selector).boundingBox();
 const turned = page => page.$$eval('.tiles:not(.tiles--mark) .tile', els => els.filter(el => el.style.rotate).length);
 const moving = page => page.evaluate(() => document.getAnimations().length);
@@ -31,7 +31,7 @@ scenario('papel de parede: clicar na área livre gira os azulejos em onda, sem m
   assert.ok(await moving(page) >= count);
   // Durante a onda, a interface continua recebendo cliques.
   await page.click('.desktop-icon[data-app-id="contato"]');
-  assert.deepEqual(await openWindows(page), ['contato', 'readme']);
+  assert.deepEqual(await openWindows(page), ['contato']);
   await page.click('#win-contato [data-action="close"]');
   await page.locator('#win-contato').waitFor({ state: 'detached' });
   await settled(page);
@@ -42,7 +42,7 @@ scenario('papel de parede: clicar na área livre gira os azulejos em onda, sem m
 
 scenario('papel de parede: ícones, textos e janelas não disparam a onda, e ele não recebe foco', DESKTOP, '', async page => {
   await settled(page);
-  for (const selector of ['.identity h1', '#win-readme .lead', '.desktop-icon[data-app-id="contato"]', '#clockBtn']) await page.click(selector);
+  for (const selector of ['.identity h1', '.identity-meta', '.desktop-icon[data-app-id="contato"]', '#win-contato .window-title', '#clockBtn']) await page.click(selector);
   assert.equal(await turned(page), 0);
   assert.deepEqual(await page.$eval('.wallpaper', el => [el.getAttribute('aria-hidden'), getComputedStyle(el).pointerEvents, el.querySelectorAll('[tabindex], a, button').length]), ['true', 'none', 0]);
 });
@@ -54,7 +54,7 @@ scenario('papel de parede: os azulejos sob o cursor se destacam e voltam', DESKT
   await page.mouse.move(FREE.x, FREE.y);
   await page.waitForFunction(() => document.querySelector('.tile.is-under'));
   assert.equal(await near(), 5);
-  await page.mouse.move(400, 300); // sobre o LEIA-ME
+  await page.hover('.home-card >> nth=0');
   await page.waitForFunction(() => !document.querySelector('.tile.is-near'));
 });
 
@@ -148,8 +148,8 @@ scenario('mapa: escolher uma área solta uma luz em cada ramal dela, que some ao
 /* ---- Inicialização ---- */
 
 for (const [language, steps] of [
-  ['pt', ['Conferindo os azulejos', 'Montando as janelas', 'Carregando 3 projetos reais', 'Iniciando o DaviOS 4.2']],
-  ['en', ['Checking the tiles', 'Assembling the windows', 'Loading 3 real projects', 'Starting DaviOS 4.2']]]) {
+  ['pt', ['Conferindo os azulejos', 'Montando as janelas', 'Carregando 4 projetos reais', 'Iniciando o DaviOS 4.3']],
+  ['en', ['Checking the tiles', 'Assembling the windows', 'Loading 4 real projects', 'Starting DaviOS 4.3']]]) {
   scenario(`inicialização (${language}): não roda ao carregar e, a pedido, mostra as etapas e devolve a tela inicial`, DESKTOP, '#contato', async page => {
     assert.equal(await bootHidden(page), true);
     await page.click(`.taskbar [data-lang="${language}"]`);
@@ -166,8 +166,8 @@ for (const [language, steps] of [
     assert.equal(await page.evaluate(() => document.activeElement.matches('.boot-skip') && document.querySelector('.os-shell').inert), true);
     await bootEnds(page);
     assert.deepEqual(await page.evaluate(() => window.seen), steps);
-    assert.deepEqual(await openWindows(page), ['readme']);
-    assert.deepEqual(await page.evaluate(() => [document.querySelector('.os-shell').inert, document.activeElement.id]), [false, 'win-readme']);
+    assert.deepEqual(await openWindows(page), []);
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('.os-shell').inert, document.activeElement.matches('.identity .btn')]), [false, true]);
   });
 }
 
@@ -177,11 +177,11 @@ for (const [name, skip] of [['Esc', page => page.keyboard.press('Escape')], ['cl
     await page.click('#rebootBtn');
     await skip(page);
     assert.equal(await bootHidden(page), true);
-    // Esc não atravessa: a janela da tela inicial continua aberta.
-    assert.deepEqual(await openWindows(page), ['readme']);
+    // Esc não atravessa: a tela inicial fica como está.
+    assert.deepEqual(await openWindows(page), []);
     await page.click('.desktop-icon[data-app-id="sobre"]');
     await page.waitForTimeout(1700); // o fim que foi pulado não pode reiniciar de novo
-    assert.deepEqual(await openWindows(page), ['readme', 'sobre']);
+    assert.deepEqual(await openWindows(page), ['sobre']);
   });
 }
 
@@ -197,14 +197,14 @@ scenario('terminal: davifetch mostra os dados em uso, nos dois idiomas e pelos t
     return page.locator('.term-facts').last().innerText();
   };
   const first = await facts('davifetch');
-  for (const expected of [/DaviOS 4\.2/, /Tema: +Obsidiana/, /Idioma: +Português/, new RegExp(`Apps: +${real.apps}\\b`), new RegExp(`Projetos: +${real.projects}\\b`), /Python · FastAPI · MySQL · JS/]) assert.match(first, expected);
+  for (const expected of [/DaviOS 4\.3/, /Tema: +Obsidiana/, /Idioma: +Português/, new RegExp(`Apps: +${real.apps}\\b`), new RegExp(`Projetos: +${real.projects}\\b`), /Python · FastAPI · MySQL · JS/]) assert.match(first, expected);
   assert.equal(await facts('neofetch'), first);
   assert.equal(await facts('sysinfo'), first);
   await type(page, 'tema claro');
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'claro');
   await toEnglish(page);
   const english = await facts('davifetch');
-  for (const expected of [/Theme: +Light/, /Language: +English/, /Projects: +3/]) assert.match(english, expected);
+  for (const expected of [/Theme: +Light/, /Language: +English/, /Projects: +4/]) assert.match(english, expected);
 });
 
 for (const [language, names] of [['pt', ['azulejos', 'festa', 'reiniciar']], ['en', ['tiles', 'party', 'reboot']]]) {
@@ -226,7 +226,7 @@ for (const [language, names] of [['pt', ['azulejos', 'festa', 'reiniciar']], ['e
     await type(page, reboot);
     assert.equal(await bootHidden(page), false);
     await page.keyboard.press('Escape');
-    assert.deepEqual(await openWindows(page), ['readme']);
+    assert.deepEqual(await openWindows(page), []);
   });
 }
 
@@ -293,7 +293,7 @@ scenario('tour: o convite do botão para no primeiro gesto', DESKTOP, '', async 
 
 /* ---- Movimento reduzido e tamanhos de tela ---- */
 
-scenario('movimento reduzido: nenhum efeito da versão 4.2 anima, e tudo funciona na hora', REDUCED, '#terminal', async page => {
+scenario('movimento reduzido: nenhum efeito anima, e tudo funciona na hora', REDUCED, '#terminal', async page => {
   const still = async name => assert.equal(await moving(page), 0, name);
   await still('chegada');
   assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y).id, FREE), 'desktop');
@@ -320,7 +320,7 @@ scenario('movimento reduzido: nenhum efeito da versão 4.2 anima, e tudo funcion
   assert.deepEqual(await page.evaluate(() => {
     document.querySelector('#rebootBtn').click();
     return [document.querySelector('#rebootOverlay').hidden, [...document.querySelectorAll('.os-window')].map(el => el.dataset.appId)];
-  }), [true, ['readme']]);
+  }), [true, []]);
   await still('reiniciar');
 });
 

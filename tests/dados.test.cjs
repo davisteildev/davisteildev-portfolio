@@ -19,14 +19,15 @@ const webpSize = name => {
 
 test('projetos: todo item cumpre o contrato e leva a algum lugar', async () => {
   const { projects } = await load('data/projects.js');
-  assert.deepEqual(projects.map(project => project.id), ['riseup', 'weather', 'retrosound']);
+  assert.deepEqual(projects.map(project => project.id), ['riseup', 'testbot', 'weather', 'retrosound']);
   for (const project of projects) {
     for (const field of ['title', 'shortTitle', 'status', 'period', 'summary']) assert.ok(filled(project[field]), `${project.id}.${field}`);
     assert.match(project.id, /^[a-z0-9-]+$/);
     assert.equal(new Set(project.tags).size, project.tags.length, `${project.id}: tecnologia repetida`);
     assert.ok(project.tags.length);
     assert.ok(project.app || project.study, `${project.id}: sem estudo de caso`);
-    assert.ok(Object.values(project.links).some(Boolean), `${project.id}: sem link`);
+    // Sem link público, a situação precisa dizer que o código é privado e o diagrama entra no lugar da captura.
+    if (!project.app) assert.ok(Object.values(project.links).some(Boolean) || (/privado/i.test(project.status) && project.diagram), `${project.id}: sem link`);
     for (const link of [project.links.demo, project.links.repo].filter(Boolean)) assert.equal(new URL(link).protocol, 'https:');
     if (project.cover) {
       assert.ok(filled(project.cover.alt));
@@ -84,22 +85,61 @@ test('o resumo estático acompanha os dados', async () => {
   const { profile } = await load('data/profile.js');
   const page = read('index.html');
   const summary = page.slice(page.indexOf('id="staticProfile"'));
-  for (const text of [profile.name, profile.email, profile.linkedin, profile.github, profile.resumePdfPath]) assert.ok(summary.includes(text), text);
+  for (const text of [profile.name, profile.email, profile.linkedin, profile.github, profile.sourceUrl, profile.resumePdfPath, profile.resumePdfPathEn]) assert.ok(summary.includes(text), text);
   for (const { title, links } of projects) {
     for (const text of [title, ...Object.values(links).filter(Boolean)]) assert.ok(summary.includes(text), text);
   }
 });
 
-test('o site não afirma experiência em tecnologias que o Davi não usa', () => {
-  const files = ['index.html', 'riseup.html', 'README.md', 'curriculo/Curriculo_Davi_Steil.html',
+/* Tudo o que é publicado ou descreve o site. */
+const written = () => ['index.html', 'riseup.html', 'README.md', 'curriculo/Curriculo_Davi_Steil.html', 'curriculo/Curriculo_Davi_Steil_EN.html',
     ...['js', 'docs'].flatMap(folder => fs.readdirSync(path.join(ROOT, folder), { recursive: true }).map(name => path.join(folder, name)))]
     .filter(name => fs.statSync(path.join(ROOT, name)).isFile());
-  const forbidden = new RegExp(['C#', '\\.NET\\b', 'dotnet', 'csharp'].join('|'), 'i');
-  assert.deepEqual(files.filter(name => forbidden.test(read(name))), []);
+
+test('o site não afirma experiência em tecnologias que o Davi não usa', () => {
+  const forbidden = new RegExp(['C#', '\\.NET\\b', 'dotnet', 'csharp', 'docker', 'pytorch', 'langgraph', 'fine-?tun'].join('|'), 'i');
+  assert.deepEqual(written().filter(name => forbidden.test(read(name))), []);
+});
+
+test('nenhum telefone aparece no site nem nos currículos', () => {
+  const phone = /tel:|wa\.me|whatsapp|\+55|\(\d{2}\)\s?9?\d{4}|\b9\d{4}[-\s.]\d{4}\b/i;
+  assert.deepEqual(written().filter(name => phone.test(read(name))), []);
+});
+
+test('TestBot: números, limites e tecnologias como medidos, sem prometer demais', async () => {
+  const { projects } = await load('data/projects.js');
+  const testbot = projects.find(project => project.id === 'testbot');
+  const metrics = testbot.study.metrics.map(({ value, label }) => `${value} ${label}`).join('\n');
+  for (const number of ['402', '0 alarmes falsos', '1,74×', '1,07×', '72,5× e 8,1×', '1.620', '810 de 810', '4 de 4', '2 de 4']) assert.ok(metrics.includes(number), number);
+  const limits = testbot.study.limits.join('\n');
+  for (const limit of [/Nenhum bug real em produção/, /plantados/, /0,83× e 0,28×/, /Não corrige código/]) assert.match(limits, limit);
+  assert.match(testbot.summary, /Não corrige código/);
+  assert.deepEqual(testbot.links, {}, 'o repositório é privado');
+});
+
+test('provas da abertura: o total de testes do DaviOS é o do README, e cada uma leva a algum lugar', async () => {
+  const { proofs, profile } = await load('data/profile.js');
+  const { projects } = await load('data/projects.js');
+  const { apps } = await load('apps/index.js');
+  assert.equal(proofs.length, 3);
+  for (const { open, project, href } of proofs) {
+    assert.ok(apps.some(app => app.id === open) || projects.some(item => item.id === project) || href === profile.sourceUrl);
+  }
+  const [, total] = read('README.md').match(/São (\d+) testes/);
+  assert.equal(proofs.find(proof => proof.href)?.value, `${total} testes`);
+});
+
+test('formação: o curso Full Stack Web consta como concluído no site e nos dois currículos', async () => {
+  const { courses } = await load('data/profile.js');
+  const course = courses.find(item => item.name === 'Formação Full Stack Web');
+  assert.deepEqual([course.org, course.status], ['Udemy (Jamilton e Jorge)', 'Concluído']);
+  for (const [name, done] of [['Curriculo_Davi_Steil', /<strong>Concluídos:<\/strong>.*Full Stack Web/], ['Curriculo_Davi_Steil_EN', /<strong>Completed:<\/strong>.*Full Stack Web/]]) {
+    assert.match(read(`curriculo/${name}.html`), done, name);
+  }
 });
 
 test('nenhuma página pede arquivos a outros sites', () => {
-  for (const name of ['index.html', 'riseup.html', 'curriculo/Curriculo_Davi_Steil.html']) {
+  for (const name of ['index.html', 'riseup.html', 'curriculo/Curriculo_Davi_Steil.html', 'curriculo/Curriculo_Davi_Steil_EN.html']) {
     const loaded = [...read(name).matchAll(/<(?:script|img|link)[^>]*?(?:src|href)="(https?:[^"]+)"/g)].map(match => match[0])
       .filter(tag => !tag.includes('rel="canonical"'));
     assert.deepEqual(loaded, [], name);
@@ -129,7 +169,7 @@ test('busca: ignora acentos e maiúsculas e encontra pelas tecnologias', async (
   const { apps } = await load('apps/index.js');
   const search = createSearch(buildSearchIndex({ apps }));
   const labels = text => search(text).map(entry => entry.label);
-  for (const [text, expected] of [['python', /RiseUp/], ['FASTAPI', /RiseUp/], ['mysql', /RiseUp/], ['vinil', /RetroSound/],
+  for (const [text, expected] of [['python', /RiseUp/], ['FASTAPI', /RiseUp/], ['mysql', /RiseUp/], ['ollama', /TestBot/], ['cobaia', /TestBot/], ['codigo do davios', /Código do DaviOS/], ['vinil', /RetroSound/],
     ['clima', /Weather/], ['curriculo', /Currículo|Curriculo/], ['CURRÍCULO', /Currículo|Curriculo/], ['competencias', /Competências/],
     ['ingles', /./], ['email', /mail/i], ['tema claro', /Claro/i]]) {
     assert.ok(labels(text).some(label => expected.test(label)), `${text}: ${labels(text)}`);

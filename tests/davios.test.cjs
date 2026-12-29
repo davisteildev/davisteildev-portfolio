@@ -22,9 +22,9 @@ const task = id => `.task-item[data-task-id="${id}"]`;
 const PINNED = ['mapa', 'projetos', 'sobre', 'competencias', 'contato', 'terminal'];
 const control = (id, action) => `#win-${id} [data-action="${action}"]`;
 
-scenario('desktop: a tela inicial mostra só o LEIA-ME', DESKTOP, '', async page => {
-  assert.deepEqual(await openWindows(page), ['readme']);
-  assert.equal(await front(page), 'readme');
+scenario('desktop: a tela inicial é a apresentação, sem nenhuma janela por cima', DESKTOP, '', async page => {
+  assert.deepEqual(await openWindows(page), []);
+  assert.equal(await page.locator('.identity h1').isVisible(), true);
 });
 
 for (const [hash, id] of [['mapa', 'mapa'], ['projetos', 'projetos'], ['riseup', 'riseup'], ['sobre', 'sobre'], ['curriculo', 'curriculo'],
@@ -76,6 +76,8 @@ scenario('desktop: maximizar, restaurar e arrastar', DESKTOP, '#contato', async 
 
 scenario('barra: aplicativos profissionais e terminal ficam fixos; os demais só enquanto abertos', DESKTOP, '', async page => {
   const listed = () => page.$$eval('.task-item', els => els.map(el => el.dataset.taskId));
+  assert.deepEqual(await listed(), PINNED);
+  await page.click(icon('readme'));
   assert.deepEqual(await listed(), [...PINNED, 'readme']);
   await page.click(control('readme', 'close'));
   assert.deepEqual(await listed(), PINNED);
@@ -157,7 +159,7 @@ scenario('desktop: a janela respeita o tamanho mínimo e nunca sai do alcance', 
   assert.ok(box.x <= 1366 - 140 && box.y + 40 <= bar.y);
 });
 
-for (const hash of ['inicio', 'mapa', 'projetos', 'projetos/weather', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema']) {
+for (const hash of ['inicio', 'mapa', 'projetos', 'projetos/testbot', 'projetos/weather', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema']) {
   scenario(`desktop: #${hash} não corta conteúdo na largura mínima`, DESKTOP, `#${hash}`, async page => {
     await page.focus('.os-window.is-focused .win-grip');
     for (let i = 0; i < 25; i += 1) await page.keyboard.press('Shift+ArrowLeft');
@@ -209,13 +211,15 @@ scenario('desktop: Reiniciar fecha tudo e volta à tela inicial', DESKTOP, '#con
   await page.click('#startBtn');
   await page.click('#rebootBtn');
   await page.waitForFunction(() => document.getElementById('rebootOverlay').hidden && !document.querySelector('#win-contato'));
-  assert.deepEqual(await openWindows(page), ['readme']);
-  assert.equal(await front(page), 'readme');
+  assert.deepEqual(await openWindows(page), []);
+  assert.equal(await page.evaluate(() => document.activeElement.matches('.identity .btn')), true, 'o foco volta à apresentação');
 });
 
 scenario('desktop: Tab dentro de janela coberta a traz para a frente', DESKTOP, '#contato', async page => {
-  await page.focus(control('readme', 'max'));
-  assert.equal(await front(page), 'readme');
+  await page.click(task('projetos'));
+  assert.equal(await front(page), 'projetos');
+  await page.focus(control('contato', 'max'));
+  assert.equal(await front(page), 'contato');
 });
 
 scenario('desktop: Esc não fecha durante a digitação, só com o foco na janela', DESKTOP, '#terminal', async page => {
@@ -291,14 +295,17 @@ scenario('celular: link direto fecha para a tela inicial', PHONE, '#contato', as
   assert.equal(new URL(page.url()).hash, '');
 });
 
-for (const hash of ['', '#inicio', '#mapa', '#projetos', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#laboratorio', '#lixeira', '#lista', '#sistema']) {
+for (const hash of ['', '#inicio', '#mapa', '#projetos', '#projetos/testbot', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#laboratorio', '#lixeira', '#lista', '#sistema']) {
   scenario(`celular ${hash || 'início'}: toque de 44 px, texto de 12 px e sem rolagem lateral`, { ...PHONE, viewport: { width: 360, height: 740 } }, hash, async page => {
+    await settled(page); // a entrada da janela muda a escala dos desenhos
     const found = await page.evaluate(() => {
       const visible = el => el.checkVisibility() && !el.closest('[inert]') && !el.matches('.skip-link, :disabled');
       const controls = [...document.querySelectorAll('a, button, input, select')].filter(visible)
         .filter(el => el.offsetHeight < 44).map(el => el.textContent.trim() || el.className);
       const small = [...document.querySelectorAll('body *')].filter(visible)
-        .filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12)
+        // Dentro de um desenho, vale o tamanho na tela, não a unidade do SVG.
+        .filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())
+          && parseFloat(getComputedStyle(el).fontSize) * (el.ownerSVGElement ? el.getScreenCTM().a : 1) < 12)
         .map(el => el.textContent.trim());
       const wide = [...document.querySelectorAll('.window-body, .window-body *, .desktop, html')].filter(el => el.checkVisibility() && !el.matches('.sr-only') && getComputedStyle(el).overflowX !== 'visible').filter(el => el.scrollWidth > el.clientWidth).map(el => el.className);
       return { controls, small, wide };
@@ -310,7 +317,7 @@ for (const hash of ['', '#inicio', '#mapa', '#projetos', '#projetos/weather', '#
 /* A fonte de reserva muda com o sistema; letras mais largas não podem cortar o conteúdo. */
 scenario('celular: letras mais largas não criam rolagem lateral', { ...PHONE, bypassCSP: true, viewport: { width: 360, height: 740 } }, '', async page => {
   const problems = [];
-  for (const hash of ['', '#inicio', '#mapa', '#projetos', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#laboratorio', '#lixeira', '#lista', '#sistema']) {
+  for (const hash of ['', '#inicio', '#mapa', '#projetos', '#projetos/testbot', '#projetos/weather', '#projetos/retrosound', '#riseup', '#sobre', '#competencias', '#curriculo', '#terminal', '#contato', '#laboratorio', '#lixeira', '#lista', '#sistema']) {
     await page.goto('about:blank');
     await page.goto(pageUrl(hash));
     await page.addStyleTag({ content: '* { letter-spacing: 0.08em !important; }' });
@@ -328,7 +335,7 @@ for (const url of ['#riseup', 'riseup.html']) {
   });
 }
 
-for (const [url, expected] of [['', ['RiseUp', 'Weather App', 'RetroSound', 'currículo', 'LinkedIn']], ['riseup.html', ['RiseUp', 'Minha atuação']]]) {
+for (const [url, expected] of [['', ['RiseUp', 'TestBot', 'Weather App', 'RetroSound', 'Currículo em PDF', 'LinkedIn']], ['riseup.html', ['RiseUp', 'Minha atuação']]]) {
   scenario(`sem JavaScript: ${url || 'index.html'} continua legível`, { ...DESKTOP, javaScriptEnabled: false }, url, async page => {
     const box = await page.locator('#staticProfile').boundingBox();
     assert.ok(box.y < 100 && box.height > 200);
@@ -345,7 +352,7 @@ for (const [url, expected] of [['', ['RiseUp', 'Weather App', 'RetroSound', 'cur
 
 test('links e arquivos locais existem', () => {
   const missing = [];
-  for (const name of ['index.html', 'riseup.html', 'curriculo/Curriculo_Davi_Steil.html']) {
+  for (const name of ['index.html', 'riseup.html', 'curriculo/Curriculo_Davi_Steil.html', 'curriculo/Curriculo_Davi_Steil_EN.html']) {
     const html = fs.readFileSync(path.join(ROOT, name), 'utf8');
     for (const [, target] of html.matchAll(/(?:href|src)="([^"#:]+)"/g)) {
       if (!fs.existsSync(path.resolve(ROOT, path.dirname(name), target))) missing.push(`${name} -> ${target}`);
@@ -365,7 +372,8 @@ scenario('terminal: Tab completa comandos e temas', DESKTOP, '#terminal', async 
   assert.equal(await afterTab('RISE'), 'riseup');
   assert.equal(await afterTab('cur'), 'curriculo');
   assert.equal(await afterTab('sudo'), 'sudo contratar');
-  assert.equal(await afterTab('te'), 'tema ');
+  assert.equal(await afterTab('tem'), 'tema ');
+  assert.equal(await afterTab('tes'), 'testbot');
   assert.equal(await afterTab('tema cl'), 'tema claro');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'claro');

@@ -35,13 +35,14 @@ for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE], ['ce
   });
 }
 
-scenario('assinatura: some na janela que perde o foco', DESKTOP, '#contato', async page => {
+scenario('assinatura: some na janela que perde o foco', DESKTOP, '#sobre', async page => {
+  await page.click(task('contato'));
   await settled(page);
   const seen = id => page.$eval(`#win-${id} .window-corner`, el => Number(getComputedStyle(el).opacity));
-  assert.equal(await seen('readme'), 0);
+  assert.equal(await seen('sobre'), 0);
   await page.keyboard.press('F6');
   await settled(page);
-  assert.ok(await seen('readme') > 0.2);
+  assert.ok(await seen('sobre') > 0.2);
   assert.equal(await seen('contato'), 0);
 });
 
@@ -60,10 +61,12 @@ scenario('barra: a etiqueta mostra nome e situação com o mouse, nos dois idiom
   await settled(page);
   assert.equal(await tip(page), null);
   await page.click('.taskbar [data-lang="en"]');
-  await page.click('#win-readme [data-action="min"]');
-  await page.hover(task('readme'));
+  await page.click(task('contato'));
+  await page.click('#win-contato [data-action="min"]');
+  await page.mouse.move(700, 500);
+  await page.hover(task('contato'));
   await settled(page);
-  assert.equal(await tip(page), await page.getAttribute(task('readme'), 'aria-label'));
+  assert.equal(await tip(page), await page.getAttribute(task('contato'), 'aria-label'));
   assert.match(await tip(page), /minimized/);
 });
 
@@ -81,7 +84,7 @@ scenario('barra: depois do clique, a etiqueta não volta até o mouse sair do í
   assert.equal(await tip(page), 'Projetos, em uso');
 });
 
-scenario('barra: a etiqueta acompanha o foco do teclado, e Esc a esconde sem fechar nada', DESKTOP, '', async page => {
+scenario('barra: a etiqueta acompanha o foco do teclado, e Esc a esconde sem fechar nada', DESKTOP, '#contato', async page => {
   await page.focus('.taskbar-search');
   await page.keyboard.press('Tab');
   await settled(page);
@@ -92,7 +95,7 @@ scenario('barra: a etiqueta acompanha o foco do teclado, e Esc a esconde sem fec
   await page.keyboard.press('Escape');
   await settled(page);
   assert.equal(await tip(page), null);
-  assert.equal(await page.locator('#win-readme').isVisible(), true);
+  assert.equal(await page.locator('#win-contato').isVisible(), true);
   assert.equal(await page.getAttribute('.dock-tip', 'aria-hidden'), 'true');
 });
 
@@ -163,11 +166,11 @@ for (const [name, button, index] of [['menu DS', '#startBtn', 0], ['painel do re
   });
 }
 
-scenario('menu DS: F6 leva o foco à janela e não deixa o menu aberto', DESKTOP, '', async page => {
+scenario('menu DS: F6 leva o foco à janela e não deixa o menu aberto', DESKTOP, '#contato', async page => {
   await page.click('#startBtn');
   await page.keyboard.press('F6');
   assert.deepEqual(await menu(page), [false, false]);
-  assert.equal(await focused(page), 'win-readme');
+  assert.equal(await focused(page), 'win-contato');
 });
 
 scenario('semântica: nenhum elemento genérico leva aria-label', DESKTOP, '', async page => {
@@ -239,7 +242,7 @@ scenario('movimento reduzido: etiqueta, assinatura e toque mudam sem animar', RE
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
 });
 
-scenario('alto contraste: o modo, o tema e o aplicativo em uso continuam identificáveis', { ...DESKTOP, forcedColors: 'active' }, '', async page => {
+scenario('alto contraste: o modo, o tema e o aplicativo em uso continuam identificáveis', { ...DESKTOP, forcedColors: 'active' }, '#contato', async page => {
   await page.click('#clockBtn');
   const outline = selector => page.$eval(selector, el => getComputedStyle(el).outlineStyle);
   assert.equal(await outline('.mode-switch [aria-pressed="true"]'), 'solid');

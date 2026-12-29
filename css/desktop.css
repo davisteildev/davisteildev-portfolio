@@ -27,6 +27,19 @@ body.os-mode {
   height: 100%;
 }
 
+/* Cada azulejo gira em torno do próprio centro (js/shell/wallpaper.js) */
+.tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 0.45s var(--ease-spring), translate 0.45s var(--ease-spring);
+}
+
+/* Os azulejos sob o cursor se levantam do painel */
+.tile.is-near { scale: 0.9; }
+.tile.is-under { scale: 0.74; }
+.tiles:not(.tiles--mark) .tile.is-near { fill: color-mix(in srgb, var(--tile-2) 76%, var(--mark-1)); }
+.tiles:not(.tiles--mark) .tile.is-under { fill: color-mix(in srgb, var(--tile-2) 58%, var(--mark-1)); }
+
 .tile-1 { fill: var(--tile-1); }
 .tile-2 { fill: var(--tile-2); }
 .tile-3 { fill: var(--tile-3); }

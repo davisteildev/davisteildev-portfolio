@@ -21,7 +21,7 @@ import { playReboot } from './shell/reboot.js';
 import { buildSearchIndex } from './shell/search-index.js';
 import { createTaskbar } from './shell/taskbar.js';
 import { createTour } from './shell/tour.js';
-import { paintWallpaper } from './shell/wallpaper.js';
+import { connectWallpaper, paintWallpaper } from './shell/wallpaper.js';
 
 const appById = /** @param {AppId} id */ id => {
   const app = apps.find(item => item.id === id);
@@ -31,6 +31,7 @@ const appById = /** @param {AppId} id */ id => {
 
 applyTheme(getTheme()); // troca um valor salvo inválido e ajusta a cor do navegador
 paintWallpaper(find('.wallpaper'));
+connectWallpaper(find('#desktop'));
 mountQuickLinks();
 startLanguage();
 startClock();

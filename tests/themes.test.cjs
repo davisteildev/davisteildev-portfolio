@@ -29,17 +29,18 @@ const lowContrast = page => page.evaluate(() => {
     return (hi + 0.05) / (lo + 0.05);
   };
   const COLOR = /(?:rgba?|color)\([^()]*\)/g;
+  // Mais de 200 azulejos, poucas cores.
+  const tileColors = [...new Set([...document.querySelectorAll('.tiles:not(.tiles--mark) path')].map(tile => getComputedStyle(tile).fill))].map(parse);
   function backgrounds(el) {
     const chain = [];
     for (let node = el; node; node = node.parentElement) chain.unshift(getComputedStyle(node));
     const body = chain[1];
     let bases = [[255, 255, 255]];
     // O papel de parede fica atrás de tudo: vale o azulejo menos favorável.
-    const tiles = [...document.querySelectorAll('.tiles:not(.tiles--mark) path')].map(tile => parse(getComputedStyle(tile).fill));
     for (const style of chain) {
       const solid = parse(style.backgroundColor);
       bases = bases.map(base => over(solid, base));
-      if (style === body) bases.push(...tiles.map(tile => tile.slice(0, 3)));
+      if (style === body) bases.push(...tileColors.map(tile => tile.slice(0, 3)));
       const stops = style.backgroundImage.includes('gradient') ? style.backgroundImage.match(COLOR) ?? [] : [];
       if (stops.length) bases = bases.flatMap(base => stops.map(stop => over(parse(stop), base))).slice(0, 64);
     }

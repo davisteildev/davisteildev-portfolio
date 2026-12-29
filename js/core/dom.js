@@ -32,3 +32,13 @@ export const closest = (event, selector) => (event.target instanceof Element ? e
 export const isVisible = el => (typeof el.checkVisibility === 'function' ? el.checkVisibility() : el.getClientRects().length > 0);
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Mouse ou touchpad: efeitos de aproximação não fazem sentido no toque. */
+export const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/**
+ * Animação passageira, que some ao terminar e não deixa estilo no elemento.
+ * Com movimento reduzido, nada acontece: css/tokens.css só desliga as do CSS.
+ * @type {(el: Element, keyframes: Keyframe[], options: number | KeyframeAnimationOptions) => Animation | null}
+ */
+export const play = (el, keyframes, options) => (reducedMotion() ? null : el.animate(keyframes, options));

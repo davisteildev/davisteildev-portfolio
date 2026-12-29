@@ -1,3 +1,4 @@
+import { connectTilt } from '../core/dom.js';
 import { esc } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
 import { projects } from '../data/projects.js';
@@ -43,7 +44,7 @@ export default {
           <div class="shelf">
             ${projects.map(project => `
               <button type="button" class="shelf-item" data-project="${esc(project.id)}">
-                ${renderCover(project)}
+                <span class="tilt">${renderCover(project)}</span>
                 <strong>${esc(project.shortTitle)}</strong>
                 <small>${esc(project.tags.slice(0, 2).map(tName).join(' · '))}</small>
               </button>
@@ -60,5 +61,6 @@ export default {
       </div>
     `;
     connectActions(container, system);
+    connectTilt(container);
   }
 };

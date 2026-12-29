@@ -145,7 +145,14 @@
   stroke-width: 5;
 }
 
-[data-shape="coluna"] .route-branch {
+/* A luz que vai da área escolhida aos projetos dela */
+.route-pulse {
+  stroke: var(--ink);
+  stroke-width: 7;
+  stroke-dasharray: 22 200;
+}
+
+[data-shape="coluna"] :is(.route-branch, .route-pulse) {
   display: none;
 }
 
@@ -291,11 +298,7 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.24s var(--ease-out), box-shadow 0.24s;
-}
-
-.map-project:hover {
-  transform: translateY(-3px);
+  transition: transform 0.55s var(--ease-spring), box-shadow 0.24s;
 }
 
 .map-project .project-cover {
@@ -312,9 +315,13 @@
 .map-project[data-item="weather"] .project-cover { object-position: 45% 0; }
 .map-project[data-item="retrosound"] .project-cover { object-position: 8% 0; }
 
+/* O texto fica acima do brilho: o contraste não muda com o mouse */
 .map-project-text {
+  position: relative;
+  z-index: 1;
   display: block;
   padding: 10px 14px 12px;
+  background: var(--window-surface);
 }
 
 .map-project strong,
@@ -334,6 +341,10 @@
 
 .map-project.is-lit {
   box-shadow: 0 0 0 2px var(--window-bg), 0 0 0 5px var(--lit);
+}
+
+.map-project[data-item="riseup"].is-lit {
+  box-shadow: 0 0 0 2px var(--window-bg), 0 0 0 6px var(--lit), 0 14px 34px color-mix(in srgb, var(--lit) 38%, transparent);
 }
 
 /* Áreas */

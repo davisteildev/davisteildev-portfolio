@@ -17,6 +17,45 @@
   --case-font: Georgia, 'Times New Roman', serif;
 }
 
+/* Cartão que se inclina com o mouse (connectTilt em js/core/dom.js). Em repouso
+   não há transformação: ela só existe durante o gesto e na volta. */
+.tilt {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  transition: transform 0.55s var(--ease-spring);
+}
+
+.tilt.is-tilting {
+  transform: perspective(760px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015);
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+
+/* Brilho do verniz do azulejo, na cor clara da marca em cada tema. Só com mouse:
+   no toque ele nunca acenderia. */
+@media (hover: hover) and (pointer: fine) {
+  .tilt::after {
+    content: "";
+    position: absolute;
+    left: -150px;
+    top: -150px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--mark-3) 30%, transparent), transparent 66%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--glow-x, 50%), var(--glow-y, 50%));
+    transition: opacity 0.35s;
+  }
+
+  .tilt.is-tilting::after {
+    opacity: 1;
+  }
+}
+
 .project-cover {
   display: block;
   width: 100%;
@@ -96,9 +135,6 @@
   align-items: start;
 }
 
-.project-card .project-cover {
-  border-radius: var(--radius);
-}
 
 .project-info {
   display: grid;
@@ -270,14 +306,8 @@
   cursor: pointer;
 }
 
-.shelf-item .project-cover {
+.shelf-item .tilt {
   margin-bottom: 8px;
-  border-radius: var(--radius);
-  transition: transform 0.22s var(--ease-out);
-}
-
-.shelf-item:hover .project-cover {
-  transform: translateY(-3px);
 }
 
 .shelf-item > strong,

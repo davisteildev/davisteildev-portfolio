@@ -1,7 +1,7 @@
 /* Explorador de projetos: a pasta, com filtro por tecnologia, e o estudo de
    caso de cada um em #projetos/<id>. Tudo vem de data/projects.js. */
 /** @import { Project } from '../types' */
-import { find } from '../core/dom.js';
+import { connectTilt, find } from '../core/dom.js';
 import { esc, externalLink } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
 import { icons } from '../data/icons.js';
@@ -24,7 +24,7 @@ const renderTags = tags => `<ul class="tags" aria-label="${t('Tecnologias')}">${
 /** @param {Project} project */
 const renderCard = project => `
   <article class="project-card" data-identity="${esc(project.id)}">
-    ${renderCover(project)}
+    <div class="tilt">${renderCover(project)}</div>
     <div class="project-info">
       <p class="meta">${t(KIND[project.kind])} · ${esc(t(project.status))} · ${esc(tName(project.period))}</p>
       <h3>${esc(tName(project.title))}</h3>
@@ -113,6 +113,7 @@ export default {
     }
 
     connectActions(container, system);
+    connectTilt(container);
     container.addEventListener('click', event => {
       if (event.target instanceof Element && event.target.closest('[data-up]')) system.goUp('projetos');
     });

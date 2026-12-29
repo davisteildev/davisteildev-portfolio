@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `js/data` | Textos, traduções, projetos, áreas, laboratório, temas e ícones | nada |
 | `js/core` | Janelas, geometria, endereços, busca, idioma e preferências | `data` |
-| `js/shell` | Papel de parede, barra de tarefas, menus, busca, tour e avisos | `core`, `data` |
+| `js/shell` | Abertura, papel de parede, barra de tarefas, menus, busca, tour e avisos | `core`, `data` e a capa de `apps/project-cover.js` |
 | `js/apps` | Conteúdo de cada janela | `core`, `data` |
 | `js/main.js` | Liga tudo | todas |
 
@@ -21,6 +21,12 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 **Uma fonte de conteúdo.** Projetos vivem em `data/projects.js`. A exceção é o resumo estático em `index.html`, que precisa existir sem JavaScript; um teste confere se ele acompanha os dados.
 
 **O texto em português é a chave da tradução.** `t('Projetos')` procura em `data/en.js` e, sem tradução, mostra o português. Os dados continuam legíveis, e um teste falha se faltar ou sobrar uma tradução. Trocar o idioma redesenha o conteúdo das janelas, sem mexer em posição nem ordem.
+
+**A abertura não é uma janela.** Nome, função e ações estão no HTML; `shell/home.js` completa com as provas de `data/profile.js` e os projetos que têm `highlight`. Nada abre por cima sem um clique, um link direto ou janelas deixadas abertas na visita anterior.
+
+**Diagramas são dados.** `data/diagrams.js` diz caixas e ligações; `apps/project-cover.js` calcula as setas e desenha o SVG. Cada capa leva dois desenhos, um completo e um reduzido, e o CSS mostra o que cabe com letra de 10 px ou mais (12 px no celular). As cores vêm do tema, por classe, porque a CSP não aceita estilo no elemento.
+
+**O currículo segue o idioma.** `core/resume.js` é o único lugar que escolhe o arquivo. Links fixos do HTML levam `data-resume-pdf` e apontam para o português sem JavaScript.
 
 **O mapa não guarda conteúdo.** `apps/mapa` lê projetos, experiências, competências e laboratório. Cada item diz a que áreas pertence (`domains`), e a linha é calculada a partir de onde as paradas ficaram na tela.
 

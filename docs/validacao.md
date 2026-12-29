@@ -1,5 +1,42 @@
 # Registro de validação
 
+## Ciclo 12: abertura, diagramas e TestBot da versão 4.3 (29/12/2026)
+
+### O que entrou
+
+- **Abertura:** nome, função, três provas, RiseUp e TestBot, com atalhos para projetos, currículo, código do site e e-mail. O LEIA-ME não abre mais sozinho, nem depois de Reiniciar ou de um link direto.
+- **Diagramas:** arquitetura do RiseUp e do TestBot em SVG, com as cores do tema e uma versão reduzida para espaços pequenos. Um projeto sem desenho próprio pode listar as etapas em `scheme`.
+- **TestBot:** estudo de caso com números e limites, também no Mapa, em Competências, no Modo Recrutador, no Terminal, na busca e no resumo sem JavaScript.
+- **Currículo:** versão em inglês. Todo link segue o idioma em uso. O curso Full Stack Web passou a concluído.
+- **Visual:** fundos mais calmos, filetes de 1 px, sombras em camadas e IBM Plex Mono nos metadados. A marca DS virou marca d'água.
+
+### Como foi feita
+
+- Capturas da abertura nos cinco temas em 1366×768, 1024×768 e 390×844, parte em português e parte em inglês. Também foram vistos o estudo do TestBot, o Modo Recrutador, o Mapa, o Terminal, o LEIA-ME, `riseup.html` e os dois currículos impressos.
+- O tamanho da letra dos diagramas foi medido na tela em sete tamanhos, de 320×640 a 1920×945: nunca menos de 10 px, e 12 px ou mais a 390 px de largura.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela (computador, celular e celular deitado), com três sementes: 0 falhas e 810 com efeito. Os dois alertas falsos de transbordamento do ciclo anterior sumiram.
+
+### Problemas corrigidos
+
+- A 1024×768, o LEIA-ME cobria a função e o "Busco estágio ou vaga júnior"; a 1366×768, o D do monograma.
+- O brilho dos cartões e a linha do índice do mapa passavam do próprio espaço e contavam como conteúdo cortado.
+- No tema Claro, a linha "Brasília, DF" ficava com 3,95:1 quando a marca DS passava por trás. Em outros três temas também ficava abaixo de 4,5:1.
+- Na primeira rodada, a Cobaia apontou um transbordamento em Projetos, no celular. Também era falso: o Chromium mede o texto de um SVG ampliado em duas escalas. `text-rendering: geometricPrecision` iguala as medidas, e um teste passou a conferir.
+- O realce dos azulejos continuava aceso com o mouse sobre os cartões da abertura.
+- Os dois currículos passavam de uma página com o TestBot. O texto foi cortado: sobram 25 px em cada um.
+
+### Testes
+
+- `tests/inicio.test.cjs` é novo: nada cobre a abertura em quatro telas de computador e no celular, cada destaque abre em um clique e os diagramas ficam legíveis e dentro das caixas.
+- O contraste agora mede a letra dos diagramas e o texto sobre a marca DS.
+- Os testes de dados conferem os números e limites do TestBot, a ausência de telefone, o total de testes citado na abertura e as tecnologias que não podem ser citadas.
+
+### Limitações
+
+- Só Chromium. Firefox e WebKit não estão instalados neste computador e não foram testados.
+- Quem deixa janelas abertas as encontra na visita seguinte, por cima da abertura. Na primeira visita, nada a cobre.
+- Os números do TestBot foram medidos naquele projeto. Os testes daqui só conferem se o site os repete sem mudar.
+
 ## Ciclo 11: acabamento da versão 4.2 (29/12/2026)
 
 ### O que entrou

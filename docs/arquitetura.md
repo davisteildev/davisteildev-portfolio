@@ -4,9 +4,9 @@
 
 | Pasta | Responsabilidade | Pode depender de |
 | --- | --- | --- |
-| `js/data` | Textos, projetos, temas e ícones | nada |
-| `js/core` | Janelas, geometria, endereços, busca e preferências | `data` |
-| `js/shell` | Papel de parede, barra de tarefas, menus, busca e avisos | `core`, `data` |
+| `js/data` | Textos, traduções, projetos, áreas, laboratório, temas e ícones | nada |
+| `js/core` | Janelas, geometria, endereços, busca, idioma e preferências | `data` |
+| `js/shell` | Papel de parede, barra de tarefas, menus, busca, tour e avisos | `core`, `data` |
 | `js/apps` | Conteúdo de cada janela | `core`, `data` |
 | `js/main.js` | Liga tudo | todas |
 
@@ -20,6 +20,12 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 
 **Uma fonte de conteúdo.** Projetos vivem em `data/projects.js`. A exceção é o resumo estático em `index.html`, que precisa existir sem JavaScript; um teste confere se ele acompanha os dados.
 
+**O texto em português é a chave da tradução.** `t('Projetos')` procura em `data/en.js` e, sem tradução, mostra o português. Os dados continuam legíveis, e um teste falha se faltar ou sobrar uma tradução. Trocar o idioma redesenha o conteúdo das janelas, sem mexer em posição nem ordem.
+
+**O mapa não guarda conteúdo.** `apps/mapa` lê projetos, experiências, competências e laboratório. Cada item diz a que áreas pertence (`domains`), e a linha é calculada a partir de onde as paradas ficaram na tela.
+
+**O tour usa os aplicativos reais.** `data/tour.js` lista as paradas e `shell/tour.js` mostra o cartão. Quem abre e fecha janelas é `main.js`.
+
 **Falhas isoladas.**
 
 | O que falha | O que a pessoa vê |
@@ -30,6 +36,10 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 | Uma captura do RiseUp | A descrição do módulo |
 
 **Nada de terceiros.** As fontes ficam no próprio site. A política de segurança (CSP) em cada página só aceita arquivos do próprio endereço.
+
+## Como acrescentar um protótipo ou uma ideia
+
+Um item novo em `js/data/lab.js`, no formato `LabItem` de `js/types.d.ts`, e as traduções em `js/data/en.js`. Laboratório, mapa e busca leem a mesma lista. `tests/dados.test.cjs` confere o contrato.
 
 ## Precisa de back-end?
 

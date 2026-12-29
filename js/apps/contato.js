@@ -1,4 +1,5 @@
 import { esc, externalLink } from '../core/html.js';
+import { t } from '../core/i18n.js';
 import { monogram } from '../data/icons.js';
 import { profile } from '../data/profile.js';
 import { connectActions } from './actions.js';
@@ -34,25 +35,25 @@ export default {
           <div class="business-card-mark">${monogram}</div>
           <div>
             <h3>${esc(profile.name)}</h3>
-            <p>${esc(profile.role)}</p>
+            <p>${esc(t(profile.role))}</p>
           </div>
           <p class="business-card-email">${esc(profile.email)}</p>
         </div>
 
         <div class="actions">
-          <button type="button" class="btn btn-primary" data-copy-email>Copiar e-mail</button>
+          <button type="button" class="btn btn-primary" data-copy-email>${t('Copiar e-mail')}</button>
           ${externalLink(profile.linkedin, 'LinkedIn', 'btn')}
           ${externalLink(profile.github, 'GitHub', 'btn')}
         </div>
 
         <section>
-          <h3 class="heading">Começar um e-mail sobre</h3>
+          <h3 class="heading">${t('Começar um e-mail sobre')}</h3>
           <div class="actions">
-            ${SUBJECTS.map(({ label, subject, body }) => `<a class="btn btn-sm" href="${esc(mailto(subject, body))}">${esc(label)}</a>`).join('')}
+            ${SUBJECTS.map(({ label, subject, body }) => `<a class="btn btn-sm" href="${esc(mailto(t(subject), t(body)))}">${esc(t(label))}</a>`).join('')}
           </div>
         </section>
 
-        <p class="hint">Por privacidade, meu telefone não fica público. Posso informar por e-mail ou LinkedIn.</p>
+        <p class="hint">${t('Por privacidade, meu telefone não fica público. Posso informar por e-mail ou LinkedIn.')}</p>
       </div>
     `;
     connectActions(container, system);

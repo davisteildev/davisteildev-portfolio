@@ -2,7 +2,8 @@
    Só relata intenções; quem decide o estado é window-manager.js. */
 /** @import { App, Rect } from '../types' */
 import { appIcon, icons } from '../data/icons.js';
-import { closest, find, findAll, reducedMotion } from './dom.js';
+import { isVisible, closest, find, findAll, reducedMotion } from './dom.js';
+import { t } from './i18n.js';
 
 const DIRECTIONS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 const KEY_STEP = 24;
@@ -35,13 +36,13 @@ export function createFrame(app, on) {
   el.innerHTML = `
     <header class="window-titlebar">
       <div class="window-title-group">
-        <button type="button" class="win-grip" aria-label="Mover ${app.title}: setas movem, Shift e setas redimensionam" title="Setas movem · Shift + setas redimensionam">${appIcon(app)}</button>
-        <h2 class="window-title" id="win-title-${app.id}">${app.title}</h2>
+        <button type="button" class="win-grip" >${appIcon(app)}</button>
+        <h2 class="window-title" id="win-title-${app.id}"></h2>
       </div>
       <div class="window-controls">
-        <button type="button" class="win-btn win-btn--min" data-action="min" aria-label="Minimizar ${app.title}" title="Minimizar">${icons.min}</button>
+        <button type="button" class="win-btn win-btn--min" data-action="min">${icons.min}</button>
         <button type="button" class="win-btn win-btn--max" data-action="max">${icons.max}${icons.restore}</button>
-        <button type="button" class="win-btn win-btn--close" data-action="close" aria-label="Fechar ${app.title}" title="Fechar (Esc)">${icons.close}</button>
+        <button type="button" class="win-btn win-btn--close" data-action="close">${icons.close}</button>
       </div>
     </header>
     <div class="window-body${app.flush ? ' window-body--flush' : ''}"></div>
@@ -50,10 +51,29 @@ export function createFrame(app, on) {
 
   const titlebar = find('.window-titlebar', el);
   const grip = /** @type {HTMLButtonElement} */ (find('.win-grip', el));
+  const minButton = find('[data-action="min"]', el);
   const maxButton = find('[data-action="max"]', el);
+  const closeButton = find('[data-action="close"]', el);
+  let body = find('.window-body', el);
 
-  find('[data-action="min"]', el).addEventListener('click', on.minimize);
-  find('[data-action="close"]', el).addEventListener('click', on.close);
+  /** @type {(button: HTMLElement, label: string, title: string) => void} */
+  function name(button, label, title) {
+    button.setAttribute('aria-label', label);
+    button.title = title;
+  }
+
+  /* Textos da moldura no idioma atual. */
+  function relabel() {
+    const title = t(app.title);
+    find('.window-title', el).textContent = title;
+    name(grip, t('Mover {title}: setas movem, Shift e setas redimensionam', { title }), t('Setas movem · Shift + setas redimensionam'));
+    name(minButton, t('Minimizar {title}', { title }), t('Minimizar'));
+    name(closeButton, t('Fechar {title}', { title }), t('Fechar (Esc)'));
+  }
+  relabel();
+
+  minButton.addEventListener('click', on.minimize);
+  closeButton.addEventListener('click', on.close);
   maxButton.addEventListener('click', on.toggleMaximize);
   titlebar.addEventListener('dblclick', event => {
     if (!closest(event, 'button')) on.toggleMaximize();
@@ -111,9 +131,16 @@ export function createFrame(app, on) {
 
   return {
     el,
-    body: find('.window-body', el),
-    /** @param {{ rect: Rect | null, focused: boolean, minimized: boolean, maximized: boolean, compact: boolean, zIndex: number }} state */
-    update({ rect, focused, minimized, maximized, compact, zIndex }) {
+    get body() { return body; },
+    /* Troca o corpo por um vazio, sem os ouvintes do anterior, para montar de novo. */
+    renew() {
+      relabel();
+      const next = /** @type {HTMLElement} */ (body.cloneNode(false));
+      body.replaceWith(next);
+      body = next;
+    },
+    /** @param {{ rect: Rect | null, focused: boolean, minimized: boolean, maximized: boolean, compact: boolean, modal: boolean, zIndex: number }} state */
+    update({ rect, focused, minimized, maximized, compact, modal, zIndex }) {
       if (rect) {
         el.style.left = `${rect.left}px`;
         el.style.top = `${rect.top}px`;
@@ -125,15 +152,15 @@ export function createFrame(app, on) {
       el.classList.toggle('is-minimized', minimized);
       el.classList.toggle('is-maximized', maximized);
       el.inert = minimized;
-      el.setAttribute('aria-modal', String(compact));
+      el.setAttribute('aria-modal', String(modal));
       grip.disabled = compact || maximized;
-      const label = maximized ? 'Restaurar' : 'Maximizar';
-      maxButton.setAttribute('aria-label', `${label} ${app.title}`);
-      maxButton.title = label;
+      const title = t(app.title);
+      if (maximized) name(maxButton, t('Restaurar {title}', { title }), t('Restaurar'));
+      else name(maxButton, t('Maximizar {title}', { title }), t('Maximizar'));
     },
     /* A janela já saiu do estado: aqui só termina a animação de saída. */
     remove() {
-      if (reducedMotion() || !el.checkVisibility()) {
+      if (reducedMotion() || !isVisible(el)) {
         el.remove();
         return;
       }

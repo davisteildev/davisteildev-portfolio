@@ -1,0 +1,725 @@
+/* Mapa do Sistema e tour guiado. */
+
+/* ---- Índice das paradas ---- */
+
+.map-layout {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.map-index {
+  flex: 0 0 176px;
+  padding: 22px 10px;
+  border-right: 1px solid var(--window-border);
+  background: var(--window-titlebar);
+}
+
+.map-index li {
+  position: relative;
+}
+
+/* A linha também liga as paradas do índice */
+.map-index li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 34px;
+  height: 20px;
+  width: 2px;
+  background: var(--window-border-active);
+}
+
+.map-index button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-index i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--window-border-active);
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s, scale 0.2s var(--ease-out);
+}
+
+.map-index button:hover {
+  color: var(--ink);
+}
+
+.map-index button:hover i {
+  scale: 1.1;
+}
+
+.map-index [aria-current="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.map-index [aria-current="true"] i {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---- Palco ---- */
+
+.map-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden auto;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--window-border-active) transparent;
+  container-type: inline-size;
+}
+
+.map-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 34px 24px;
+  padding: 20px 30px 30px;
+}
+
+.map-routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-routes path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.route-line {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 100;
+  animation: drawRoute 1.5s var(--ease-out) backwards;
+}
+
+/* Pedidos em trânsito: pontos que percorrem a linha */
+.route-packets {
+  stroke: var(--ink);
+  stroke-width: 7;
+  stroke-dasharray: 0.01 12.49;
+  animation: runRoute 5s linear infinite;
+}
+
+/* Só a janela em uso gasta energia com animação */
+.os-window:not(.is-focused) .route-packets {
+  animation-play-state: paused;
+}
+
+.route-branch {
+  stroke: var(--window-border-active);
+  stroke-width: 2;
+  transition: stroke 0.25s, stroke-width 0.25s;
+}
+
+.route-branch.is-active {
+  stroke: var(--lit);
+  stroke-width: 4;
+}
+
+[data-shape="coluna"] .route-branch {
+  display: none;
+}
+
+@keyframes drawRoute {
+  from { stroke-dashoffset: 100; }
+}
+
+@keyframes runRoute {
+  to { stroke-dashoffset: -12.5; }
+}
+
+/* A cor da área escolhida, clara o bastante para se ler como linha */
+.map-stage { --lit: var(--link); }
+.map-stage[data-domain="frontend"] { --lit: var(--ipe); }
+.map-stage[data-domain="qualidade"] { --lit: var(--ok); }
+.map-stage[data-domain="impacto"] { --lit: #ee7f63; }
+[data-theme="claro"] .map-stage[data-domain="frontend"] { --lit: #b87e00; }
+[data-theme="claro"] .map-stage[data-domain="impacto"] { --lit: var(--terra); }
+
+/* ---- Paradas ---- */
+
+.station {
+  position: relative;
+  min-width: 0;
+}
+
+[data-station="nucleo"] { grid-column: span 4; }
+[data-station="projetos"] { grid-column: span 8; }
+[data-station="areas"],
+[data-station="contato"] { grid-column: 1 / -1; }
+[data-shape="grade"] [data-station="areas"] { margin-top: 12px; }
+[data-station="trajetoria"],
+[data-station="competencias"],
+[data-station="laboratorio"] { grid-column: span 4; }
+
+/* O título interrompe a linha, como o nome em um mapa de metrô */
+.station > h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-right: 12px;
+  background: var(--window-bg);
+  font-size: 1.08rem;
+  font-weight: 750;
+  font-stretch: 108%;
+  line-height: 1.3;
+  outline-offset: 4px;
+}
+
+.stop {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--window-bg);
+  color: var(--accent-ink);
+  font-size: 0.82rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.station > h3:focus .stop {
+  animation: arrive 0.5s var(--ease-out);
+}
+
+@keyframes arrive {
+  40% { transform: scale(1.35); }
+}
+
+/* Núcleo */
+.map-core {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: calc(100% - 42px);
+  padding: 20px;
+  border-radius: var(--radius-window) var(--radius-window) var(--radius-window) 0;
+  background: radial-gradient(circle at 100% 0, #2d62ec 0 38%, transparent 38.4%), var(--cobalt);
+  color: #fff;
+  font-size: 0.92rem;
+}
+
+.map-core .ds-mark {
+  margin-bottom: auto;
+  align-self: flex-start;
+  height: 34px;
+}
+
+.map-core .ds-dot {
+  fill: var(--ipe);
+}
+
+.map-core-name {
+  margin-top: 26px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  font-stretch: 116%;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.map-core .actions {
+  margin-top: 14px;
+}
+
+.map-core .btn {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+
+.map-core .btn-primary {
+  border-color: transparent;
+  background: var(--ipe);
+  color: #241a00;
+}
+
+.map-core :focus-visible {
+  outline-color: #fff;
+}
+
+/* Projetos */
+.map-projects {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr 1fr;
+  gap: 14px;
+  height: calc(100% - 42px);
+}
+
+.map-project {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-window);
+  background: var(--window-surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.24s var(--ease-out), box-shadow 0.24s;
+}
+
+.map-project:hover {
+  transform: translateY(-3px);
+}
+
+.map-project .project-cover {
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.map-project:not(:first-child) .project-cover {
+  height: 120px;
+}
+
+.map-project-text {
+  display: block;
+  padding: 10px 14px 12px;
+}
+
+.map-project strong,
+.map-project small {
+  display: block;
+  line-height: 1.35;
+}
+
+.map-project-text strong {
+  font-size: 0.98rem;
+}
+
+.map-project small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.map-project.is-lit {
+  box-shadow: 0 0 0 2px var(--window-bg), 0 0 0 5px var(--lit);
+}
+
+/* Áreas */
+.map-domains {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.domain {
+  --tone: var(--cobalt);
+  --tone-ink: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--window-surface);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.22s, color 0.22s, transform 0.22s var(--ease-out);
+}
+
+.domain[data-domain-pick="frontend"] { --tone: var(--ipe); --tone-ink: #2a1d00; }
+.domain[data-domain-pick="qualidade"] { --tone: var(--mata); }
+.domain[data-domain-pick="impacto"] { --tone: var(--terra); }
+
+.domain svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.domain:hover {
+  background: var(--window-surface-hover);
+}
+
+.domain[aria-pressed="true"] {
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+
+.domain-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 78px;
+  padding-top: 14px;
+  font-size: 0.92rem;
+}
+
+.domain-panel > p:first-child {
+  font-weight: 600;
+}
+
+.domain-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.domain-where span {
+  margin-right: 4px;
+  color: var(--muted);
+}
+
+/* Trajetória, competências e laboratório */
+.station .timeline li {
+  padding-bottom: 14px;
+}
+
+.station .timeline li::before {
+  background: var(--window-border-active);
+  transition: background 0.25s;
+}
+
+.station .timeline li.is-lit::before {
+  background: var(--lit);
+}
+
+.station .timeline h4 {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.station .text-link {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.map-skills li,
+.map-lab li {
+  position: relative;
+  padding: 8px 0 8px 14px;
+  border-top: 1px solid var(--window-border);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.map-skills li:first-child,
+.map-lab li:first-child {
+  border-top: 0;
+}
+
+.map-skills li::before,
+.map-lab li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--lit);
+  scale: 1 0;
+  transition: scale 0.25s var(--ease-out);
+}
+
+.map-skills .is-lit::before,
+.map-lab .is-lit::before {
+  scale: 1 1;
+}
+
+.map-skills li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.map-lab span {
+  display: block;
+}
+
+.map-skills span,
+.map-lab span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Contato */
+.map-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.map-contact > p {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* ---- Uma parada embaixo da outra (o mesmo limite de js/apps/mapa) ---- */
+
+@container (max-width: 859.98px) {
+  .map-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding: 20px 20px 32px;
+  }
+
+  .map-stage > .station {
+    grid-column: 1;
+    padding-left: 42px;
+  }
+
+  .station > h3 {
+    margin-left: -42px;
+    gap: 14px;
+  }
+
+  .map-core,
+  .map-projects {
+    height: auto;
+  }
+}
+
+/* Quatro áreas em pouco espaço: ícone em cima, para o nome caber em duas linhas */
+@container (max-width: 760px) {
+  .domain {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+  }
+}
+
+@container (max-width: 620px) {
+  .map-projects,
+  .map-domains {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .map-project:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .map-project:first-child .project-cover {
+    min-height: 130px;
+  }
+
+  .map-project:not(:first-child) .project-cover {
+    height: 84px;
+  }
+
+  .domain {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Janela estreita: o índice vira uma faixa no topo, só com os números */
+@container (max-width: 700px) {
+  .map-layout {
+    flex-direction: column;
+  }
+
+  .map-index {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--window-border);
+  }
+
+  .map-index ol {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .map-index li:not(:last-child)::after {
+    left: calc(50% + 16px);
+    right: calc(-50% + 16px);
+    top: 21px;
+    width: auto;
+    height: 2px;
+  }
+
+  .map-index button {
+    justify-content: center;
+    padding: 4px 0;
+  }
+
+  .map-index span {
+    display: none;
+  }
+
+  .map-index i {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* ---- Tour ---- */
+
+.tour {
+  position: fixed;
+  right: 18px;
+  bottom: calc(var(--taskbar-h) + 18px);
+  z-index: var(--z-tour);
+  width: min(372px, calc(100vw - 24px));
+  padding: 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-window);
+  background: var(--window-bg);
+  box-shadow: var(--shadow-window-active);
+  animation: popUp 0.28s var(--ease-out) both;
+}
+
+.tour-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* As paradas do tour, ligadas como no mapa */
+.tour-track {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 5px;
+}
+
+.tour-track i {
+  flex: 1 1 0;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--window-border-active);
+  transition: background 0.3s;
+}
+
+.tour-track .is-done {
+  background: var(--accent);
+}
+
+.tour h2 {
+  margin: 12px 0 4px;
+  font-size: 1.2rem;
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.tour p {
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+}
+
+.tour .actions {
+  align-items: center;
+  margin-top: 14px;
+}
+
+.tour [data-tour="next"] {
+  margin-left: auto;
+}
+
+@media (max-width: 767px), (max-height: 480px) {
+  .tour {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: calc(var(--z-menu) + 1); /* aqui as janelas ocupam a camada dos menus */
+    width: auto;
+    padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-window) var(--radius-window) 0 0;
+  }
+
+  /* O fim do conteúdo continua alcançável atrás do cartão */
+  .is-touring :is(.window-body:not(.window-body--flush), .map-stage) {
+    padding-bottom: 270px;
+  }
+
+  .map-core .btn,
+  .station .text-link {
+    min-height: 44px;
+  }
+}
+
+/* Celular deitado: texto e botões lado a lado, para a página continuar à vista */
+@media (max-height: 480px) and (min-width: 560px) {
+  .tour {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 20px;
+    padding: 4px 16px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .tour[hidden] {
+    display: none;
+  }
+
+  .tour-head {
+    grid-column: 1 / -1;
+  }
+
+  .tour h2 {
+    margin: 0 0 2px;
+    font-size: 1.05rem;
+  }
+
+  .tour .actions {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  .is-touring :is(.window-body:not(.window-body--flush), .map-stage) {
+    padding-bottom: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-packets {
+    display: none;
+  }
+}

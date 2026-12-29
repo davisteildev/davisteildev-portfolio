@@ -1,8 +1,10 @@
 /* Contratos entre dados, aplicativos e sistema. Só para a checagem de tipos
    (npm run typecheck): o navegador nunca carrega este arquivo. */
 
-export type AppId = 'readme' | 'projetos' | 'riseup' | 'sobre' | 'competencias' | 'curriculo'
-  | 'terminal' | 'contato' | 'lixeira' | 'sistema' | 'recrutador';
+export type AppId = 'readme' | 'mapa' | 'projetos' | 'riseup' | 'sobre' | 'competencias' | 'curriculo'
+  | 'terminal' | 'contato' | 'laboratorio' | 'lixeira' | 'sistema' | 'recrutador';
+
+export type Language = 'pt' | 'en';
 
 export type Tone = 'cobalt' | 'ipe' | 'terra' | 'mata' | 'ceu' | 'grafite';
 
@@ -22,6 +24,47 @@ export interface CaseStudy {
   decisions: { title: string; text: string }[];
 }
 
+export type DomainId = 'backend' | 'frontend' | 'qualidade' | 'impacto';
+
+/* Uma área de atuação, no Mapa e no Laboratório. */
+export interface Domain {
+  id: DomainId;
+  title: string;
+  icon: string;
+  tone: Tone;
+  summary: string;
+  skills: string[]; // nomes que existem em data/profile.js
+}
+
+/* Protótipo, iniciativa ou ideia que não é um projeto principal. */
+export interface LabItem {
+  id: string;
+  title: string;
+  kind: 'prototipo' | 'iniciativa' | 'ideia';
+  status: 'concluido' | 'pausado' | 'substituido' | 'ideia';
+  period: string;
+  domains: DomainId[];
+  goal: string;
+  /* O que foi construído. Só uma ideia pode não ter. */
+  built?: string;
+  skills: string[];
+  result?: string;
+  /* Obrigatório em pausado e substituido, e só neles. */
+  stoppedBecause?: string;
+  /* Como o que foi aprendido serve a problemas reais. */
+  application: string;
+  links?: { demo?: string; repo?: string };
+  /* Versão pública deste repositório em que o item pode ser visto. */
+  commit?: string;
+}
+
+export interface Experience {
+  title: string;
+  period: string;
+  desc: string;
+  domains: DomainId[];
+}
+
 export interface Project {
   id: string; // também é o endereço: #projetos/<id>
   title: string;
@@ -29,6 +72,7 @@ export interface Project {
   kind: 'equipe' | 'individual';
   status: string;
   period: string;
+  domains: DomainId[];
   summary: string;
   tags: string[];
   links: { demo?: string; repo?: string; page?: string };
@@ -78,7 +122,9 @@ export interface System {
   goUp(id: AppId): void;
   copyEmail(): Promise<void>;
   celebrate(): void;
+  startTour(): void;
   setTheme(id: string): void;
+  setLanguage(language: string): void;
   resetLayout(): void;
   search(text: string): SearchEntry[];
   openLightbox(src: string, title: string, description: string): void;
@@ -102,8 +148,15 @@ export interface App {
   startMaximized?: boolean;
   position?(areaWidth: number, areaHeight: number, width: number, height: number): { left: number; top: number };
   onFocus?(el: HTMLElement, context: { compact: boolean }): void;
-  /* Monta o conteúdo. Quem tem telas internas devolve show(param). */
-  render(container: HTMLElement, system: System): void | { show(param: string): void };
+  /* Monta o conteúdo. kept é o que keep() devolveu antes de montar de novo. */
+  render(container: HTMLElement, system: System, kept?: string): void | AppView;
+}
+
+export interface AppView {
+  /* Mostra uma tela interna. */
+  show?(param: string): void;
+  /* Uma escolha de quem visita que deve sobreviver à troca de idioma. */
+  keep?(): string;
 }
 
 export interface Route { app: App; param: string }
@@ -115,6 +168,8 @@ export interface SearchEntry {
   label: string;
   detail: string;
   keywords?: string;
+  /* Os mesmos textos no outro idioma: contam menos que os que estão à mostra. */
+  alt?: string;
   icon: string;
   tone: Tone;
   run(): void;

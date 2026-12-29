@@ -1,5 +1,6 @@
 /** @import { App, AppId } from '../types' */
 import { find, findAll } from '../core/dom.js';
+import { onLanguageChange, t } from '../core/i18n.js';
 import { appIcon } from '../data/icons.js';
 
 /**
@@ -20,12 +21,22 @@ export function createDesktop({ apps, windowManager, openApp }) {
     button.type = 'button';
     button.className = 'desktop-icon';
     button.dataset.appId = app.id;
-    button.setAttribute('aria-label', `Abrir ${app.desktopIcon}`);
-    button.innerHTML = `${appIcon(app)}<span class="desktop-icon-label">${app.desktopIcon}</span>`;
+    button.innerHTML = `${appIcon(app)}<span class="desktop-icon-label"></span>`;
     button.addEventListener('click', () => openApp(app.id));
     buttons.set(app.id, button);
     root.append(button);
   }
+
+  function label() {
+    for (const { id, desktopIcon = '' } of apps) {
+      const button = buttons.get(id);
+      if (!button) continue;
+      button.setAttribute('aria-label', t('Abrir {title}', { title: t(desktopIcon) }));
+      find('.desktop-icon-label', button).textContent = t(desktopIcon);
+    }
+  }
+  label();
+  onLanguageChange(label);
 
   // O que está coberto por uma janela em tela cheia sai da navegação por teclado.
   const behind = findAll('.mobile-statusbar, .identity, .desktop-icons, .mobile-dock, .skip-link');

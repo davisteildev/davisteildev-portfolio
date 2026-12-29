@@ -8,7 +8,7 @@ const THEME_KEY = 'davios-theme'; // também lida por theme-boot.js
 const LAYOUT_KEY = 'davios-layout';
 
 /** @type {(key: string, value: string) => void} */
-function write(key, value) {
+export function write(key, value) {
   try { localStorage.setItem(key, value); } catch { /* segue sem salvar */ }
 }
 

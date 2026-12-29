@@ -1,5 +1,6 @@
 import { themes } from '../data/themes.js';
 import { closest } from './dom.js';
+import { t } from './i18n.js';
 import { getTheme, setTheme } from './preferences.js';
 
 /**
@@ -9,15 +10,19 @@ import { getTheme, setTheme } from './preferences.js';
  * @param {(label: string) => void} [onPick]
  */
 export function mountThemePicker(container, onPick) {
-  container.innerHTML = themes.map(({ id, label }) => `
+  const render = () => {
+    container.innerHTML = themes.map(({ id, label }) => `
     <button type="button" class="theme-swatch" data-theme-btn="${id}" aria-pressed="${id === getTheme()}">
-      <i class="theme-preview" data-theme="${id}" aria-hidden="true"></i><span>${label}</span>
+      <i class="theme-preview" data-theme="${id}" aria-hidden="true"></i><span>${t(label)}</span>
     </button>
   `).join('');
+  };
+  render();
   container.addEventListener('click', event => {
     const button = closest(event, '[data-theme-btn]');
     if (!button?.dataset.themeBtn) return;
     setTheme(button.dataset.themeBtn);
-    onPick?.(themes.find(theme => theme.id === getTheme())?.label ?? '');
+    onPick?.(t(themes.find(theme => theme.id === getTheme())?.label ?? ''));
   });
+  return render; // para quem continua na tela depois de trocar o idioma
 }

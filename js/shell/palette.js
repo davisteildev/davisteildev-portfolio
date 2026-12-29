@@ -4,6 +4,7 @@
 import { closest, find, findAll } from '../core/dom.js';
 import { createModal } from '../core/focus.js';
 import { esc } from '../core/html.js';
+import { t } from '../core/i18n.js';
 import { appIcon } from '../data/icons.js';
 
 const LIMIT = 9;
@@ -48,7 +49,7 @@ export function createPalette({ search, onOpen }) {
 
     list.innerHTML = groups.map((group, position) => `
       <div role="group" aria-labelledby="cmd-group-${position}">
-        <div class="cmd-group" id="cmd-group-${position}">${esc(group)}</div>
+        <div class="cmd-group" id="cmd-group-${position}">${esc(t(group))}</div>
         ${matches.map((entry, index) => (entry.group !== group ? '' : `
           <div class="cmd-item" role="option" id="cmd-${index}" data-index="${index}">
             ${appIcon(entry)}<span class="cmd-text"><strong>${esc(entry.label)}</strong><small>${esc(entry.detail)}</small></span>
@@ -56,8 +57,8 @@ export function createPalette({ search, onOpen }) {
       </div>
     `).join('');
     status.textContent = matches.length
-      ? `${matches.length} ${matches.length === 1 ? 'resultado' : 'resultados'}`
-      : `Nada encontrado para "${text}". Tente uma tecnologia, como Python, ou o nome de um projeto.`;
+      ? t(matches.length === 1 ? '{n} resultado' : '{n} resultados', { n: matches.length })
+      : t('Nada encontrado para "{text}". Tente uma tecnologia, como Python, ou o nome de um projeto.', { text });
     status.classList.toggle('is-empty', !matches.length);
     select(0);
   }

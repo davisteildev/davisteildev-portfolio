@@ -3,10 +3,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
-const load = name => import(path.join(ROOT, 'js', name));
+const load = name => import(pathToFileURL(path.join(ROOT, 'js', name)).href);
 const filled = value => typeof value === 'string' && value.trim() !== '';
 
 /* Largura e altura no cabeçalho de um .webp (formato VP8). */
@@ -38,6 +39,44 @@ test('competências: toda tecnologia tem um projeto ou uma explicação', async 
   const { projectsWith } = await load('data/projects.js');
   const { skills } = await load('data/profile.js');
   for (const { name, note } of skills.flatMap(group => group.items)) assert.ok(projectsWith(name).length || filled(note), `${name}: sem projeto nem explicação`);
+});
+
+test('laboratório: todo item cumpre o contrato e diz por que parou', async () => {
+  const { lab } = await load('data/lab.js');
+  const { domains } = await load('data/domains.js');
+  const ids = lab.map(item => item.id);
+  assert.equal(new Set(ids).size, ids.length, 'id repetido');
+  assert.ok(ids.includes('access') && ids.includes('monitoria'));
+  for (const item of lab) {
+    for (const field of ['title', 'period', 'goal', 'application']) assert.ok(filled(item[field]), `${item.id}.${field}`);
+    assert.match(item.id, /^[a-z0-9-]+$/);
+    assert.ok(['prototipo', 'iniciativa', 'ideia'].includes(item.kind), `${item.id}: tipo`);
+    assert.ok(['concluido', 'pausado', 'substituido', 'ideia'].includes(item.status), `${item.id}: situação`);
+    // Uma ideia ainda não tem nada pronto; o resto precisa dizer o que foi feito.
+    assert.ok(item.status === 'ideia' || filled(item.built), `${item.id}: o que foi construído`);
+    assert.equal(['pausado', 'substituido'].includes(item.status), filled(item.stoppedBecause), `${item.id}: por que parou`);
+    assert.ok(item.skills.length && item.skills.every(filled), `${item.id}: habilidades`);
+    assert.ok(item.domains.length && item.domains.every(id => domains.some(domain => domain.id === id)), `${item.id}: área`);
+    for (const link of Object.values(item.links ?? {})) assert.equal(new URL(link).protocol, 'https:');
+  }
+});
+
+test('áreas: projetos, experiências e competências apontam para áreas que existem', async () => {
+  const { domains } = await load('data/domains.js');
+  const { projects } = await load('data/projects.js');
+  const { experiences, skills } = await load('data/profile.js');
+  assert.deepEqual(domains.map(domain => domain.title), ['Back-end & IA', 'Front-end & Web', 'Qualidade & Engenharia', 'Impacto Social & Educação']);
+  const ids = domains.map(domain => domain.id);
+  for (const item of [...projects, ...experiences]) assert.ok(item.domains.length && item.domains.every(id => ids.includes(id)), item.title);
+  const known = skills.flatMap(group => group.items.map(item => item.name));
+  for (const { id, summary, skills: names } of domains) {
+    assert.ok(filled(summary), id);
+    assert.deepEqual(names.filter(name => !known.includes(name)), [], id);
+    assert.ok([...projects, ...experiences].some(item => item.domains.includes(id)), `${id}: área sem nada para mostrar`);
+  }
+  // Nenhuma competência fica fora do mapa, salvo a que só tem nota de estudo.
+  const mapped = domains.flatMap(domain => domain.skills);
+  assert.deepEqual(known.filter(name => !mapped.includes(name)), ['C']);
 });
 
 test('o resumo estático acompanha os dados', async () => {
@@ -92,4 +131,14 @@ test('encaixe: bordas e cantos escolhem a área certa', async () => {
   const [a, b] = [snapRect(left, area), snapRect(right, area)];
   assert.equal(a.width, b.width);
   assert.ok(a.left >= 0 && a.left + a.width <= b.left && b.left + b.width <= area.width, 'lado a lado, sem sobrepor');
+});
+
+test('áreas: toda tecnologia usada em um projeto tem esse projeto na área', async () => {
+  const [{ domains, inDomain }, { projects, projectsWith }] = await Promise.all([load('data/domains.js'), load('data/projects.js')]);
+  for (const { id, skills } of domains) {
+    for (const skill of skills.filter(name => projectsWith(name).length)) {
+      const shown = inDomain(projects, id);
+      assert.ok(projectsWith(skill).some(project => shown.includes(project)), `${id}: ${skill} sem projeto`);
+    }
+  }
 });

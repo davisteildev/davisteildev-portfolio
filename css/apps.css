@@ -508,6 +508,88 @@
   font-size: 0.9rem;
 }
 
+/* ---- Laboratório ---- */
+
+.lab-item {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--window-border);
+}
+
+.lab-item header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+}
+
+.lab-item .app-icon {
+  font-size: 44px;
+}
+
+.lab-item h3 {
+  font-size: 1.2rem;
+  font-weight: 750;
+  font-stretch: 108%;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.lab-item dl {
+  display: grid;
+  gap: 9px;
+}
+
+.lab-item dl > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 14px;
+  font-size: 0.92rem;
+}
+
+.lab-item dt {
+  color: var(--muted);
+}
+
+.lab-item dd {
+  max-width: 64ch;
+  color: var(--ink-secondary);
+}
+
+/* O que fica: a última linha responde "e para que isso serve?" */
+.lab-item dl > div:last-child dd {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lab-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--window-border);
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+}
+
+@container (max-width: 520px) {
+  .lab-item header {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .lab-area {
+    grid-column: 1 / -1;
+  }
+
+  .lab-item dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
 /* ---- Lixeira ---- */
 
 .trash-item {
@@ -629,11 +711,10 @@
 
 .terminal-chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 8px 14px;
-  overflow-x: auto;
   flex-shrink: 0;
-  scrollbar-width: none;
 }
 
 .term-chip {

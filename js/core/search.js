@@ -6,17 +6,17 @@ export const normalize = text => text.normalize('NFD').replace(/\p{Diacritic}/gu
 const words = /** @param {string} text */ text => normalize(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 /* Quanto mais perto do início de uma palavra do título, melhor. */
-const WEIGHTS = { label: 10, keywords: 6, detail: 3 };
+const WEIGHTS = { label: 10, keywords: 6, detail: 3, alt: 2 };
 
 /**
- * @template {{ label: string, detail: string, keywords?: string }} T
+ * @template {{ label: string, detail: string, keywords?: string, alt?: string }} T
  * @param {T[]} entries
  * @returns {(query: string) => T[]}
  */
 export function createSearch(entries) {
   const indexed = entries.map(entry => ({
     entry,
-    fields: /** @type {const} */ (['label', 'keywords', 'detail']).map(name => ({ weight: WEIGHTS[name], words: words(entry[name] ?? '') }))
+    fields: /** @type {const} */ (['label', 'keywords', 'detail', 'alt']).map(name => ({ weight: WEIGHTS[name], words: words(entry[name] ?? '') }))
   }));
 
   /* Cada palavra buscada precisa aparecer em algum campo. */

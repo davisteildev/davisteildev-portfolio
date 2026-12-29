@@ -1,5 +1,6 @@
 import { closest } from '../core/dom.js';
 import { esc, externalLink } from '../core/html.js';
+import { t, tName } from '../core/i18n.js';
 import { experiences, profile, skills } from '../data/profile.js';
 import { projects } from '../data/projects.js';
 import { connectActions } from './actions.js';
@@ -23,28 +24,28 @@ export default {
         <header>
           <div>
             <h3 class="lead">${esc(profile.fullName)}</h3>
-            <p class="text"><strong>${esc(profile.role)}</strong> · Estágio ou vaga júnior</p>
-            <p class="text">${esc(profile.education)} · ${esc(profile.location)} · ${esc(profile.english)}</p>
+            <p class="text"><strong>${esc(t(profile.role))}</strong> · ${t('Estágio ou vaga júnior')}</p>
+            <p class="text">${esc(t(profile.education))} · ${esc(profile.location)} · ${esc(t(profile.english))}</p>
           </div>
           <div class="actions">
-            <button type="button" class="btn btn-primary" data-copy-email>Copiar e-mail</button>
-            ${externalLink(profile.resumePdfPath, 'Currículo (PDF)', 'btn')}
+            <button type="button" class="btn btn-primary" data-copy-email>${t('Copiar e-mail')}</button>
+            ${externalLink(profile.resumePdfPath, t('Currículo (PDF)'), 'btn')}
             ${externalLink(profile.linkedin, 'LinkedIn', 'btn')}
           </div>
         </header>
 
         <section>
-          <h3 class="heading">Projetos</h3>
+          <h3 class="heading">${t('Projetos')}</h3>
           <div class="recruiter-projects">
             ${projects.map(project => `
               <article>
-                <h4>${esc(project.title)}</h4>
-                <p class="meta">${project.kind === 'equipe' ? 'Em equipe' : 'Individual'} · ${esc(project.status)}</p>
-                <p class="text">${esc(project.summary)}</p>
+                <h4>${esc(tName(project.title))}</h4>
+                <p class="meta">${t(project.kind === 'equipe' ? 'Em equipe' : 'Individual')} · ${esc(t(project.status))}</p>
+                <p class="text">${esc(t(project.summary))}</p>
                 <div class="actions">
-                  <button type="button" class="btn btn-sm" data-project="${esc(project.id)}">Estudo de caso</button>
+                  <button type="button" class="btn btn-sm" data-project="${esc(project.id)}">${t('Estudo de caso')}</button>
                   ${project.links.demo ? externalLink(project.links.demo, 'Demo') : ''}
-                  ${project.links.repo ? externalLink(project.links.repo, 'Código') : ''}
+                  ${project.links.repo ? externalLink(project.links.repo, t('Código')) : ''}
                 </div>
               </article>
             `).join('')}
@@ -53,22 +54,22 @@ export default {
 
         <div class="recruiter-columns">
           <section>
-            <h3 class="heading">Experiências</h3>
+            <h3 class="heading">${t('Experiências')}</h3>
             <ol class="timeline">
               ${experiences.map(({ title, period, desc }) => `
-                <li><p class="meta">${esc(period)}</p><h4>${esc(title)}</h4><p class="text">${esc(desc)}</p></li>
+                <li><p class="meta">${esc(tName(period))}</p><h4>${esc(t(title))}</h4><p class="text">${esc(t(desc))}</p></li>
               `).join('')}
             </ol>
           </section>
           <section>
-            <h3 class="heading">Tecnologias</h3>
+            <h3 class="heading">${t('Tecnologias')}</h3>
             <dl class="stack-list">
-              ${skills.map(({ group, items }) => `<div><dt>${esc(group)}</dt><dd>${esc(items.map(item => item.name).join(', '))}</dd></div>`).join('')}
+              ${skills.map(({ group, items }) => `<div><dt>${esc(t(group))}</dt><dd>${esc(items.map(item => tName(item.name)).join(', '))}</dd></div>`).join('')}
             </dl>
           </section>
         </div>
 
-        <button type="button" class="btn btn-sm" data-leave>Ir para a área de trabalho</button>
+        <button type="button" class="btn btn-sm" data-leave>${t('Ir para a área de trabalho')}</button>
       </div>
     `;
     connectActions(container, system);

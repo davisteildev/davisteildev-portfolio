@@ -1,5 +1,6 @@
 /* Avisos rápidos, cópia do e-mail e confete. */
 import { reducedMotion } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { profile } from '../data/profile.js';
 
 /** @type {(className: string, attributes: Record<string, string>) => Element} */
@@ -48,7 +49,7 @@ export async function copyEmail() {
   } catch {
     copied = legacyCopy(profile.email);
   }
-  showToast(copied ? `E-mail copiado: ${profile.email}` : `E-mail: ${profile.email}`);
+  showToast(t(copied ? 'E-mail copiado: {email}' : 'E-mail: {email}', { email: profile.email }));
 }
 
 export function celebrate() {

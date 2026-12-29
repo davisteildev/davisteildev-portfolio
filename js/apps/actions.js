@@ -1,5 +1,5 @@
 /* Ações que os aplicativos repetem, ligadas por atributo no HTML:
-   data-open="id", data-project="id", data-copy-email e data-reset-layout. */
+   data-open="id", data-project="id", data-copy-email, data-start-tour e data-reset-layout. */
 /** @import { AppId, System } from '../types' */
 import { closest } from '../core/dom.js';
 
@@ -9,12 +9,13 @@ import { closest } from '../core/dom.js';
  */
 export function connectActions(container, system) {
   container.addEventListener('click', event => {
-    const button = closest(event, '[data-open], [data-project], [data-copy-email], [data-reset-layout]');
+    const button = closest(event, '[data-open], [data-project], [data-copy-email], [data-start-tour], [data-reset-layout]');
     if (!button) return;
     const { open, project } = button.dataset;
     if (open) system.openApp?.(/** @type {AppId} */ (open));
     else if (project) system.openProject?.(project);
     else if ('copyEmail' in button.dataset) system.copyEmail();
+    else if ('startTour' in button.dataset) system.startTour?.();
     else system.resetLayout?.();
   });
 }

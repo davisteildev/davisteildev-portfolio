@@ -1,6 +1,7 @@
 /* Comandos do terminal. A ajuda é gerada desta lista.
    run recebe { print, clear, system, argument }. */
 /** @import { AppId, System } from '../../types' */
+import { getLanguage, t } from '../../core/i18n.js';
 import { OS_VERSION, profile } from '../../data/profile.js';
 import { findProject, projects } from '../../data/projects.js';
 import { themes } from '../../data/themes.js';
@@ -11,6 +12,7 @@ const themeIds = themes.map(theme => theme.id);
  * @typedef {(text: string, className?: string) => void} Print
  * @typedef {{
  *   names: string[],
+ *   english?: string,
  *   usage?: string,
  *   description: string,
  *   argumentOptions?: string[],
@@ -19,14 +21,24 @@ const themeIds = themes.map(theme => theme.id);
  * }} Command
  */
 
+/* Nome mostrado no idioma atual. Os outros nomes também funcionam. */
+const nameOf = /** @param {Command} command */ ({ names, english }) => (getLanguage() === 'en' && english) || names[0];
+
+/** Mostra como usar um comando. @type {(print: Print, command: string, options: string) => void} */
+const printUsage = (print, command, options) => {
+  const found = commands.find(({ names }) => names.includes(command));
+  print(t('Use: {usage}', { usage: `${found ? nameOf(found) : command} ${options}` }), 'term-amber');
+};
+
 /* Comando que só abre um aplicativo. */
-/** @type {(names: string[], description: string, appId: AppId, message: string, tone?: string) => Command} */
-const opens = (names, description, appId, message, tone = 'term-ok') => ({
+/** @type {(names: string[], english: string, description: string, appId: AppId, message: string, tone?: string) => Command} */
+const opens = (names, english, description, appId, message, tone = 'term-ok') => ({
   names,
+  english,
   description,
   run({ print, system }) {
     system.openApp(appId);
-    print(message, tone);
+    print(t(message, { email: profile.email }), tone);
   }
 });
 
@@ -36,18 +48,21 @@ export const commands = [
     names: ['help', 'ajuda'],
     description: 'mostra esta lista',
     run({ print }) {
-      print('Comandos disponíveis:', 'term-amber');
-      for (const { names, usage = names[0], description } of commands) print(`  ${usage.padEnd(15)} — ${description}`);
-      print('Tab completa o comando. As setas ↑ e ↓ repetem os anteriores.', 'term-muted');
+      print(t('Comandos disponíveis:'), 'term-amber');
+      for (const command of commands) {
+        const usage = `${nameOf(command)} ${command.usage ? t(command.usage) : ''}`.trim();
+        print(`  ${usage.padEnd(16)} — ${t(command.description)}`);
+      }
+      print(t('Tab completa o comando. As setas ↑ e ↓ repetem os anteriores.'), 'term-muted');
     }
   },
   {
     names: ['whoami'],
     description: 'resumo rápido',
     run({ print }) {
-      print(`${profile.name} — ${profile.role}`, 'term-ok');
-      print(profile.goal);
-      print(`Local: ${profile.location} | ${profile.english}`);
+      print(`${profile.name} — ${t(profile.role)}`, 'term-ok');
+      print(t(profile.goal));
+      print(`${t('Local')}: ${profile.location} | ${t(profile.english)}`);
     }
   },
   {
@@ -57,86 +72,112 @@ export const commands = [
       print([
         `  ┌───────┐   DaviOS ${OS_VERSION} (web)`,
         '  │ DS.   │   ------------------------',
-        '  └───────┘   Papel: Back-end (Estágio/Jr)',
+        `  └───────┘   ${t('Papel: Back-end (Estágio/Jr)')}`,
         '              Stack: Python · FastAPI · MySQL',
-        '              IA:    Google Gemini · Pytest',
+        `              ${t('IA:    Google Gemini · Pytest')}`,
         '              Web:   React · TS · JS · CSS',
-        '              Curso: CC @ UCB (2026–2029)',
-        '              Prêmio: 2º/10 com o projeto Access',
-        '              Inglês: B2 (Cambridge)'
+        `              ${t('Curso: CC @ UCB (2026–2029)')}`,
+        `              ${t('Prêmio: 2º/10 com o projeto Access')}`,
+        `              ${t('Inglês: B2 (Cambridge)')}`
       ].join('\n'), 'term-prompt');
     }
   },
   {
     names: ['ls'],
     description: 'lista os arquivos',
-    run: ({ print }) => print(`LEIA-ME  Projetos/{${projects.map(project => project.id).join(',')}}  Sobre  Competencias  Curriculo.pdf  Contato  Lixeira`, 'term-ok')
+    run: ({ print }) => print(t('LEIA-ME  Mapa  Projetos/{{ids}}  Sobre  Competencias  Curriculo.pdf  Contato  Laboratorio  Lixeira', { ids: projects.map(project => project.id).join(',') }), 'term-ok')
   },
-  opens(['projetos', 'projects', 'cd projetos'], 'abre a pasta ~/Projetos/', 'projetos', 'Abrindo ~/Projetos/...'),
+  opens(['mapa', 'map'], 'map', 'perfil, projetos e áreas em um mapa', 'mapa', 'Abrindo o Mapa...'),
+  {
+    names: ['tour'],
+    description: 'quatro paradas em cerca de 30 segundos',
+    run({ print, system }) {
+      print(t('Começando o tour...'), 'term-ok');
+      system.startTour();
+    }
+  },
+  opens(['projetos', 'projects', 'cd projetos'], 'projects', 'abre a pasta ~/Projetos/', 'projetos', 'Abrindo ~/Projetos/...'),
   {
     names: ['abrir', 'open'],
-    usage: 'abrir [projeto]',
-    description: projects.map(project => project.id).join(' | '),
+    english: 'open',
+    usage: '[projeto]',
+    description: 'abre um estudo de caso',
     argumentOptions: projects.map(project => project.id),
     run({ print, system, argument }) {
       const project = findProject(argument);
       if (project) {
         system.openProject(project.id);
-        print(`Abrindo ${project.shortTitle}...`, 'term-ok');
+        print(t('Abrindo {title}...', { title: project.shortTitle }), 'term-ok');
       } else {
-        print(`Use: abrir ${projects.map(item => item.id).join(' | ')}`, 'term-amber');
+        printUsage(print, 'abrir', projects.map(item => item.id).join(' | '));
       }
     }
   },
   {
-    names: ['buscar', 'grep'],
-    usage: 'buscar [texto]',
+    names: ['buscar', 'search', 'grep'],
+    english: 'search',
+    usage: '[texto]',
     description: 'procura em projetos, tecnologias e cursos',
     freeArgument: true,
     run({ print, system, argument }) {
       if (!argument) {
-        print('Use: buscar python', 'term-amber');
+        printUsage(print, 'buscar', 'python');
         return;
       }
       const found = system.search(argument).slice(0, 6);
-      if (!found.length) print(`Nada encontrado para "${argument}".`, 'term-muted');
-      for (const { group, label } of found) print(`${group}: ${label}`, 'term-ok');
+      if (!found.length) print(t('Nada encontrado para "{text}".', { text: argument }), 'term-muted');
+      for (const { group, label } of found) print(`${t(group)}: ${label}`, 'term-ok');
     }
   },
-  opens(['riseup'], 'abre o estudo de caso RiseUp', 'riseup', 'Abrindo o estudo de caso RiseUp...'),
-  opens(['sobre', 'about'], 'formação, experiências e cursos', 'sobre', 'Abrindo Sobre...'),
-  opens(['competencias', 'competências', 'skills'], 'tecnologias e onde usei cada uma', 'competencias', 'Abrindo Competências...'),
-  opens(['cv', 'curriculo', 'currículo', 'resume'], 'abre o currículo (A4/PDF)', 'curriculo', 'Abrindo Curriculo_Davi_Steil.pdf...'),
-  opens(['contato', 'contact'], 'abre os canais de contato', 'contato', `Abrindo Contato (${profile.email})...`),
+  opens(['riseup'], 'riseup', 'abre o estudo de caso RiseUp', 'riseup', 'Abrindo o estudo de caso RiseUp...'),
+  opens(['sobre', 'about'], 'about', 'formação, experiências e cursos', 'sobre', 'Abrindo Sobre...'),
+  opens(['competencias', 'competências', 'skills'], 'skills', 'tecnologias e onde usei cada uma', 'competencias', 'Abrindo Competências...'),
+  opens(['cv', 'curriculo', 'currículo', 'resume'], 'resume', 'abre o currículo (A4/PDF)', 'curriculo', 'Abrindo Curriculo_Davi_Steil.pdf...'),
+  opens(['contato', 'contact'], 'contact', 'abre os canais de contato', 'contato', 'Abrindo Contato ({email})...'),
   {
     names: ['email', 'mail'],
     description: 'copia o e-mail de contato',
     run({ print, system }) {
       system.copyEmail();
-      print(`E-mail: ${profile.email}`, 'term-ok');
+      print(t('E-mail: {email}', { email: profile.email }), 'term-ok');
     }
   },
   {
-    names: ['tema'],
-    usage: 'tema [nome]',
-    description: themeIds.join(' | '),
+    names: ['tema', 'theme'],
+    english: 'theme',
+    usage: '[nome]',
+    description: 'troca as cores do sistema',
     argumentOptions: themeIds,
     run({ print, system, argument }) {
       if (themeIds.includes(argument)) {
         system.setTheme(argument);
-        print(`Tema alterado para "${argument}".`, 'term-ok');
+        print(t('Tema alterado: {label}', { label: argument }), 'term-ok');
       } else {
-        print(`Use: tema ${themeIds.join(' | ')}`, 'term-amber');
+        printUsage(print, 'tema', themeIds.join(' | '));
       }
     }
   },
-  opens(['lixeira', 'trash'], 'experimentos e aprendizados', 'lixeira', 'Abrindo Lixeira...', 'term-amber'),
+  {
+    names: ['idioma', 'lang'],
+    english: 'lang',
+    usage: '[pt|en]',
+    description: 'português ou inglês',
+    argumentOptions: ['pt', 'en'],
+    run({ print, system, argument }) {
+      if (argument === getLanguage()) print(t('Este já é o idioma em uso.'), 'term-muted');
+      else if (['pt', 'en'].includes(argument)) system.setLanguage(argument); // o terminal reabre no novo idioma
+      else printUsage(print, 'idioma', 'pt | en');
+    }
+  },
+  opens(['laboratorio', 'laboratório', 'lab'], 'lab', 'abre protótipos e iniciativas', 'laboratorio', 'Abrindo Laboratório...'),
+  opens(['lixeira', 'trash'], 'trash', 'experimentos e aprendizados', 'lixeira', 'Abrindo Lixeira...', 'term-amber'),
   {
     names: ['sudo contratar', 'sudo hire', 'sudo hire davi'],
+    english: 'sudo hire',
     description: 'teste por sua conta e risco',
     run({ print, system }) {
-      print('[sudo] permissão concedida com entusiasmo.', 'term-ok');
-      print(`Copiando ${profile.email} e abrindo canais de contato...`, 'term-amber');
+      print(t('[sudo] permissão concedida com entusiasmo.'), 'term-ok');
+      print(t('Copiando {email} e abrindo canais de contato...', { email: profile.email }), 'term-amber');
       system.copyEmail();
       system.openApp('contato');
       system.celebrate();
@@ -173,11 +214,13 @@ export function completeCommand(text) {
   const input = text.trimStart().toLowerCase();
   if (!input) return null;
 
-  let options = commands.flatMap(({ names, argumentOptions = [], freeArgument }) => {
-    const command = names.find(name => name.startsWith(input));
-    // Um nome por comando basta: "pro" sugere projetos, não projetos e projects.
+  let options = commands.flatMap(({ names, english, argumentOptions = [], freeArgument }) => {
+    // Um nome por comando basta, no idioma da ajuda: "pro" sugere projetos ou projects.
+    const known = getLanguage() === 'en' && english ? [english, ...names] : names;
+    const command = known.find(name => name.startsWith(input));
     if (command) return argumentOptions.length || freeArgument ? `${command} ` : command;
-    return argumentOptions.map(option => `${names[0]} ${option}`).filter(option => option.startsWith(input));
+    const typed = names.find(name => input.startsWith(`${name} `));
+    return argumentOptions.map(option => `${typed} ${option}`).filter(option => option.startsWith(input));
   });
   // Texto igual a um comando inteiro: nada a completar.
   if (options.includes(input)) options = options.filter(option => option !== input && option.trim() !== input);

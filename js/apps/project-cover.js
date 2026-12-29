@@ -1,11 +1,12 @@
 /* Capa de um projeto: a captura da demo ou, sem captura autorizada, um esquema. */
 /** @import { Project } from '../types' */
 import { esc } from '../core/html.js';
+import { t } from '../core/i18n.js';
 
 /** @param {Project} project */
 export function renderCover({ cover, id, shortTitle }) {
   if (cover) {
-    return `<img class="project-cover" src="${esc(cover.src)}" width="${cover.width}" height="${cover.height}" alt="${esc(cover.alt)}" loading="lazy" decoding="async">`;
+    return `<img class="project-cover" src="${esc(cover.src)}" width="${cover.width}" height="${cover.height}" alt="${esc(t(cover.alt))}" loading="lazy" decoding="async">`;
   }
   return `
     <div class="project-cover project-cover--scheme" data-project-cover="${esc(id)}" aria-hidden="true">

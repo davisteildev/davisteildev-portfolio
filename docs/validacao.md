@@ -1,5 +1,72 @@
 # Registro de validação
 
+## Ciclo 8: auditoria da versão 4 (28/12/2026)
+
+### Como foi feita
+
+- Uma sonda à parte dos testes abriu o site em quatro telas (1366×768, 1024×768, 390×844 e 844×390), nos dois idiomas e nos cinco temas: 1.720 estados, com todos os aplicativos, mapa, tour, menus e busca.
+- Procurou erro de console, arquivo ausente, pedido externo, rolagem lateral, texto cortado, controle sem nome ou coberto, texto do outro idioma, contraste e animação com movimento reduzido.
+- Boa parte das capturas foi revista em miniatura, em Obsidiana (português) e Claro (inglês). Dos outros três temas, só telas avulsas foram vistas; neles, a garantia vem do contraste medido.
+
+### Problemas corrigidos
+
+- Em inglês, a barra cortava aplicativos em 1024 px e o nome do aplicativo em uso em 1366 px. O teste só media em português.
+- Com movimento reduzido, menus, busca e janelas ainda passavam um quadro transparentes. Agora surgem prontos.
+- Em inglês, o RiseUp aparecia com dois nomes ("Padaria Dona Cuca" e "Dona Cuca Bakery"), e um curso ficava como "IA Skills Fest".
+- No celular deitado, o nome de uma área do mapa quebrava em três linhas.
+- No celular, os atalhos do terminal rolavam para o lado. Agora quebram a linha.
+
+### Testes
+
+- O contraste no celular cobria só a tela inicial e a página do RiseUp. Agora cobre todos os aplicativos, as quatro paradas do tour e a busca. O número das paradas do mapa também entrou na medição.
+- O idioma é conferido pelo dicionário inteiro e nos dois sentidos: inglês no modo PT também é erro.
+- A barra é medida nos dois idiomas e com vários aplicativos abertos.
+- Qualquer erro no console reprova o teste. Antes, só violação de CSP reprovava.
+- A espera dos testes agora inclui a rolagem suave. Sem isso, o contraste podia ser medido no meio da troca de cor de uma parada do mapa, e o teste falhava de vez em quando.
+
+### Limitações
+
+- As mesmas do ciclo anterior.
+- A sonda não faz parte do repositório. O que ela achou virou teste.
+
+## Ciclo 7: mapa, tour, inglês e Laboratório (28/12/2026)
+
+### Feito
+
+- A barra fixa tem GitHub, LinkedIn, download do currículo, `Interativo | Leitura` e `PT | EN`.
+- O site inteiro está em português e inglês. A troca é imediata, fica salva e muda também a busca, o terminal e o `lang` da página.
+- O Mapa do Sistema liga núcleo, projetos, áreas, trajetória, competências, laboratório e contato em uma linha. Escolher uma área acende o que pertence a ela.
+- O tour percorre quatro paradas (mapa, RiseUp, competências e contato). Só avança quando a pessoa pede, e Esc ou "Sair do tour" encerra.
+- O Laboratório reúne protótipos, iniciativas e ideias. Hoje tem três itens, todos já citados no perfil ou no histórico do repositório.
+- Ícones e apresentação entram em sequência. Com movimento reduzido, as transições ficam desligadas.
+
+### Problemas corrigidos
+
+- Os testes de dados não rodavam no Windows.
+- A grade de ícones cobria botões da apresentação em algumas larguras, e o clique não chegava a eles.
+- Com movimento reduzido, cada mudança de estilo ainda criava transições curtíssimas em toda a página.
+- No celular deitado, o cartão do tour cobria metade da tela.
+- Em 768 px, o botão Mostrar área de trabalho saía da tela com o novo ícone na barra.
+- Recarregar um estudo de caso mostrava a pasta de projetos.
+- Abrir o site em uma janela estreita e depois ampliar apagava o layout salvo.
+- O botão de voltar à pasta podia abrir outro estudo de caso.
+- No celular, quem chegava por link direto precisava fechar Projetos duas vezes.
+- Em Safari anterior ao 17.4, janelas não fechavam e menus não abriam. A correção foi testada em Chromium sem a função que falta, não em um Safari antigo.
+- A prévia do encaixe ficava na tela se a janela fechasse durante o arraste.
+- O índice do mapa podia marcar a parada errada se a rolagem engasgasse.
+
+### Testes
+
+- Testes novos: barra e modos, idioma (interface, `lang`, preferência salva, busca, textos sem tradução), mapa, tour, contrato do Laboratório, entrada dos ícones e telas baixas.
+- O contraste também foi medido no mapa, com cada área acesa, e no cartão do tour, nos cinco temas.
+
+### Limitações
+
+- As mesmas do ciclo anterior: só Chromium, com toque e celulares emulados.
+- O currículo existe só em português, também para quem escolhe inglês.
+- Sem escolha salva, o site abre em português, qualquer que seja o idioma do navegador.
+- Os cerca de 30 segundos do tour são uma estimativa de leitura. Não foram medidos com pessoas.
+
 ## Ciclo 6: revisão profunda (24/12/2026)
 
 ### Problemas corrigidos

@@ -1,6 +1,12 @@
 import { closest, find } from '../../core/dom.js';
+import { getLanguage, t } from '../../core/i18n.js';
 import { OS_VERSION } from '../../data/profile.js';
 import { completeCommand, findCommand } from './commands.js';
+
+const CHIPS = {
+  pt: ['help', 'neofetch', 'projetos', 'buscar python', 'sudo contratar'],
+  en: ['help', 'neofetch', 'projects', 'search python', 'sudo hire']
+};
 
 /** @type {import('../../types').App} */
 export default {
@@ -25,16 +31,12 @@ export default {
     container.innerHTML = `
       <div class="terminal-wrap">
         <div class="terminal-output" aria-live="polite"></div>
-        <div class="terminal-chips" aria-label="Atalhos de comandos">
-          <button type="button" class="term-chip" data-cmd="help">help</button>
-          <button type="button" class="term-chip" data-cmd="neofetch">neofetch</button>
-          <button type="button" class="term-chip" data-cmd="projetos">projetos</button>
-          <button type="button" class="term-chip" data-cmd="buscar python">buscar python</button>
-          <button type="button" class="term-chip" data-cmd="sudo contratar">sudo contratar</button>
+        <div class="terminal-chips" aria-label="${t('Atalhos de comandos')}">
+          ${CHIPS[getLanguage()].map(command => `<button type="button" class="term-chip" data-cmd="${command}">${command}</button>`).join('')}
         </div>
         <form class="terminal-form" autocomplete="off">
           <label class="term-prompt" for="term-input-field">davi@os:~$</label>
-          <input id="term-input-field" class="terminal-input" type="text" placeholder="digite help..." spellcheck="false" autocapitalize="none" enterkeyhint="send" aria-label="Comando do terminal">
+          <input id="term-input-field" class="terminal-input" type="text" placeholder="${t('digite help...')}" spellcheck="false" autocapitalize="none" enterkeyhint="send" aria-label="${t('Comando do terminal')}">
         </form>
       </div>
     `;
@@ -63,13 +65,13 @@ export default {
       print(`davi@os:~$ ${text}`, 'term-line--cmd');
       const found = findCommand(text);
       if (found) found.command.run({ print, clear, system, argument: found.argument });
-      else print(`Comando não encontrado: "${text}". Digite help para ver a lista.`, 'term-muted');
+      else print(t('Comando não encontrado: "{text}". Digite help para ver a lista.', { text }), 'term-muted');
     }
 
-    print(`DaviOS ${OS_VERSION} — terminal interativo`, 'term-prompt');
+    print(t('DaviOS {version} — terminal interativo', { version: OS_VERSION }), 'term-prompt');
     print('davi@os:~$ whoami', 'term-line--cmd');
     print('davi-steil · Python · FastAPI · MySQL · Google Gemini', 'term-ok');
-    print('Busco estágio/júnior. Clique num atalho abaixo ou digite help.', 'term-muted');
+    print(t('Busco estágio/júnior. Clique num atalho abaixo ou digite help.'), 'term-muted');
 
     find('.terminal-form', container).addEventListener('submit', event => {
       event.preventDefault();

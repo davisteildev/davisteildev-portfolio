@@ -1,11 +1,11 @@
-import { findAll } from './dom.js';
+import { findAll, isVisible } from './dom.js';
 
 /**
  * @param {Element | null | undefined} el
  * @returns {el is HTMLElement}
  */
 export const canFocus = el => el instanceof HTMLElement && el !== document.body && el.isConnected
-  && el.checkVisibility() && !el.closest('[inert]');
+  && isVisible(el) && !el.closest('[inert]');
 
 /**
  * Diálogo modal: o restante da página fica inerte e o foco volta ao fechar.

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { DESKTOP, PHONE, scenario, runScenarios, settled } = require('./helpers.cjs');
 
 const THEMES = ['obsidian', 'claro', 'crt', 'midnight', 'paper-dark'];
-const HASHES = ['inicio', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'lixeira', 'sistema', 'lista'];
+const HASHES = ['inicio', 'mapa', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const currentTheme = page => page.getAttribute('html', 'data-theme');
 
 /* Contraste do texto visível contra o pior fundo possível atrás dele,
@@ -54,7 +54,9 @@ const lowContrast = page => page.evaluate(() => {
     if (worst < 4.5) failures.push(`${worst.toFixed(2)} ${el.className || el.tagName}: ${text.trim().slice(0, 30)}`);
   };
   for (const el of document.querySelectorAll('body *')) {
-    if (!el.checkVisibility() || el.closest('[aria-hidden="true"], svg, :disabled')) continue;
+    // O número das paradas do mapa é decorativo para leitores de tela, mas é lido na tela.
+    const seen = el.matches('.map-index i, .stop');
+    if (!el.checkVisibility() || (!seen && el.closest('[aria-hidden="true"], svg, :disabled'))) continue;
     const text = [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.data).join('');
     if (text.trim()) check(el, getComputedStyle(el).color, text);
     if (el.placeholder) check(el, getComputedStyle(el, '::placeholder').color, el.placeholder);
@@ -79,6 +81,15 @@ for (const theme of THEMES) {
     }
     await page.click('.os-window.is-focused [data-action="min"]');
     await inspect('minimizada');
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('tour');
+    await page.keyboard.press('Enter');
+    // Cada área acesa troca as cores do mapa.
+    for (const id of ['frontend', 'qualidade', 'impacto']) {
+      await page.click(`#win-mapa [data-domain-pick="${id}"]`);
+      await inspect(`tour e área ${id}`);
+    }
+    await page.keyboard.press('Escape');
     await page.click('#startBtn');
     await inspect('menu iniciar');
     await page.click('#clockBtn');
@@ -88,13 +99,32 @@ for (const theme of THEMES) {
     assert.deepEqual(found, {});
   });
 
-  scenario(`contraste no tema ${theme}: celular e página do RiseUp`, PHONE, '', async page => {
+  scenario(`contraste no tema ${theme}: celular, tour, busca e página do RiseUp`, PHONE, '', async page => {
     await page.evaluate(id => localStorage.setItem('davios-theme', id), theme);
     await page.reload();
-    assert.deepEqual(await lowContrast(page), []);
+    const found = {};
+    const inspect = async name => {
+      await settled(page);
+      const failures = await lowContrast(page);
+      if (failures.length) found[name] = failures;
+    };
+    await inspect('início');
+    for (const hash of HASHES) {
+      await page.evaluate(value => { location.hash = value; }, hash);
+      await inspect(hash);
+    }
     await page.goto(new URL('riseup.html', page.url()).href);
-    await settled(page);
-    assert.deepEqual(await lowContrast(page), []);
+    await inspect('página do RiseUp');
+    await page.goto(new URL('.', page.url()).href);
+    await page.tap('.identity [data-start-tour]');
+    for (let step = 1; step <= 4; step += 1) {
+      await inspect(`tour ${step}`);
+      await page.tap('#tour [data-tour="next"]');
+    }
+    await page.goBack();
+    await page.tap('.mobile-dock [data-open-search]');
+    await inspect('busca');
+    assert.deepEqual(found, {});
   });
 }
 

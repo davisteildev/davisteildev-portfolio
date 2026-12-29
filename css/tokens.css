@@ -83,6 +83,7 @@
   --shadow-window-active: 0 28px 70px rgb(var(--shadow) / 0.7), 0 4px 14px rgb(var(--shadow) / 0.4);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --z-taskbar: 900;
+  --z-tour: 940;
   --z-menu: 950;
   --z-modal: 1100;
   --z-toast: 1200;
@@ -344,6 +345,11 @@ html:not(.js) :is(.os-shell, .case-shell-page, .skip-link, .start-menu, .tray-po
   display: none;
 }
 
+/* Em inglês, espera a tradução em vez de piscar em português */
+.js[lang="en"]:not([data-ready]) :is(.os-shell, .case-shell-page) {
+  visibility: hidden;
+}
+
 .static-profile {
   max-width: 760px;
   margin: 0 auto;
@@ -375,9 +381,7 @@ html:not(.js) :is(.os-shell, .case-shell-page, .skip-link, .start-menu, .tray-po
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -12,6 +12,7 @@ export const projects = [
     kind: 'equipe',
     status: 'Código privado',
     period: 'ago – dez 2026',
+    domains: ['backend', 'frontend', 'qualidade'],
     summary: 'Plataforma de gestão com módulos de vendas, estoque, clientes, financeiro e relatórios com IA. Atuei na integração do Google Gemini com FastAPI e MySQL, no apoio geral ao back-end e na revisão de segurança.',
     tags: ['Python', 'FastAPI', 'APIs REST', 'MySQL', 'SQL', 'Google Gemini', 'React', 'TypeScript', 'Pytest', 'Testes de integração', 'Revisão de segurança'],
     links: { page: 'riseup.html' },
@@ -24,6 +25,7 @@ export const projects = [
     kind: 'individual',
     status: 'Demo no ar',
     period: '2026',
+    domains: ['frontend'],
     summary: 'Previsão do tempo por cidade ou localização, com autocomplete, próximas horas, sete dias, favoritos e animações em Canvas que mudam com o clima.',
     tags: ['JavaScript', 'HTML5', 'CSS3', 'APIs REST', 'Open-Meteo API', 'Canvas', 'LocalStorage'],
     links: {
@@ -60,6 +62,7 @@ export const projects = [
     kind: 'individual',
     status: 'Demo no ar',
     period: '2026',
+    domains: ['frontend'],
     summary: 'Vitrine conceitual de discos de vinil e vitrolas, com identidade inspirada em lojas clássicas e página de detalhe para cada item.',
     tags: ['JavaScript', 'HTML5', 'CSS3', 'Bootstrap 5', 'Font Awesome'],
     links: {

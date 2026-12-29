@@ -1,12 +1,19 @@
 /* Script clássico, carregado no <head>, antes da primeira pintura.
    1. Aplica o tema salvo; sem escolha, segue o sistema. A chave é a de core/preferences.js.
-   2. Mostra o resumo estático (#staticProfile) se a interface não puder iniciar:
+   2. Marca o idioma salvo (chave de core/i18n.js); sem escolha, português.
+   3. Mostra o resumo estático (#staticProfile) se a interface não puder iniciar:
       sem JavaScript, a classe "js" não existe; com falha, ela é retirada. */
 (function () {
   const root = document.documentElement;
   let saved = null;
-  try { saved = localStorage.getItem('davios-theme'); } catch { /* armazenamento bloqueado */ }
+  let language = null;
+  try {
+    saved = localStorage.getItem('davios-theme');
+    language = localStorage.getItem('davios-lang');
+  } catch { /* armazenamento bloqueado */ }
   root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'obsidian');
+
+  if (language === 'en') root.lang = 'en';
 
   root.classList.add('js');
   // Erro de rede em qualquer módulo chega ao <script>; erro de execução chega à janela.

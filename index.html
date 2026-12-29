@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1530">
-  <title>Davi Steil — Back-end (Python, FastAPI &amp; IA) | Portfólio Interativo</title>
+  <title data-i18n>Davi Steil — Back-end (Python, FastAPI &amp; IA) | Portfólio Interativo</title>
   <meta name="description" content="Portfólio interativo de Davi Steil em formato de computador pessoal. Estudante de Ciência da Computação (UCB) com foco em back-end — busco estágio ou vaga júnior.">
   <link rel="canonical" href="https://davisteildev.github.io/davisteildev-portfolio/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -31,113 +31,137 @@
   <link rel="stylesheet" href="css/desktop.css">
   <link rel="stylesheet" href="css/windows.css">
   <link rel="stylesheet" href="css/apps.css">
+  <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/case-study.css">
   <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body class="os-mode">
-  <a class="skip-link" href="#desktopIcons">Pular para os aplicativos</a>
+  <a class="skip-link" href="#desktopIcons" data-i18n>Pular para os aplicativos</a>
 
   <div class="os-shell">
     <div class="wallpaper" aria-hidden="true"></div>
 
     <!-- Barra de status, só no celular -->
-    <header class="mobile-statusbar" aria-label="Barra de status">
+    <header class="mobile-statusbar" aria-label="Barra de status" data-i18n-attrs="aria-label">
       <span class="mobile-statusbar-brand"><svg class="ds-mark" viewBox="0 0 640 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="60"><path d="M30 30H110A120 120 0 0 1 110 270H30Z"/><path d="M500 30H380A60 60 0 0 0 380 150H440A60 60 0 0 1 440 270H320"/></g><circle class="ds-dot" cx="590" cy="268" r="32"/></svg></span>
-      <span class="status"><i class="status-dot" aria-hidden="true"></i> Disponível para estágio e júnior</span>
-      <span data-clock-time>--:--</span>
+      <div class="quick-links" data-quick-links></div>
     </header>
 
-    <main class="desktop" id="desktop" aria-label="Área de trabalho de Davi Steil">
+    <main class="desktop" id="desktop" aria-label="Área de trabalho de Davi Steil" data-i18n-attrs="aria-label">
       <!-- Quem sou, sempre na área de trabalho: ao fundo no computador, no topo no celular -->
-      <section class="identity" aria-label="Apresentação">
+      <section class="identity" aria-label="Apresentação" data-i18n-attrs="aria-label">
         <h1>Davi Steil</h1>
-        <p class="identity-role">Back-end com Python, FastAPI &amp; IA</p>
-        <p class="identity-goal">Estudante de Ciência da Computação na UCB. <strong>Busco estágio ou vaga júnior.</strong></p>
-        <p class="identity-award">2º lugar / 10 finalistas com o projeto Access, na Residência UCB + Porto Digital.</p>
+        <p class="identity-role" data-i18n>Back-end com Python, FastAPI &amp; IA</p>
+        <p class="identity-goal" data-i18n>Estudante de Ciência da Computação na UCB. <strong>Busco estágio ou vaga júnior.</strong></p>
+        <p class="identity-award" data-i18n>2º lugar / 10 finalistas com o projeto Access, na Residência UCB + Porto Digital.</p>
         <div class="actions">
-          <button type="button" class="btn btn-primary" data-quick-open="projetos">Ver projetos</button>
-          <button type="button" class="btn" data-quick-copy>Copiar e-mail</button>
+          <button type="button" class="btn btn-primary" data-quick-open="projetos" data-i18n>Ver projetos</button>
+          <button type="button" class="btn" data-start-tour data-i18n>Tour rápido</button>
+          <button type="button" class="btn" data-quick-copy data-i18n>Copiar e-mail</button>
+          <button type="button" class="btn mobile-only" data-quick-open="recrutador" data-i18n>Modo leitura</button>
         </div>
       </section>
 
-      <nav class="desktop-icons" id="desktopIcons" aria-label="Aplicativos da área de trabalho"></nav>
+      <nav class="desktop-icons" id="desktopIcons" aria-label="Aplicativos da área de trabalho" data-i18n-attrs="aria-label"></nav>
       <div class="window-layer" id="windowLayer"></div>
     </main>
 
-    <footer class="taskbar" aria-label="Barra de tarefas">
-      <button type="button" class="start-button" id="startBtn" aria-expanded="false" aria-controls="startMenu" aria-label="Menu DS" title="Menu"><svg class="ds-mark" viewBox="0 0 640 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="60"><path d="M30 30H110A120 120 0 0 1 110 270H30Z"/><path d="M500 30H380A60 60 0 0 0 380 150H440A60 60 0 0 1 440 270H320"/></g><circle class="ds-dot" cx="590" cy="268" r="32"/></svg></button>
-      <button type="button" class="taskbar-search" data-open-search aria-label="Buscar projetos, tecnologias e ações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Buscar projeto ou tecnologia</span><kbd>Ctrl K</kbd></button>
-      <div class="taskbar-apps" id="taskbarApps" role="group" aria-label="Aplicativos e janelas"></div>
+    <!-- Tour guiado (js/shell/tour.js) -->
+    <section class="tour" id="tour" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourText" hidden>
+      <div class="tour-head">
+        <span id="tourCount"></span>
+        <span class="tour-track" aria-hidden="true"></span>
+        <button type="button" class="btn btn-sm btn-ghost" data-tour="close" data-i18n>Sair do tour</button>
+      </div>
+      <div aria-live="polite">
+        <h2 id="tourTitle"></h2>
+        <p id="tourText"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-sm" data-tour="back" data-i18n>Voltar</button>
+        <a class="btn btn-sm" href="curriculo/Curriculo_Davi_Steil.pdf" download data-tour-resume data-i18n>Baixar CV</a>
+        <button type="button" class="btn btn-sm btn-primary" data-tour="next"></button>
+      </div>
+    </section>
+
+    <footer class="taskbar" aria-label="Barra de tarefas" data-i18n-attrs="aria-label">
+      <button type="button" class="start-button" id="startBtn" aria-expanded="false" aria-controls="startMenu" aria-label="Menu DS" title="Menu" data-i18n-attrs="aria-label"><svg class="ds-mark" viewBox="0 0 640 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="60"><path d="M30 30H110A120 120 0 0 1 110 270H30Z"/><path d="M500 30H380A60 60 0 0 0 380 150H440A60 60 0 0 1 440 270H320"/></g><circle class="ds-dot" cx="590" cy="268" r="32"/></svg></button>
+      <button type="button" class="taskbar-search" data-open-search aria-label="Buscar projetos, tecnologias e ações" data-i18n-attrs="aria-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-i18n>Buscar projeto ou tecnologia</span><kbd>Ctrl K</kbd></button>
+      <div class="taskbar-apps" id="taskbarApps" role="group" aria-label="Aplicativos e janelas" data-i18n-attrs="aria-label"></div>
       <div class="taskbar-right">
-        <button type="button" class="tray-btn" data-quick-open="recrutador" title="Tudo em uma página, para leitura rápida">Modo Recrutador</button>
-        <button type="button" class="tray-clock" id="clockBtn" aria-expanded="false" aria-controls="trayPopover" title="Hora de Brasília e temas">
+        <div class="mode-switch" role="group" aria-label="Modo de visualização" data-i18n-attrs="aria-label">
+          <button type="button" data-mode="interativo" aria-pressed="true" title="Área de trabalho com janelas" data-i18n data-i18n-attrs="title">Interativo</button>
+          <button type="button" data-mode="leitura" aria-pressed="false" title="Modo Recrutador: tudo em uma página, para leitura rápida" data-i18n data-i18n-attrs="title">Leitura</button>
+        </div>
+        <div class="quick-links" data-quick-links></div>
+        <button type="button" class="tray-clock" id="clockBtn" aria-expanded="false" aria-controls="trayPopover" title="Hora de Brasília e temas" data-i18n-attrs="title">
           <strong data-clock-time>--:--</strong>
           <span data-clock-date>--/--/----</span>
         </button>
-        <button type="button" class="show-desktop" id="showDesktop" aria-label="Mostrar área de trabalho" title="Mostrar área de trabalho"></button>
+        <button type="button" class="show-desktop" id="showDesktop" aria-label="Mostrar área de trabalho" title="Mostrar área de trabalho" data-i18n-attrs="aria-label title"></button>
       </div>
     </footer>
 
     <!-- Atalhos fixos, só no celular -->
-    <nav class="mobile-dock" aria-label="Atalhos principais">
+    <nav class="mobile-dock" aria-label="Atalhos principais" data-i18n-attrs="aria-label">
       <button type="button" class="dock-btn" data-quick-open="projetos">
         <span class="app-icon" data-tone="ipe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/></svg></span>
-        <span>Projetos</span>
+        <span data-i18n>Projetos</span>
       </button>
       <button type="button" class="dock-btn" data-open-search>
         <span class="app-icon" data-tone="grafite" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
-        <span>Buscar</span>
+        <span data-i18n>Buscar</span>
       </button>
       <button type="button" class="dock-btn" data-quick-open="curriculo">
         <span class="app-icon" data-tone="cobalt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9" cy="9" r="1.8"/><path d="M14 8h3M14 11h3M7 15h10M7 18h6"/></svg></span>
-        <span>Currículo</span>
+        <span data-i18n>Currículo</span>
       </button>
       <button type="button" class="dock-btn" data-quick-open="contato">
         <span class="app-icon" data-tone="ceu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7.5L12 13l8.5-5.5"/></svg></span>
-        <span>Contato</span>
+        <span data-i18n>Contato</span>
       </button>
     </nav>
   </div>
 
-  <div class="start-menu" id="startMenu" aria-label="Menu DS" hidden>
+  <div class="start-menu" id="startMenu" aria-label="Menu DS" hidden data-i18n-attrs="aria-label">
     <div class="start-menu-head">
       <svg class="ds-mark" viewBox="0 0 640 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="60"><path d="M30 30H110A120 120 0 0 1 110 270H30Z"/><path d="M500 30H380A60 60 0 0 0 380 150H440A60 60 0 0 1 440 270H320"/></g><circle class="ds-dot" cx="590" cy="268" r="32"/></svg>
-      <div><strong>Davi Steil</strong><small class="status"><i class="status-dot" aria-hidden="true"></i> Disponível para estágio e júnior</small></div>
+      <div><strong>Davi Steil</strong><small class="status"><i class="status-dot" aria-hidden="true"></i> <span data-i18n>Disponível para estágio e júnior</span></small></div>
     </div>
     <div class="start-menu-list" id="startMenuList"></div>
     <div class="start-menu-footer">
-      <button type="button" class="btn btn-sm btn-ghost" data-open-search>Buscar</button>
-      <button type="button" class="btn btn-sm btn-ghost" id="rebootBtn">Reiniciar DaviOS</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-open-search data-i18n>Buscar</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="rebootBtn" data-i18n>Reiniciar DaviOS</button>
     </div>
   </div>
 
-  <aside class="tray-popover" id="trayPopover" aria-label="Status e temas" hidden>
+  <aside class="tray-popover" id="trayPopover" aria-label="Status e temas" hidden data-i18n-attrs="aria-label">
     <h2>Brasília, <span data-clock-time>--:--</span></h2>
-    <p class="status"><i class="status-dot" aria-hidden="true"></i> Disponível para estágio e júnior</p>
-    <h3 class="heading">Tema</h3>
+    <p class="status"><i class="status-dot" aria-hidden="true"></i> <span data-i18n>Disponível para estágio e júnior</span></p>
+    <h3 class="heading" data-i18n>Tema</h3>
     <div class="theme-swatches" data-theme-picker></div>
   </aside>
 
   <!-- Busca (Ctrl+K) -->
   <div class="cmd-backdrop" id="cmdBackdrop" hidden>
-    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Busca">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Busca" data-i18n-attrs="aria-label">
       <div class="cmd-input-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        <input id="cmdInput" class="cmd-input" type="text" placeholder="Projeto, tecnologia, curso ou ação" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="go" role="combobox" aria-label="Buscar" aria-expanded="true" aria-autocomplete="list" aria-controls="cmdList">
+        <input id="cmdInput" class="cmd-input" type="text" placeholder="Projeto, tecnologia, curso ou ação" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="go" role="combobox" aria-label="Buscar" aria-expanded="true" aria-autocomplete="list" aria-controls="cmdList" data-i18n-attrs="aria-label placeholder">
         <kbd>Esc</kbd>
       </div>
-      <div class="cmd-list" id="cmdList" role="listbox" aria-label="Resultados"></div>
+      <div class="cmd-list" id="cmdList" role="listbox" aria-label="Resultados" data-i18n-attrs="aria-label"></div>
       <p class="cmd-status" id="cmdStatus" role="status"></p>
     </div>
   </div>
 
   <!-- Ampliação das capturas -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada" hidden>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada" hidden data-i18n-attrs="aria-label">
     <div class="lightbox-inner">
       <img alt="">
       <div class="lightbox-bar">
         <div><strong data-lb-title></strong><p data-lb-desc></p></div>
-        <button type="button" class="btn btn-sm" data-lb-close>Fechar (Esc)</button>
+        <button type="button" class="btn btn-sm" data-lb-close data-i18n>Fechar (Esc)</button>
       </div>
     </div>
   </div>
@@ -146,7 +170,7 @@
 
   <!-- Resumo estático: aparece sem JavaScript ou se a interface não puder iniciar.
        tests/dados.test.cjs confere se ele acompanha os dados em js/data. -->
-  <div class="static-profile" id="staticProfile">
+  <div class="static-profile" id="staticProfile" lang="pt-BR">
     <h1>Davi Steil — Back-end (Python, FastAPI &amp; IA)</h1>
     <p>Estudante de Ciência da Computação (UCB) · Busco estágio ou vaga júnior em Desenvolvimento de Software.</p>
     <p>E-mail: <a href="mailto:davipsteil@gmail.com">davipsteil@gmail.com</a> · <a href="https://www.linkedin.com/in/davi-steil">LinkedIn</a> · <a href="https://github.com/davisteildev">GitHub</a></p>

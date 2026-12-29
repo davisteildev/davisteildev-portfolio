@@ -1,8 +1,9 @@
 /* Monta o DaviOS: liga aplicativos, janelas, endereços e interface. */
-/** @import { App, AppId, System } from './types' */
+/** @import { App, AppId, AppView, System } from './types' */
 import { renderAppError } from './apps/app-error.js';
 import { apps } from './apps/index.js';
 import { closest, find, findAll } from './core/dom.js';
+import { onLanguageChange, setLanguage, startLanguage, t } from './core/i18n.js';
 import { applyTheme, getTheme, loadLayout, saveLayout, setTheme } from './core/preferences.js';
 import { createRouter } from './core/router.js';
 import { createSearch } from './core/search.js';
@@ -13,10 +14,13 @@ import { createDesktop } from './shell/desktop.js';
 import { celebrate, copyEmail, showToast } from './shell/feedback.js';
 import { createLightbox } from './shell/lightbox.js';
 import { createMenus } from './shell/menus.js';
+import { createModeSwitch } from './shell/mode-switch.js';
 import { createPalette } from './shell/palette.js';
+import { mountQuickLinks } from './shell/quick-links.js';
 import { playReboot } from './shell/reboot.js';
 import { buildSearchIndex } from './shell/search-index.js';
 import { createTaskbar } from './shell/taskbar.js';
+import { createTour } from './shell/tour.js';
 import { paintWallpaper } from './shell/wallpaper.js';
 
 const appById = /** @param {AppId} id */ id => {
@@ -27,6 +31,8 @@ const appById = /** @param {AppId} id */ id => {
 
 applyTheme(getTheme()); // troca um valor salvo inválido e ajusta a cor do navegador
 paintWallpaper(find('.wallpaper'));
+mountQuickLinks();
+startLanguage();
 startClock();
 
 const lightbox = createLightbox();
@@ -34,16 +40,16 @@ const lightbox = createLightbox();
 /* O que cada aplicativo pode pedir ao sistema. */
 /** @type {System} */
 const system = {
-  openApp, closeApp, openProject, goUp, copyEmail, celebrate, setTheme, resetLayout,
+  openApp, closeApp, openProject, goUp, copyEmail, celebrate, startTour, setTheme, setLanguage, resetLayout,
   search: text => search(text),
   openLightbox: lightbox.open
 };
 
 /* Um aplicativo com defeito mostra um aviso na própria janela, sem afetar os outros. */
-/** @type {(app: App, body: HTMLElement) => { show(param: string): void } | null} */
-function mount(app, body) {
+/** @type {(app: App, body: HTMLElement, kept?: string) => AppView | null} */
+function mount(app, body, kept) {
   try {
-    return app.render(body, system) || null;
+    return app.render(body, system, kept) || null;
   } catch (error) {
     console.error(`Falha ao abrir ${app.id}`, error);
     renderAppError(body, system);
@@ -51,27 +57,55 @@ function mount(app, body) {
   }
 }
 
+// Telas estreitas e celulares deitados: um aplicativo por vez, em tela cheia.
+// A mesma condição está em css/mobile.css.
+const compactQuery = matchMedia('(max-width: 767px), (max-height: 480px)');
+
 const windowManager = createWindowManager({
   layer: find('#windowLayer'),
-  // Telas estreitas e celulares deitados: um aplicativo por vez, em tela cheia.
-  // A mesma condição está em css/mobile.css.
-  compactQuery: matchMedia('(max-width: 767px), (max-height: 480px)'),
+  compactQuery,
   mount,
+  isModal: () => !tour.isOpen(), // o cartão do tour fica fora da janela
   requestClose: closeApp,
   fallbackFocus: (id, reason) => (reason === 'minimize' ? taskbar.getButton(id) : desktop.getIcon(id) ?? taskbar.getButton(id))
 });
 
 const router = createRouter(apps, route => {
-  // No celular, Voltar sai do aplicativo aberto.
+  // No celular, Voltar sai do aplicativo aberto, e do tour.
+  if (windowManager.isCompact()) tour.close({ moveFocus: false });
   if (windowManager.isCompact()) windowManager.closeExcept(route?.app.id);
   if (route) windowManager.open(route.app, { param: route.param });
 });
 
 const desktop = createDesktop({ apps, windowManager, openApp });
 const taskbar = createTaskbar({ apps, windowManager, openApp, closeApp });
+createModeSwitch({ windowManager, openApp, closeApp });
 const menus = createMenus({ apps, openApp, reboot: () => playReboot(restart) });
-const search = createSearch(buildSearchIndex({ apps, openApp, openProject }));
-const palette = createPalette({ search, onOpen: menus.closeAll });
+const createIndex = () => createSearch(buildSearchIndex({ apps, openApp, openProject, startTour }));
+let search = createIndex();
+const palette = createPalette({ search: text => search(text), onOpen: menus.closeAll });
+
+const tour = createTour({ visit: visitOnTour, onClose: windowManager.refresh, returnFocus: windowManager.focusCurrent });
+/** Janela que só está aberta por causa do tour. @type {AppId | null} */
+let tourWindow = null;
+
+function startTour() {
+  menus.closeAll();
+  tourWindow = null;
+  tour.start();
+}
+
+/** Uma parada: abre o aplicativo e fecha o da parada anterior. @type {(id: AppId, first: boolean) => void} */
+function visitOnTour(id, first) {
+  const wasOpen = windowManager.getState().windows.some(win => win.id === id);
+  const previous = tourWindow;
+  windowManager.open(appById(id), { moveFocus: false, param: '' });
+  tourWindow = wasOpen ? null : id;
+  if (windowManager.isCompact()) windowManager.closeExcept(id);
+  else if (previous && previous !== id) windowManager.close(previous);
+  // O tour inteiro é uma entrada no histórico: no celular, Voltar sai dele de uma vez.
+  router.record({ app: appById(id), param: '' }, { replace: !first });
+}
 
 /**
  * Sem param, uma janela já aberta volta na tela em que estava.
@@ -98,6 +132,7 @@ function goUp(id) {
 
 /** No celular, fechar equivale a Voltar; o roteador remove a janela em seguida. @param {AppId} id */
 function closeApp(id) {
+  if (windowManager.isCompact()) tour.close({ moveFocus: false });
   if (windowManager.isCompact() && router.canGoBackFrom(id)) {
     router.leave(id);
   } else {
@@ -114,6 +149,7 @@ function openWelcome(options) {
 }
 
 function restart() {
+  tour.close({ moveFocus: false });
   windowManager.closeExcept(null);
   windowManager.resetLayout();
   openWelcome();
@@ -121,13 +157,18 @@ function restart() {
 
 function resetLayout() {
   windowManager.resetLayout();
-  showToast('Layout padrão restaurado');
+  showToast(t('Layout padrão restaurado'));
 }
+
+/** O layout salvo já foi lido. Antes disso, salvar apagaria o da última visita. */
+let sessionRead = false;
 
 /* Reabre as janelas da última visita. O layout salvo é do desktop: o celular
    não o usa nem o altera. */
 function restoreSession() {
-  const layout = windowManager.isCompact() ? null : loadLayout(apps.map(app => app.id));
+  if (windowManager.isCompact()) return false;
+  sessionRead = true;
+  const layout = loadLayout(apps.map(app => app.id));
   if (!layout) return false;
   windowManager.restoreLayout(layout, appById);
   // A apresentação nunca fica fora da primeira tela.
@@ -141,15 +182,30 @@ function keepSession() {
   const save = () => {
     clearTimeout(timer);
     timer = undefined;
-    if (!windowManager.isCompact()) saveLayout(windowManager.getLayout());
+    if (sessionRead && !windowManager.isCompact()) saveLayout(windowManager.getLayout());
   };
   windowManager.subscribe(() => { timer ??= setTimeout(save, 300); });
   addEventListener('pagehide', () => { if (timer) save(); });
 }
 
+/* A página abriu em tela estreita e só agora ficou larga: o que estava aberto
+   continua na frente do que volta da última visita. */
+compactQuery.addEventListener('change', () => {
+  if (sessionRead || windowManager.isCompact()) return;
+  const front = windowManager.getState().focusedId;
+  restoreSession();
+  if (front) windowManager.open(appById(front), { moveFocus: false });
+});
+
+onLanguageChange(() => {
+  search = createIndex();
+  windowManager.remount();
+});
+
 findAll('[data-quick-open]').forEach(button => {
   button.addEventListener('click', () => openApp(/** @type {AppId} */ (button.dataset.quickOpen)));
 });
+findAll('.identity [data-start-tour]').forEach(button => button.addEventListener('click', startTour));
 findAll('[data-quick-copy]').forEach(button => button.addEventListener('click', copyEmail));
 
 document.addEventListener('keydown', event => {
@@ -159,7 +215,7 @@ document.addEventListener('keydown', event => {
   } else if (event.key === 'F6' && !palette.isOpen() && windowManager.focusNext()) {
     event.preventDefault();
   } else if (event.key === 'Escape') {
-    if (lightbox.close() || palette.close() || menus.dismiss()) return;
+    if (lightbox.close() || palette.close() || menus.dismiss() || tour.close()) return;
     // Fecha só a janela em que o foco está, e nunca durante a digitação.
     const win = closest(event, '.os-window');
     if (win && !closest(event, 'input, textarea, select')) closeApp(/** @type {AppId} */ (win.dataset.appId));
@@ -174,6 +230,8 @@ const reloaded = navigation?.type === 'reload';
 if (linked && !(restored && reloaded)) {
   if (!restored && !windowManager.isCompact()) windowManager.open(appById('readme'), { moveFocus: false });
   windowManager.open(linked.app, { param: linked.param });
+} else if (linked) {
+  windowManager.showInside(linked.app.id, linked.param);
 } else if (!restored) {
   openWelcome({ moveFocus: false });
 }

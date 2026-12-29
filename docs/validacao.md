@@ -1,5 +1,37 @@
 # Registro de validação
 
+## Ciclo 9: polimento visual dos 5 temas e README (29/12/2026)
+
+### Como foi feita
+
+- 118 capturas no Chromium, vistas em folhas com os temas lado a lado: 1366×768 em português nos cinco temas, 1024×768 em inglês em Fósforo CRT, Meia-noite e Papel Escuro, e 390×844 nos dois idiomas em Obsidiana, Fósforo CRT e Papel Escuro.
+- Telas: área de trabalho, mapa, tour (paradas 1 e 2), projetos, os três estudos de caso, competências, Laboratório, Modo Recrutador, menu iniciar sobre janelas, painel do relógio, busca e foco do teclado.
+- O contraste entre superfícies e bordas de cada tema também foi calculado. A mesma matriz foi refeita depois das correções.
+
+### Ajustes por tema
+
+- **Meia-noite:** janelas sem foco sumiam no papel de parede. As superfícies ficaram mais claras, os azulejos mais escuros e a borda ativa passou de 2,64:1 para 3,59:1 sobre a janela.
+- **Papel Escuro:** mesmo problema, mais leve. O fundo escureceu, as janelas clarearam e a borda ativa passou de 2,91:1 para 3,39:1.
+- **Fósforo CRT:** bordas e superfícies um pouco mais claras, para separar janelas sobrepostas.
+- **Os três:** no mapa, o ramal aceso e o contorno do RiseUp tinham quase a cor da linha principal. Com Back-end & IA, a área inicial, agora são azuis, como o botão dela.
+- **Todos:** no mapa, a linha corria a 3 px das bordas e agora tem 11 px. As capas do Weather App e do RetroSound cortavam palavras ao meio. O ramal aceso ficou mais grosso. No estudo de caso do RiseUp, o título ganhou distância das etiquetas.
+
+### Mantido
+
+- As cores de Obsidiana e Claro, que já estavam equilibradas.
+- Barra, busca, tour, Laboratório, competências, Modo Recrutador e as telas de celular: nenhum defeito encontrado neles além das cores acima.
+
+### Testes
+
+- Três testes novos: contraste mínimo das bordas nos cinco temas; cor do ramal aceso diferente da cor da linha nos temas escuros; distância da linha até as bordas, com a stack visível na capa do RiseUp. Os três falham com o CSS anterior.
+- O README descrevia a versão 3. Agora descreve a atual.
+
+### Limitações
+
+- Só Chromium, com toque e celulares emulados.
+- A cor do ramal segue a da área. Em cada tema, uma das áreas fica com tom próximo ao da linha principal (por exemplo, Qualidade & Engenharia em Fósforo CRT), e aí só a espessura e o contorno do projeto as distinguem.
+- Seguem pendentes as capturas autorizadas do RiseUp e o currículo em inglês.
+
 ## Ciclo 8: auditoria da versão 4 (28/12/2026)
 
 ### Como foi feita

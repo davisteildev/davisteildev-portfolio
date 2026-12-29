@@ -5,13 +5,19 @@ export const riseup = {
   title: 'RiseUp — Padaria Dona Cuca',
   period: 'ago – dez 2026',
   program: 'Residência Tecnológica · UCB + Porto Digital',
-  database: 'MySQL',
-  overview: 'Sistema web de gestão para apoiar a rotina da padaria conectando operação, estoque, financeiro e relatórios assistidos por IA. Desenvolvido em equipe com foco em organização e confiabilidade no dia a dia.',
+  /** @type {import('../types').Brief} */
+  brief: {
+    what: 'Sistema web de gestão para uma padaria: vendas, estoque, clientes, financeiro e relatórios com IA.',
+    role: 'Integrei o Google Gemini com FastAPI e MySQL. O back-end foi feito em equipe, e apoiei a revisão de segurança.',
+    stack: 'React e TypeScript na interface, FastAPI na API, MySQL nos dados e Pytest nos testes.',
+    result: '8 testes aprovados, tipos e build sem erros, em ambiente local.',
+    limit: 'Código privado, sem demo online. As telas entram quando forem autorizadas.'
+  },
   problem: 'Centralizar controles de operação da padaria em uma única aplicação web, reduzindo dependência de processos dispersos e facilitando a leitura de dados com relatórios apoiados por IA.',
   contributions: [
     'Integração de Inteligência Artificial com Google Gemini ao back-end em Python e FastAPI.',
     'Implementação do back-end em equipe, conectando rotas, regras de negócio, banco MySQL e interface em React/TypeScript.',
-    'Apoio na revisão e segurança do back-end: conferência dos fluxos existentes, identificação de erros e implementação de melhorias importantes.',
+    'Apoio na revisão de segurança do back-end: conferência dos fluxos existentes, correção de erros e melhorias.',
     'Participação nos testes de integração e correções até o ambiente local compilar e validar sem erros.'
   ],
   qaHighlights: [

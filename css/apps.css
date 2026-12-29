@@ -234,6 +234,43 @@
   color: var(--case-ink);
 }
 
+.study-hero.has-brief {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+/* Resumo do caso: a pergunta à esquerda, a resposta à direita */
+.brief {
+  display: grid;
+  gap: 8px;
+}
+
+.brief > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--window-border);
+}
+
+.brief dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.75;
+}
+
+.brief dd {
+  max-width: 62ch;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.brief > div:nth-child(2) dd {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .study-hero h3 {
   margin: 4px 0 10px;
   font-family: var(--case-font);
@@ -329,7 +366,7 @@
 /* Números medidos: o valor e o que ele quer dizer */
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   border: 1px solid var(--window-border);
   border-radius: var(--radius);
@@ -364,8 +401,13 @@
 
 @container (max-width: 600px) {
   .project-card,
-  .study-hero {
+  .study-hero,
+  .study-hero.has-brief {
     grid-template-columns: 1fr;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .study-hero {

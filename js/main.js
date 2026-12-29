@@ -4,7 +4,7 @@ import { renderAppError } from './apps/app-error.js';
 import { apps } from './apps/index.js';
 import { closest, find, findAll } from './core/dom.js';
 import { onLanguageChange, setLanguage, startLanguage, t } from './core/i18n.js';
-import { applyTheme, getTheme, loadLayout, saveLayout, setTheme } from './core/preferences.js';
+import { applyTheme, getTheme, isNewVisit, loadLayout, saveLayout, setTheme } from './core/preferences.js';
 import { createRouter } from './core/router.js';
 import { createSearch } from './core/search.js';
 import { connectResumeLinks } from './core/resume.js';
@@ -177,11 +177,14 @@ let sessionRead = false;
 
 /* Reabre as janelas da última visita. O layout salvo é do desktop: o celular
    não o usa nem o altera. */
+/* Numa visita nova, as janelas voltam minimizadas na barra: a apresentação fica à vista. */
+const newVisit = isNewVisit();
 function restoreSession() {
   if (windowManager.isCompact()) return false;
   sessionRead = true;
   const layout = loadLayout(apps.map(app => app.id));
   if (!layout) return false;
+  if (newVisit) layout.open.forEach(win => { win.minimized = true; });
   windowManager.restoreLayout(layout, appById);
   return true;
 }

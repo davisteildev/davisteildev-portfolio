@@ -18,7 +18,19 @@ export interface Cover {
   note?: string;
 }
 
+/* Resumo no topo do estudo de caso (js/apps/brief.js). */
+export interface Brief {
+  what: string;
+  /* O que o Davi fez, e com quem. */
+  role: string;
+  stack: string;
+  result: string;
+  limit: string;
+}
+
 export interface CaseStudy {
+  /* Sem ele, o topo mostra a descrição do projeto. */
+  brief?: Brief;
   problem: string;
   features: string[];
   decisions: { title: string; text: string }[];

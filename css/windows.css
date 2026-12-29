@@ -544,7 +544,7 @@
 /* Lista de linhas: rótulo, descrição e estado */
 .rows li {
   display: grid;
-  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr) auto;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr) minmax(0, 0.6fr);
   gap: 2px 16px;
   align-items: baseline;
   padding: 10px 0;
@@ -557,6 +557,7 @@
 }
 
 .rows em {
+  text-align: right;
   color: var(--muted);
   font-size: 0.82rem;
   font-style: normal;
@@ -614,5 +615,9 @@
 @container (max-width: 460px) {
   .rows li:not(.shortcuts li) {
     grid-template-columns: 1fr;
+  }
+
+  .rows em {
+    text-align: left;
   }
 }

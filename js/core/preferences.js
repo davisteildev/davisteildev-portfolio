@@ -72,5 +72,16 @@ export function loadLayout(knownIds) {
   }
 }
 
+/* Marca a aba: recarregar ou voltar é a mesma visita; outra aba, uma visita nova. */
+export function isNewVisit() {
+  try {
+    const seen = sessionStorage.getItem(LAYOUT_KEY);
+    sessionStorage.setItem(LAYOUT_KEY, 'visto');
+    return !seen;
+  } catch {
+    return true;
+  }
+}
+
 /** @param {Layout} layout */
 export const saveLayout = layout => write(LAYOUT_KEY, JSON.stringify(layout));

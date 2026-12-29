@@ -2,9 +2,12 @@
 import { find, findAll } from '../core/dom.js';
 import { esc, externalLink } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
+import { diagrams } from '../data/diagrams.js';
 import { profile } from '../data/profile.js';
 import { riseup } from '../data/riseup.js';
 import { connectActions } from './actions.js';
+import { renderBrief } from './brief.js';
+import { renderCover } from './project-cover.js';
 
 /** @param {{ standalone: boolean }} options */
 export function renderRiseUpContent({ standalone }) {
@@ -28,36 +31,19 @@ export function renderRiseUpContent({ standalone }) {
 
   return `
     <div class="case-content">
-      <header>
-        <div class="case-top-badges">
-          <span class="tag">${esc(t(r.program))}</span>
-          <span class="tag">${t('Código privado · sem demo online')}</span>
-          <span class="tag">${esc(tName(r.period))}</span>
+      <header class="case-hero">
+        <div>
+          <p class="meta">${t('Em equipe')} · ${esc(tName(r.period))} · ${esc(t(r.program))}</p>
+          ${standalone
+            ? `<h1 class="case-hero-title">${esc(tName(r.title))}</h1>`
+            : `<h3 class="case-hero-title">${esc(tName(r.title))}</h3>`}
+          ${renderBrief(r.brief)}
         </div>
-        ${standalone
-          ? `<h1 class="case-hero-title">${esc(tName(r.title))}</h1>`
-          : `<h3 class="case-hero-title">${esc(tName(r.title))}</h3>`}
-        <p class="case-subtitle">${esc(t(r.overview))}</p>
+        <figure>
+          ${renderCover({ id: 'riseup', shortTitle: 'RiseUp', diagram: diagrams.riseup })}
+          <figcaption>${t('Diagrama conceitual sem endpoints, credenciais nem trechos de código privado.')}</figcaption>
+        </figure>
       </header>
-
-      <div class="case-meta-grid">
-        <div class="case-meta-card">
-          <small>${t('Meu foco')}</small>
-          <strong>${t('IA (Gemini) + back-end &amp; segurança')}</strong>
-        </div>
-        <div class="case-meta-card">
-          <small>${t('Banco de dados')}</small>
-          <strong>${esc(r.database)}</strong>
-        </div>
-        <div class="case-meta-card">
-          <small>Stack</small>
-          <strong>Python · FastAPI · React/TS</strong>
-        </div>
-        <div class="case-meta-card">
-          <small>${t('Formato')}</small>
-          <strong>${t('Projeto em equipe')}</strong>
-        </div>
-      </div>
 
       <section class="case-block">
         <p class="meta">${t('Problema')}</p>
@@ -71,28 +57,6 @@ export function renderRiseUpContent({ standalone }) {
         <ul class="case-bullets">
           ${r.contributions.map(item => `<li>${esc(t(item))}</li>`).join('')}
         </ul>
-      </section>
-
-      <section class="case-block">
-        <p class="meta">${t('Arquitetura')}</p>
-        <h2>${t('Fluxo entre interface, API, banco e IA')}</h2>
-        <div class="arch-diagram" role="img" aria-label="${t('Diagrama conceitual: React e TypeScript enviam requisições para FastAPI em Python, que conversa com MySQL e Google Gemini')}">
-          <div class="arch-node">
-            <strong>${t('Interface Web')}</strong>
-            <span>React · TypeScript</span>
-          </div>
-          <div class="arch-arrow" aria-hidden="true">→</div>
-          <div class="arch-node">
-            <strong>${t('API Back-end')}</strong>
-            <span>${t('Python · FastAPI · Segurança')}</span>
-          </div>
-          <div class="arch-arrow" aria-hidden="true">→</div>
-          <div class="arch-node">
-            <strong>${t('Dados &amp; IA')}</strong>
-            <span>MySQL + Google Gemini</span>
-          </div>
-        </div>
-        <p class="hint">${t('Diagrama conceitual sem endpoints, credenciais nem trechos de código privado.')}</p>
       </section>
 
       <section class="case-block">

@@ -30,12 +30,19 @@ export const projects = [
     status: 'Código privado',
     period: '2026',
     domains: ['backend', 'qualidade'],
-    summary: 'Ferramenta em Python que testa programas por ações, como um usuário faria. Quando acha uma falha, repete, reduz ao menor caminho que encontrar e entrega essa prova, com uma hipótese de causa opcional. Não corrige código: isso fica com o dev.',
+    summary: 'Ferramenta em Python, feita com apoio de IA, que testa programas por ações, como um usuário faria. Quando acha uma falha, repete, reduz ao menor caminho que encontrar e entrega essa prova, com uma hipótese de causa opcional. Não corrige código: isso fica com o dev.',
     tags: ['Python', 'SQLite', 'unittest', 'Node.js', 'Playwright', 'Ollama', 'NDJSON'],
     links: {},
     diagram: diagrams.testbot,
     highlight: 'Acha falhas e entrega a prova mínima. O dev corrige.',
     study: {
+      brief: {
+        what: 'Testa programas por ações, como um usuário faria, e entrega o menor caminho que encontrou até a falha.',
+        role: 'Projeto individual, desenvolvido com apoio de IA.',
+        stack: 'Python 3.9+ só com a biblioteca padrão e SQLite. Node.js e Playwright na ponte para sites. Ollama é opcional.',
+        result: 'Na v1.0: 402 testes, 0 alarmes falsos e 11 falhas reduzidas a um replay mínimo.',
+        limit: 'Nenhum bug real em produção até hoje: os 11 defeitos são plantados. Não corrige código.'
+      },
       problem: 'Muitas falhas só aparecem depois de uma sequência de ações, e relatos como "travou quando eu mexi" não se repetem. A Cobaia procura a falha, confere se ela se repete e guarda o menor caminho que encontrou até ela.',
       features: [
         'Entrada: uma semente e uma lista de ações, em um programa Python ou em outro processo, por uma ponte NDJSON.',
@@ -56,7 +63,7 @@ export const projects = [
         { value: '1,74×', label: 'mais rápido que o acaso com o testador cego no Passa a Bomba (300 sementes, p = 0,0001). No Desktop, empate: 1,07×.' },
         { value: '72,5× e 8,1×', label: 'com o testador memória em defeitos já conhecidos, no Passa a Bomba e no Desktop (30 de 30 execuções, p = 0,0001).' },
         { value: '1.620', label: 'ações reais contra o DaviOS, em três tamanhos de tela, com 0 falhas. Na v1.0, 810 de 810 tiveram efeito.' },
-        { value: '4 de 4', label: 'explicações do modelo local sem erro grave, às cegas. Em 2 de 4, a hipótese foi útil.' }
+        { value: '4 de 4', label: 'explicações do modelo local sem erro grave, em defeitos que não ajustaram o prompt. Em 2 de 4, a hipótese foi útil. Foi uma leitura só, de quem desenvolveu.' }
       ],
       limits: [
         'Nenhum bug real em produção foi encontrado até hoje. Os 11 defeitos reproduzidos foram plantados nos ambientes internos.',

@@ -300,11 +300,12 @@
     padding: 5px 10px;
   }
 
-  .case-shell-page .taskbar .tray-clock {
+  /* O portfólio está na marca DS e no topo; o contato, no fim do texto */
+  .case-shell-page .taskbar :is(.tray-clock, .tray-btn) {
     display: none;
   }
 
-  .case-shell-page .taskbar :is(.start-button, .tray-btn) {
+  .case-shell-page .taskbar .start-button {
     height: 44px;
   }
 

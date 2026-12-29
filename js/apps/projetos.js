@@ -7,6 +7,7 @@ import { t, tName } from '../core/i18n.js';
 import { icons } from '../data/icons.js';
 import { findProject, projects, projectsWith, projectTags } from '../data/projects.js';
 import { connectActions } from './actions.js';
+import { renderBrief } from './brief.js';
 import { renderCover } from './project-cover.js';
 
 const KIND = { equipe: 'Em equipe', individual: 'Individual' };
@@ -62,12 +63,12 @@ const renderStudy = project => `
     <span class="path">${esc(project.shortTitle)}</span>
   </div>
   <div class="window-body study" data-identity="${esc(project.id)}">
-    <header class="study-hero">
+    <header class="study-hero${project.study.brief ? ' has-brief' : ''}">
       <div>
         <p class="meta">${t(KIND[project.kind])} · ${esc(t(project.status))} · ${esc(tName(project.period))}</p>
         <h3 tabindex="-1">${esc(tName(project.title))}</h3>
-        <p>${esc(t(project.summary))}</p>
-        <div class="actions">${renderLinks(project)}</div>
+        ${project.study.brief ? renderBrief(project.study.brief) : `<p>${esc(t(project.summary))}</p>`}
+        ${renderLinks(project) && `<div class="actions">${renderLinks(project)}</div>`}
       </div>
       <figure>
         ${renderCover(project)}

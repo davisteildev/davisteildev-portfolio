@@ -68,6 +68,7 @@ const windowManager = createWindowManager({
   mount,
   isModal: () => !tour.isOpen(), // o cartão do tour fica fora da janela
   requestClose: closeApp,
+  dockButton: id => taskbar.getButton(id),
   fallbackFocus: (id, reason) => (reason === 'minimize' ? taskbar.getButton(id) : desktop.getIcon(id) ?? taskbar.getButton(id))
 });
 

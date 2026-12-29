@@ -128,7 +128,9 @@
     height: 100dvh !important;
     border: 0;
     border-radius: 0;
-    animation-name: sheetIn;
+    animation: sheetIn 0.24s var(--ease-out);
+    /* Em tela cheia não há mola: a janela não pode passar das bordas */
+    transition: opacity 0.18s, translate 0.24s var(--ease-out), scale 0.24s var(--ease-out), display 0.24s allow-discrete;
   }
 
   .os-window:not(.is-focused, .is-leaving) {
@@ -249,6 +251,12 @@
 
   .dock-btn .app-icon {
     font-size: 30px;
+    transition: transform 0.4s var(--ease-spring);
+  }
+
+  .dock-btn:active .app-icon {
+    transform: scale(0.8);
+    transition-duration: 0.09s;
   }
 
   .dock-btn:active {
@@ -323,6 +331,7 @@
 @keyframes sheetIn {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    translate: 0 46px;
+    scale: 0.9;
   }
 }

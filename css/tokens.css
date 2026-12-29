@@ -83,6 +83,7 @@
   --shadow-window-active: 0 28px 70px rgb(var(--shadow) / 0.7), 0 4px 14px rgb(var(--shadow) / 0.4);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa um pouco do ponto e volta */
+  --ease-window: cubic-bezier(0.3, 1.18, 0.5, 1); /* a mesma mola, contida: uma janela é grande */
   --z-taskbar: 900;
   --z-tour: 940;
   --z-menu: 950;

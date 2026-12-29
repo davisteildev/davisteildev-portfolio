@@ -216,19 +216,28 @@ body.os-mode {
 .desktop-icon .app-icon {
   font-size: 48px;
   box-shadow: 0 6px 16px rgb(var(--shadow) / 0.35);
-  transition: transform 0.22s var(--ease-out);
+  transition: transform 0.42s var(--ease-spring);
 }
 
 .desktop-icon:hover {
   background: rgb(var(--tint) / 0.08);
 }
 
-.desktop-icon:hover .app-icon {
-  transform: translateY(-3px);
+/* Elásticos: apertar encolhe rápido e soltar devolve com a mola */
+@media (hover: hover) and (pointer: fine) {
+  .desktop-icon:hover .app-icon {
+    transform: translateY(-5px) scale(1.07) rotate(-2deg);
+  }
+
+  .task-item:hover .app-icon {
+    transform: translateY(-4px) scale(1.1);
+  }
 }
 
-.desktop-icon:active .app-icon {
-  transform: scale(0.94);
+.desktop-icon:active .app-icon,
+.task-item:active .app-icon {
+  transform: scale(0.8);
+  transition-duration: 0.09s;
 }
 
 .desktop-icon-label {
@@ -243,18 +252,25 @@ body.os-mode {
    é animado: o texto nunca fica transparente. */
 .desktop-icon,
 .identity > * {
-  animation: arriveUp 0.5s var(--ease-out) backwards;
+  animation: arriveUp 0.62s var(--ease-spring) backwards;
+}
+
+.desktop-icon {
+  --arrive-scale: 0.7;
 }
 
 .desktop-icon:nth-child(2),
-.identity > :nth-child(2) { animation-delay: 0.03s; }
+.identity > :nth-child(2) { animation-delay: 0.04s; }
 .desktop-icon:nth-child(3),
-.identity > :nth-child(3) { animation-delay: 0.06s; }
+.identity > :nth-child(3) { animation-delay: 0.08s; }
 .desktop-icon:nth-child(4),
-.identity > :nth-child(n + 4) { animation-delay: 0.09s; }
-.desktop-icon:nth-child(5) { animation-delay: 0.12s; }
-.desktop-icon:nth-child(6) { animation-delay: 0.15s; }
-.desktop-icon:nth-child(n + 7) { animation-delay: 0.18s; }
+.identity > :nth-child(n + 4) { animation-delay: 0.12s; }
+.desktop-icon:nth-child(5) { animation-delay: 0.16s; }
+.desktop-icon:nth-child(6) { animation-delay: 0.2s; }
+.desktop-icon:nth-child(7) { animation-delay: 0.24s; }
+.desktop-icon:nth-child(8) { animation-delay: 0.28s; }
+.desktop-icon:nth-child(9) { animation-delay: 0.32s; }
+.desktop-icon:nth-child(n + 10) { animation-delay: 0.36s; }
 
 /* Notebook com pouca altura útil: os doze ícones em duas colunas */
 @media (max-height: 700px) and (min-width: 768px) {
@@ -422,20 +438,13 @@ kbd {
 
 .task-item .app-icon {
   font-size: 27px;
-  transition: transform 0.2s var(--ease-out);
+  transition: transform 0.42s var(--ease-spring);
 }
 
 .task-item:hover {
   background: rgb(var(--tint) / 0.08);
 }
 
-.task-item:hover .app-icon {
-  transform: translateY(-2px);
-}
-
-.task-item:active .app-icon {
-  transform: scale(0.92);
-}
 
 /* Só o aplicativo em uso mostra o nome */
 .task-item .task-label {
@@ -1182,7 +1191,7 @@ button.tray-clock {
 
 @keyframes arriveUp {
   from {
-    transform: translateY(18px);
+    transform: translateY(26px) scale(var(--arrive-scale, 1));
   }
 }
 

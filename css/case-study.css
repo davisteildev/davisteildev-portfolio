@@ -215,7 +215,8 @@
   bottom: 0;
 }
 
-.case-shell-page .tray-clock {
+/* Navegação à esquerda; links, idioma, currículo e relógio à direita */
+.case-shell-page .taskbar-right {
   margin-left: auto;
 }
 

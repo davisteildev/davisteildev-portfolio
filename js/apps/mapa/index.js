@@ -194,7 +194,7 @@ function pulseRoutes(stage) {
       }
     }
     const project = find(`.map-project[data-item="${branch.dataset.from}"]`, stage);
-    const peak = branch.dataset.from === projects[0].id ? 1.055 : 1.035; // o principal responde mais
+    const peak = projects.find(({ id }) => id === branch.dataset.from)?.highlight ? 1.05 : 1.035; // os principais respondem mais
     play(project, [{ scale: 1 }, { scale: peak, offset: 0.35 }, { scale: 0.99, offset: 0.7 }, { scale: 1 }], { duration: 560, delay: delay + travel * 0.72, easing: 'ease-out' });
   });
   findAll('li.is-lit', stage).forEach((item, index) => {

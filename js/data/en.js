@@ -173,13 +173,12 @@ export const en = {
 
   /* ---- Tela inicial, diagramas e TestBot ---- */
   'Brasília, DF · Inglês B2 (Cambridge)': 'Brasília, Brazil · English B2 (Cambridge)',
-  'Baixar CV (PDF)': 'Download CV (PDF)',
   'Código do DaviOS': 'DaviOS source code',
   'Provas rápidas': 'Quick proof',
   '2º lugar': '2nd place',
   'Access · UCB + Porto Digital': 'Access · UCB + Porto Digital',
   '402 testes': '402 tests',
-  '331 testes': '331 tests',
+  '361 testes': '361 tests',
   'TestBot · 0 alarmes falsos': 'TestBot · 0 false alarms',
   'DaviOS · código público': 'DaviOS · public code',
   'Repositório deste site, em nova aba': 'Repository of this site, in a new tab',
@@ -300,6 +299,7 @@ export const en = {
   'Todas': 'All',
   'Ler estudo de caso': 'Read case study',
   'Estudo de caso': 'Case study',
+  'Estudo de caso completo': 'Full case study',
   '{n} projeto': '{n} project',
   '{n} projetos': '{n} projects',
   'Contexto': 'Context',

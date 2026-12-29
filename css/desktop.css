@@ -1067,19 +1067,116 @@ button.tray-clock {
 
 /* ---- Reinício, avisos e confete ---- */
 
+/* Inicialização (js/shell/reboot.js), nas cores do tema em uso */
 .reboot-overlay {
   position: fixed;
   inset: 0;
   z-index: 1500;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: max(24px, 8vw);
-  background: var(--cobalt);
-  color: #fff;
-  font-size: 1.2rem;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 0 100%, var(--tile-2) 0 min(42vw, 46vh), transparent calc(min(42vw, 46vh) + 1px)),
+    radial-gradient(circle at 100% 0, var(--tile-1) 0 min(56vw, 62vh), transparent calc(min(56vw, 62vh) + 1px)),
+    var(--desktop-bg);
+  color: var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.boot {
+  display: grid;
+  gap: 20px;
+  width: min(380px, 100%);
+}
+
+.boot-mark {
+  width: min(300px, 72vw);
+  height: auto;
+  color: var(--mark-1);
+  overflow: visible; /* o ponto passa do tamanho antes de assentar */
+}
+
+/* O traço se desenha: primeiro o D, depois o S, e o ponto fecha a marca */
+.boot-mark path {
+  stroke-dasharray: 100 200;
+  animation: drawMark 0.62s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+.boot-mark path:last-child {
+  animation-delay: 0.3s;
+}
+
+.boot-mark circle {
+  fill: var(--mark-dot);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popDot 0.42s 0.84s var(--ease-spring) backwards;
+}
+
+[data-theme="claro"] .boot-mark circle {
+  fill: #e9a400;
+}
+
+.boot-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--window-border);
+  overflow: hidden;
+}
+
+.boot-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  animation: fillBar 1.3s cubic-bezier(0.4, 0.1, 0.3, 1) backwards;
+}
+
+.boot-steps {
+  min-height: 6.6em;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.boot-steps li {
+  animation: stepIn 0.24s var(--ease-out) backwards;
+}
+
+/* O [OK] só aparece quando a etapa seguinte começa */
+.boot-steps b {
+  color: var(--accent);
+  font-weight: 400;
+  opacity: 0;
+}
+
+.boot-steps .is-done b {
+  opacity: 1;
+}
+
+.boot-skip {
+  justify-self: start;
+}
+
+@keyframes drawMark {
+  from { stroke-dashoffset: 100; }
+}
+
+@keyframes popDot {
+  from { transform: scale(0); }
+}
+
+@keyframes fillBar {
+  from { transform: scaleX(0); }
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
 }
 
 .toast-container {

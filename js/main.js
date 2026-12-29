@@ -21,7 +21,7 @@ import { playReboot } from './shell/reboot.js';
 import { buildSearchIndex } from './shell/search-index.js';
 import { createTaskbar } from './shell/taskbar.js';
 import { createTour } from './shell/tour.js';
-import { connectWallpaper, paintWallpaper } from './shell/wallpaper.js';
+import { connectWallpaper, paintWallpaper, shuffleWallpaper } from './shell/wallpaper.js';
 
 const appById = /** @param {AppId} id */ id => {
   const app = apps.find(item => item.id === id);
@@ -42,6 +42,9 @@ const lightbox = createLightbox();
 /** @type {System} */
 const system = {
   openApp, closeApp, openProject, goUp, copyEmail, celebrate, startTour, setTheme, setLanguage, resetLayout,
+  shuffleWallpaper: () => shuffleWallpaper(),
+  reboot,
+  countApps: () => apps.length,
   search: text => search(text),
   openLightbox: lightbox.open
 };
@@ -82,7 +85,7 @@ const router = createRouter(apps, route => {
 const desktop = createDesktop({ apps, windowManager, openApp });
 const taskbar = createTaskbar({ apps, windowManager, openApp, closeApp });
 createModeSwitch({ windowManager, openApp, closeApp });
-const menus = createMenus({ apps, openApp, reboot: () => playReboot(restart) });
+const menus = createMenus({ apps, openApp, reboot });
 const createIndex = () => createSearch(buildSearchIndex({ apps, openApp, openProject, startTour }));
 let search = createIndex();
 const palette = createPalette({ search: text => search(text), onOpen: menus.closeAll });
@@ -150,9 +153,17 @@ function openWelcome(options) {
   windowManager.open(appById('readme'), options);
 }
 
+function reboot() {
+  menus.closeAll();
+  playReboot(restart);
+}
+
 function restart() {
   tour.close({ moveFocus: false });
-  windowManager.closeExcept(null);
+  // No celular, o aplicativo aberto é uma entrada do histórico: sai por ele.
+  const { focusedId } = windowManager.getState();
+  if (windowManager.isCompact() && focusedId) closeApp(focusedId);
+  else windowManager.closeExcept(null);
   windowManager.resetLayout();
   openWelcome();
 }

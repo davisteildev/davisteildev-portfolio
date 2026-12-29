@@ -722,6 +722,25 @@
   overflow-wrap: anywhere;
 }
 
+/* davifetch: o monograma ao lado da ficha; sem espaço, em cima dela */
+.term-line {
+  clear: both;
+}
+
+.term-logo {
+  float: left;
+  margin: 4px 3ch 4px 0;
+  line-height: 1.25;
+  white-space: pre;
+}
+
+.term-facts {
+  clear: none;
+  overflow: hidden;
+  min-width: 36ch;
+  color: var(--ink-secondary);
+}
+
 .term-prompt,
 .term-line--cmd {
   color: var(--accent);

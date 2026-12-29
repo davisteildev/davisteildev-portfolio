@@ -4,8 +4,8 @@ import { OS_VERSION } from '../../data/profile.js';
 import { completeCommand, findCommand } from './commands.js';
 
 const CHIPS = {
-  pt: ['help', 'neofetch', 'projetos', 'buscar python', 'sudo contratar'],
-  en: ['help', 'neofetch', 'projects', 'search python', 'sudo hire']
+  pt: ['help', 'davifetch', 'projetos', 'azulejos', 'sudo contratar'],
+  en: ['help', 'davifetch', 'projects', 'tiles', 'sudo hire']
 };
 
 /** @type {import('../../types').App} */

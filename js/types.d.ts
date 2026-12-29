@@ -126,6 +126,12 @@ export interface System {
   setTheme(id: string): void;
   setLanguage(language: string): void;
   resetLayout(): void;
+  /* Dá uma volta nos azulejos do papel de parede. */
+  shuffleWallpaper(): void;
+  /* Sequência de inicialização: fecha tudo e volta à tela inicial. */
+  reboot(): void;
+  /* Quantos aplicativos o DaviOS tem. */
+  countApps(): number;
   search(text: string): SearchEntry[];
   openLightbox(src: string, title: string, description: string): void;
 }

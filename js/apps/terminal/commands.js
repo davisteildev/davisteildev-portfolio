@@ -2,11 +2,21 @@
    run recebe { print, clear, system, argument }. */
 /** @import { AppId, System } from '../../types' */
 import { getLanguage, t } from '../../core/i18n.js';
+import { getTheme } from '../../core/preferences.js';
 import { OS_VERSION, profile } from '../../data/profile.js';
 import { findProject, projects } from '../../data/projects.js';
 import { themes } from '../../data/themes.js';
 
 const themeIds = themes.map(theme => theme.id);
+
+/* O monograma DS. em caracteres. */
+const LOGO = [
+  ' ____  ____',
+  '|  _ \\/ ___|',
+  '| | | \\___ \\',
+  '| |_| |___) |_',
+  '|____/|____/(_)'
+].join('\n');
 
 /**
  * @typedef {(text: string, className?: string) => void} Print
@@ -66,20 +76,21 @@ export const commands = [
     }
   },
   {
-    names: ['neofetch'],
+    names: ['davifetch', 'neofetch', 'sysinfo'],
     description: 'ficha técnica do DaviOS',
-    run({ print }) {
-      print([
-        `  ┌───────┐   DaviOS ${OS_VERSION} (web)`,
-        '  │ DS.   │   ------------------------',
-        `  └───────┘   ${t('Papel: Back-end (Estágio/Jr)')}`,
-        '              Stack: Python · FastAPI · MySQL',
-        `              ${t('IA:    Google Gemini · Pytest')}`,
-        '              Web:   React · TS · JS · CSS',
-        `              ${t('Curso: CC @ UCB (2026–2029)')}`,
-        `              ${t('Prêmio: 2º/10 com o projeto Access')}`,
-        `              ${t('Inglês: B2 (Cambridge)')}`
-      ].join('\n'), 'term-prompt');
+    run({ print, system }) {
+      const theme = themes.find(({ id }) => id === getTheme());
+      const facts = [
+        [t('Sistema'), `DaviOS ${OS_VERSION}`],
+        [t('Tema'), t(theme?.label ?? '')],
+        [t('Idioma'), getLanguage() === 'en' ? 'English' : 'Português'],
+        ['Apps', system.countApps()],
+        [t('Projetos'), projects.length],
+        ['Stack', 'Python · FastAPI · MySQL · JS']
+      ];
+      const width = Math.max(...facts.map(([label]) => String(label).length)) + 1;
+      print(LOGO, 'term-prompt term-logo');
+      print(['davi@os', '-------', ...facts.map(([label, value]) => `${`${label}:`.padEnd(width)} ${value}`)].join('\n'), 'term-facts');
     }
   },
   {
@@ -181,6 +192,33 @@ export const commands = [
       system.copyEmail();
       system.openApp('contato');
       system.celebrate();
+    }
+  },
+  {
+    names: ['azulejos', 'tiles'],
+    english: 'tiles',
+    description: 'embaralha o papel de parede',
+    run({ print, system }) {
+      system.shuffleWallpaper();
+      print(t('Azulejos girados. Minimize as janelas para ver o painel inteiro.'), 'term-ok');
+    }
+  },
+  {
+    names: ['festa', 'party'],
+    english: 'party',
+    description: 'comemora sem motivo',
+    run({ print, system }) {
+      system.celebrate();
+      print(t('Festa liberada! A vaga ainda não chegou, mas o ensaio está pronto.'), 'term-ok');
+    }
+  },
+  {
+    names: ['reiniciar', 'reboot'],
+    english: 'reboot',
+    description: 'reinicia o DaviOS',
+    run({ print, system }) {
+      print(t('Reiniciando...'), 'term-amber');
+      system.reboot();
     }
   },
   { names: ['clear', 'cls'], description: 'limpa a tela', run: ({ clear }) => clear() }

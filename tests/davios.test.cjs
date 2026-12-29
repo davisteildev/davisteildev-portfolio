@@ -401,7 +401,8 @@ scenario('terminal: todo comando da ajuda é reconhecido', DESKTOP, '#terminal',
   const listed = (await page.locator('.term-line').allTextContents())
     .filter(line => line.startsWith('  ')).map(line => line.split('—')[0].replace('[nome]', 'crt').replace('[projeto]', 'weather').replace('[texto]', 'python').trim());
   assert.ok(listed.length >= 14, String(listed.length));
-  for (const name of listed.filter(item => item !== 'clear')) await run(name);
+  // reiniciar fecha o próprio terminal: tem teste à parte, em movimento.test.cjs.
+  for (const name of listed.filter(item => !['clear', 'reiniciar'].includes(item))) await run(name);
   assert.doesNotMatch(await page.innerText('.terminal-output'), /não encontrado/);
   await run('clear');
   assert.equal(await page.locator('.term-line').count(), 0);

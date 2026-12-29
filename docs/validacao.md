@@ -1,5 +1,38 @@
 # Registro de validação
 
+## Ciclo 10: movimento, inicialização e terminal da versão 4.2 (29/12/2026)
+
+### O que entrou
+
+- **Papel de parede:** onda no clique, realce sob o cursor e embaralhamento pelo terminal.
+- **Janelas e ícones:** minimizar e restaurar percorrem o caminho até o botão na barra; o encaixe acende o lugar; ícones respondem com mola.
+- **Mapa e cartões:** luz nos ramais da área escolhida; capas que se inclinam até 5 graus com o mouse.
+- **Inicialização e terminal:** sequência de 1,6 s com o monograma DS., só a pedido; `davifetch`, `azulejos`, `festa` e `reiniciar`.
+- **Acabamento:** tema em círculo, cópia confirmada no botão, avisos com mola, convite e transições do tour.
+
+### Como foi feita
+
+- 90 capturas no Chromium, nos cinco temas: 1366×768, 1024×768 (em inglês), 390×844 e 844×390, com tela inicial, mapa com o ramal aceso, cartões inclinados, `davifetch` e inicialização. Nenhum erro no console, arquivo ausente ou rolagem lateral.
+- Na onda do papel de parede, o quadro mediano ficou em 16,7 ms e o pior em 16,8 ms (1366×768, Chromium sem interface, neste computador).
+
+### Problemas corrigidos no caminho
+
+- No celular, a mola fazia a janela em tela cheia passar alguns décimos de pixel das bordas. Lá a entrada não tem mola.
+- O brilho dos cartões contava como rolagem lateral no celular. Agora só existe com mouse, e com intensidade menor, para o texto da capa do RiseUp continuar legível.
+- Na inicialização, o D aparecia com um dente na quina onde o traço começa.
+
+### Testes
+
+- `tests/movimento.test.cjs` é novo: cada efeito é conferido ligado, terminado sem deixar resto e desligado com movimento reduzido.
+- O contraste da tela de inicialização é medido nos cinco temas.
+- Os testes de tema esperam a troca, que com animação acontece no quadro seguinte ao do clique.
+
+### Limitações
+
+- Só Chromium, com toque e celulares emulados. Safari e Firefox não foram testados.
+- Sem `startViewTransition`, a troca de tema é imediata. Sem `@starting-style`, a janela não faz o caminho de volta da barra: aparece com a animação de abertura.
+- O realce sob o cursor e a inclinação dos cartões não existem no toque.
+
 ## Ciclo 9: polimento visual dos 5 temas e README (29/12/2026)
 
 ### Como foi feita

@@ -15,18 +15,19 @@ Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busc
 
 ## Recursos do DaviOS
 
-- **Área de trabalho:** papel de parede próprio, feito de azulejos com quartos de círculo que formam o monograma DS. Nome, foco e contato ficam sempre nela.
+- **Área de trabalho:** papel de parede próprio, feito de azulejos com quartos de círculo que formam o monograma DS. Um clique na área livre gira os azulejos em onda. Nome, foco e contato ficam sempre nela.
 - **Barra fixa:** GitHub, LinkedIn, download do currículo em PDF, `PT | EN` e a troca entre `Interativo | Leitura`.
-- **Mapa do Sistema:** uma linha liga perfil, projetos, áreas, trajetória, competências, laboratório e contato. Escolher uma área acende o que pertence a ela.
+- **Mapa do Sistema:** uma linha liga perfil, projetos, áreas, trajetória, competências, laboratório e contato. Escolher uma área acende o que pertence a ela, e uma luz percorre os ramais até os projetos.
 - **Tour guiado:** quatro paradas (mapa, RiseUp, competências e contato), no ritmo de quem lê.
 - **Laboratório:** protótipos e iniciativas, com o que foi feito e onde isso serve hoje.
 - **Português e inglês:** a troca é imediata e vale para todo o site, a busca e o terminal. O site abre em português.
-- **Cinco temas:** Obsidiana, Claro, Fósforo CRT, Meia-noite e Papel Escuro, todos com contraste mínimo de 4,5:1 no texto.
-- **Janelas:** abrem, fecham, minimizam, maximizam, redimensionam e encaixam nas bordas da tela. Posição, tamanho, tema e idioma ficam salvos no navegador.
+- **Cinco temas:** Obsidiana, Claro, Fósforo CRT, Meia-noite e Papel Escuro, todos com contraste mínimo de 4,5:1 no texto. O tema novo se abre em círculo a partir do clique.
+- **Janelas:** abrem, fecham, minimizam até o botão na barra, maximizam, redimensionam e encaixam nas bordas da tela. Posição, tamanho, tema e idioma ficam salvos no navegador.
 - **Projetos:** pasta com filtro por tecnologia e um estudo de caso para cada projeto, com endereço próprio, como `#projetos/weather`.
 - **Competências:** cada tecnologia leva aos projetos que a usam.
 - **Busca (`Ctrl/Cmd+K`):** encontra projetos, tecnologias, cursos e ações, com ou sem acento.
-- **Terminal:** `help` lista os comandos. Tem histórico (↑ ↓) e autocomplete (Tab).
+- **Terminal:** `help` lista os comandos. Tem histórico (↑ ↓) e autocomplete (Tab). Para se divertir: `davifetch`, `azulejos`, `festa` e `reiniciar` (em inglês, `davifetch`, `tiles`, `party` e `reboot`).
+- **Movimento com limite:** com "reduzir movimento" ligado no sistema, nada anima e tudo responde na hora. A sequência de inicialização só roda a pedido, e Esc pula.
 - **Modo Recrutador:** tudo em uma página, para leitura rápida. É o que a opção `Leitura` da barra abre.
 - **Celular:** um aplicativo por vez, em tela cheia, e o botão Voltar funciona como se espera.
 - **Teclado:** F6 alterna janelas, Esc fecha, e as setas movem a janela com o foco no ícone da barra de título.
@@ -85,7 +86,7 @@ npm test
 
 `npm run check` roda também o lint e a checagem de tipos. O site em si não tem dependências nem etapa de build: os pacotes servem só para verificar o código.
 
-São 215 testes. Eles abrem o site em um Chromium real e conferem janelas, mapa, tour, os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+São 249 testes. Eles abrem o site em um Chromium real e conferem janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
 
 ## Adicionar um projeto
 

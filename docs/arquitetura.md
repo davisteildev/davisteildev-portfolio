@@ -26,6 +26,10 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 
 **O tour usa os aplicativos reais.** `data/tour.js` lista as paradas e `shell/tour.js` mostra o cartão. Quem abre e fecha janelas é `main.js`.
 
+**O movimento nunca é o estado.** Posição, tema e janela aberta mudam na hora; a animação só mostra o caminho. As do CSS são desligadas em `css/tokens.css` com movimento reduzido, e as do JavaScript passam por `play()`, em `core/dom.js`, que não faz nada nesse caso. Assim, interromper ou não ter uma animação nunca deixa a interface pela metade. A exceção é a troca de tema: `startViewTransition` precisa fotografar o tema antigo, e o novo entra no quadro seguinte.
+
+**O terminal pede, `main.js` liga.** Papel de parede, confete e inicialização são de `shell`; os comandos chegam a eles por `System`.
+
 **Falhas isoladas.**
 
 | O que falha | O que a pessoa vê |

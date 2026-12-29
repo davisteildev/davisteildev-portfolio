@@ -65,6 +65,7 @@ scenario('layout: numa visita nova, as janelas voltam minimizadas e a apresenta�
   const visit = await page.context().newPage();
   await visit.goto(page.url().split('#')[0]);
   await visit.waitForFunction(() => document.documentElement.dataset.ready);
+  await settled(visit); // a saída, já transparente e inerte, ainda ocupa 0,34 s
   assert.equal(await visit.locator('.os-window:visible').count(), 0);
   assert.equal(await visit.locator('.identity h1').isVisible(), true);
   await visit.click('.task-item[data-task-id="contato"]');

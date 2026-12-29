@@ -1,5 +1,39 @@
 # Registro de validação
 
+## Ciclo 11: acabamento da versão 4.2 (29/12/2026)
+
+### O que entrou
+
+- **Assinatura:** a janela em uso leva o quarto de círculo dos azulejos na cor do aplicativo, também em `riseup.html`.
+- **Barra de tarefas:** etiqueta com nome e situação, no mouse e no teclado; ponto, traço curto e traço longo para minimizado, aberto e em uso; botões que respondem ao toque.
+- **Menus:** setas, Home e End no Menu DS e no painel do relógio.
+- **Terminal:** `atalhos` lê a mesma lista de Temas e sistema; `limpar` limpa a tela; `tema` responde com o nome que a interface usa.
+- **Alto contraste:** modo, tema e aplicativo em uso ganham contorno quando o sistema força as cores.
+- **Metadados:** `riseup.html` ganhou cartão grande e tamanho da imagem; as duas páginas têm texto alternativo da imagem.
+
+### Como foi feita
+
+- Uma sonda à parte dos testes percorreu os aplicativos, os menus e a busca nos cinco temas, com todos os controles no estado de mouse em cima, e mediu os alvos de toque em 390×844 e 844×390.
+- Capturas revistas antes e depois: área de trabalho com janelas e menu em 1366×768, tela inicial em 844×390, e a barra de título e a etiqueta de perto nos cinco temas.
+
+### Problemas corrigidos
+
+- Tab saía do Menu DS e do painel do relógio e os deixava abertos por cima da tela.
+- No celular deitado, as barras cortavam os botões da apresentação: "Ver projetos" terminava em 333 px e a barra de atalhos começava em 312 px.
+- Com a barra de tarefas cheia, o botão do meio não fechava a janela.
+- O Menu DS e os atalhos do terminal tinham nome acessível sem papel, que leitores de tela podem ignorar.
+
+### Testes
+
+- `tests/acabamento.test.cjs` é novo. O contraste com o mouse em cima, que os ciclos anteriores não mediam, agora é conferido nos cinco temas: nenhum texto abaixo de 4,5:1.
+- Os metadados das duas páginas são comparados entre si e com o arquivo da imagem.
+- `npm test` abre três arquivos por vez, como já acontecia no GitHub Actions. Em um computador de 12 núcleos, o padrão do Node abria onze, e seis testes estouraram os 30 s de carregamento da página por falta de processador. Isolados, passavam em até 4 s. Nenhum tempo limite mudou.
+
+### Limitações
+
+- Só Chromium, com toque, celulares e alto contraste emulados. Leitores de tela não foram testados.
+- No celular deitado, "Copiar e-mail" e "Modo leitura" ainda pedem uma rolagem curta.
+
 ## Ciclo 10: movimento, inicialização e terminal da versão 4.2 (29/12/2026)
 
 ### O que entrou

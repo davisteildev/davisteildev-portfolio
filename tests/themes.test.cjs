@@ -131,6 +131,7 @@ for (const theme of THEMES) {
   });
 }
 
+// --ink sobre --window-bg, invertidos, são as cores dos avisos e da etiqueta da barra.
 scenario('temas: bordas de janelas e controles se destacam da superfície', DESKTOP, '', async page => {
   const weak = await page.evaluate(themes => {
     const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -141,7 +142,7 @@ scenario('temas: bordas de janelas e controles se destacam da superfície', DESK
       const style = getComputedStyle(document.documentElement);
       const token = name => luminance(style.getPropertyValue(name).trim());
       const ratio = (a, b) => (Math.max(token(a), token(b)) + 0.05) / (Math.min(token(a), token(b)) + 0.05);
-      return [['--window-border', 1.5], ['--window-border-active', 3]]
+      return [['--window-border', 1.5], ['--window-border-active', 3], ['--ink', 4.5]]
         .map(([name, least]) => [name, ratio(name, '--window-bg'), least])
         .filter(([, value, least]) => !(value >= least))
         .map(([name, value]) => `${theme} ${name} ${value.toFixed(2)}`);
@@ -149,6 +150,38 @@ scenario('temas: bordas de janelas e controles se destacam da superfície', DESK
   }, THEMES);
   assert.deepEqual(weak, []);
 });
+
+/* Todos os controles com o mouse em cima ao mesmo tempo, pelo protocolo do navegador. */
+for (const theme of THEMES) {
+  scenario(`contraste no tema ${theme}: controles sob o mouse`, { ...DESKTOP, reducedMotion: 'reduce' }, '', async page => {
+    await page.evaluate(id => localStorage.setItem('davios-theme', id), theme);
+    await page.reload();
+    const protocol = await page.context().newCDPSession(page);
+    await protocol.send('DOM.enable');
+    await protocol.send('CSS.enable');
+    const found = {};
+    const inspect = async name => {
+      await settled(page);
+      const { root } = await protocol.send('DOM.getDocument', { depth: 0 });
+      const { nodeIds } = await protocol.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'a, button, select, .cmd-item' });
+      await Promise.all(nodeIds.map(nodeId => protocol.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] })));
+      assert.equal(await page.$eval('#startBtn', el => getComputedStyle(el).backgroundColor), 'rgb(45, 98, 236)', 'o estado foi mesmo forçado');
+      const failures = await lowContrast(page);
+      if (failures.length) found[name] = failures;
+    };
+    for (const hash of HASHES) {
+      await page.evaluate(value => { location.hash = value; }, hash);
+      await inspect(hash);
+    }
+    await page.click('#startBtn');
+    await inspect('menu iniciar');
+    await page.click('#clockBtn');
+    await inspect('painel do relógio');
+    await page.keyboard.press('Control+k');
+    await inspect('busca');
+    assert.deepEqual(found, {});
+  });
+}
 
 for (const theme of THEMES) {
   scenario(`contraste no tema ${theme}: tela de inicialização`, DESKTOP, '', async page => {

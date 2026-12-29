@@ -106,6 +106,23 @@ test('nenhuma página pede arquivos a outros sites', () => {
   }
 });
 
+test('metadados: cada página tem título, descrição, endereço e imagem de compartilhamento coerentes', () => {
+  const site = 'https://davisteildev.github.io/davisteildev-portfolio/';
+  const preview = fs.readFileSync(path.join(ROOT, 'assets/og-preview.png'));
+  for (const [name, address] of [['index.html', site], ['riseup.html', `${site}riseup.html`]]) {
+    const page = read(name);
+    const meta = key => page.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)"`))?.[1];
+    assert.match(page, /<title[^>]*>[^<]{20,}<\/title>/, name);
+    for (const key of ['description', 'og:title', 'og:description', 'og:site_name', 'og:locale', 'og:image:alt']) assert.ok(filled(meta(key)), `${name}: ${key}`);
+    assert.equal(page.match(/<link rel="canonical" href="([^"]+)"/)?.[1], address);
+    assert.equal(meta('og:url'), address);
+    assert.equal(meta('twitter:card'), 'summary_large_image');
+    assert.equal(meta('og:image'), `${site}assets/og-preview.png`);
+    // Largura e altura no cabeçalho do PNG.
+    assert.deepEqual([meta('og:image:width'), meta('og:image:height')], [16, 20].map(at => String(preview.readUInt32BE(at))), name);
+  }
+});
+
 test('busca: ignora acentos e maiúsculas e encontra pelas tecnologias', async () => {
   const { buildSearchIndex } = await load('shell/search-index.js');
   const { createSearch } = await load('core/search.js');

@@ -126,7 +126,7 @@ scenario('idioma: em inglês não sobra texto em português no computador', DESK
     await page.keyboard.press('Escape');
   }
   await page.click('.task-item[data-task-id="terminal"]');
-  for (const command of ['help', 'whoami', 'davifetch', 'tiles', 'party', 'ls', 'open', 'search', 'search zzzz', 'theme', 'lang', 'lang en', 'email', 'unknown', 'sudo hire']) {
+  for (const command of ['help', 'whoami', 'davifetch', 'shortcuts', 'tiles', 'party', 'ls', 'open', 'search', 'search zzzz', 'theme', 'lang', 'lang en', 'email', 'unknown', 'sudo hire']) {
     await page.fill('.terminal-input', command);
     await page.press('.terminal-input', 'Enter');
   }

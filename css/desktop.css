@@ -105,6 +105,16 @@ body.os-mode {
   pointer-events: auto;
 }
 
+/* Com uma janela à mostra, a apresentação recua: um diagrama por vez. Os cliques
+   seguem valendo, e o foco do teclado a acende de novo. */
+.identity {
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.has-windows .identity:not(:has(:focus-visible)) {
+  opacity: 0.24;
+}
+
 .identity-card {
   flex-shrink: 0;
 }

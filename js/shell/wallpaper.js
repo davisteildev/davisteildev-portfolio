@@ -10,7 +10,9 @@ const TILE = 80;
 const COLUMNS = 20;
 const ROWS = 12;
 /* Onde a marca aparece: só esses azulejos precisam de uma segunda cópia. */
-const MARK = { left: 11, right: 17, top: 1, bottom: 4 };
+const MARK = { left: 15, right: 19, top: 0, bottom: 2 };
+/* No canto de cima, acima das provas da abertura: nada aparece cortado por trás delas. */
+const MARK_AT = { x: 1240, y: 32, scale: 0.5 };
 const WAVE_RADIUS = 6.5; // em azulejos
 const WAVE_STEP = 48; // ms por azulejo de distância
 
@@ -65,12 +67,12 @@ export function paintWallpaper(container) {
     <svg viewBox="0 0 ${TILE * COLUMNS} ${TILE * ROWS}" preserveAspectRatio="xMaxYMin slice">
       <g class="tiles">${panel}</g>
       <mask id="ds-mask" maskUnits="userSpaceOnUse" x="0" y="0" ${size}>
-        <g transform="translate(880 80) scale(1.0667)" fill="none" stroke="#fff" stroke-width="60">
+        <g transform="translate(${MARK_AT.x} ${MARK_AT.y}) scale(${MARK_AT.scale})" fill="none" stroke="#fff" stroke-width="60">
           <path d="${DS_PATHS.d}"/><path d="${DS_PATHS.s}"/>
         </g>
       </mask>
       <g class="tiles tiles--mark" mask="url(#ds-mask)"><rect class="tile-base" ${size}/>${mark}</g>
-      <circle class="tile-dot" cx="1520" cy="368" r="32"/>
+      <circle class="tile-dot" cx="${MARK_AT.x + 590 * MARK_AT.scale}" cy="${MARK_AT.y + 268 * MARK_AT.scale}" r="${32 * MARK_AT.scale}"/>
     </svg>
   `;
   tiles = Array.from({ length: COLUMNS * ROWS }, (_, index) => ({

@@ -51,7 +51,8 @@
 
     <main class="desktop" id="desktop" aria-label="Área de trabalho de Davi Steil" data-i18n-attrs="aria-label">
       <!-- Quem sou: a primeira tela. Nenhuma janela abre sozinha por cima dela.
-           As provas e os destaques vêm de js/shell/home.js. -->
+           As provas e os destaques vêm de js/shell/home.js. O currículo está na barra
+           fixa; no celular, os projetos também, nos atalhos de baixo. -->
       <section class="identity" aria-label="Apresentação" data-i18n-attrs="aria-label">
         <div class="identity-card">
           <h1>Davi Steil</h1>
@@ -59,12 +60,11 @@
           <p class="identity-goal" data-i18n>Estudante de Ciência da Computação na UCB. <strong>Busco estágio ou vaga júnior.</strong></p>
           <p class="identity-meta" data-i18n>Brasília, DF · Inglês B2 (Cambridge)</p>
           <div class="actions">
-            <button type="button" class="btn btn-primary" data-quick-open="projetos" data-i18n>Ver projetos</button>
-            <a class="btn" href="curriculo/Curriculo_Davi_Steil.pdf" download data-resume-pdf data-i18n>Baixar CV (PDF)</a>
+            <button type="button" class="btn btn-primary desktop-only" data-quick-open="projetos" data-i18n>Ver projetos</button>
+            <button type="button" class="btn btn-primary mobile-only" data-quick-open="recrutador" data-i18n>Modo leitura</button>
             <a class="btn" href="https://github.com/davisteildev/davisteildev-portfolio" target="_blank" rel="noreferrer" data-i18n>Código do DaviOS</a>
             <button type="button" class="btn" data-quick-copy data-i18n>Copiar e-mail</button>
             <button type="button" class="btn btn-ghost" data-start-tour data-i18n>Tour rápido</button>
-            <button type="button" class="btn btn-ghost mobile-only" data-quick-open="recrutador" data-i18n>Modo leitura</button>
           </div>
         </div>
         <div class="home-more" id="homeMore"></div>

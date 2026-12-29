@@ -75,6 +75,7 @@
   .identity .btn {
     flex: 1 1 130px;
     min-height: 44px;
+    padding-inline: 8px;
   }
 
   .home-more {
@@ -82,8 +83,31 @@
     min-height: 0;
   }
 
+  /* Uma prova por linha: o número à esquerda, onde se confere à direita */
+  .home-proofs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-proofs li + li {
+    border-top: 1px solid var(--window-border);
+    border-left: 0;
+  }
+
   .home-proof {
-    padding: 8px 10px 9px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 14px;
+  }
+
+  .home-proof strong {
+    white-space: nowrap;
+  }
+
+  .home-proof span {
+    text-align: right;
   }
 
   .home-cards {
@@ -316,6 +340,43 @@
 
   .case-page-body {
     padding: 20px 16px;
+  }
+}
+
+/* Um cartão por linha, com o diagrama completo e a legenda. A letra cresce no desenho
+   para ter 12 px na tela; abaixo de 322 px de cartão não cabe, e fica o reduzido. */
+@media (max-width: 520px) {
+  .home-cards {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 12px;
+  }
+
+  .home-card {
+    display: block;
+  }
+
+  @container (min-width: 322px) {
+    .home-card .scheme--full {
+      display: block;
+    }
+
+    .home-card .scheme--mini {
+      display: none;
+    }
+
+    .home-card .scheme :is(.scheme-detail, .scheme-key) {
+      font-size: 13.4px;
+    }
+
+    .home-card .scheme .scheme-title {
+      font-size: 14px;
+    }
+
+    /* A letra proporcional é mais estreita: a legenda não encosta na caixa ao lado */
+    .home-card .scheme .scheme-key {
+      font-family: var(--font-sans);
+    }
   }
 }
 

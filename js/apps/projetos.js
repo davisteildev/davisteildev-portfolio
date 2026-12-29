@@ -113,8 +113,8 @@ export default {
   keywords: 'pasta portfolio trabalhos cases estudos demo codigo',
   desktopIcon: 'Projetos',
   pinned: true,
-  width: 860,
-  height: 580,
+  width: 900,
+  height: 640,
   flush: true,
   render(container, system, kept = '') {
     let tag = kept;

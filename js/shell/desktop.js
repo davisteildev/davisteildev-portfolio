@@ -40,8 +40,15 @@ export function createDesktop({ apps, windowManager, openApp }) {
 
   // O que está coberto por uma janela em tela cheia sai da navegação por teclado.
   const behind = findAll('.mobile-statusbar, .identity, .desktop-icons, .mobile-dock, .skip-link');
-  windowManager.subscribe(({ desktopCovered }) => {
+  const desktop = find('#desktop');
+  const actions = find('.identity .actions');
+  windowManager.subscribe(({ compact, desktopCovered, windows }) => {
     behind.forEach(el => { el.inert = desktopCovered; });
+    // A ação principal à mostra vem primeiro: é ela que recebe o foco ao reiniciar.
+    const main = find(compact ? '.btn.mobile-only' : '.btn.desktop-only', actions);
+    if (actions.firstElementChild !== main) actions.prepend(main);
+    // Com uma janela à mostra, a apresentação recua (css/desktop.css).
+    desktop.classList.toggle('has-windows', !compact && windows.some(({ minimized }) => !minimized));
   });
 
   return { getIcon: /** @param {AppId} id */ id => buttons.get(id) };

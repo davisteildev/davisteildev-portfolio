@@ -6,6 +6,17 @@ const path = require('node:path');
 const { RESUMES, sourceMark } = require('../scripts/gerar-curriculo.cjs');
 const { DESKTOP, PHONE, scenario, runScenarios, pageUrl } = require('./helpers.cjs');
 
+test('currículo: o resumo é impessoal nos dois idiomas, como os tópicos', () => {
+  const summary = file => fs.readFileSync(file, 'utf8').match(/<h2>(?:Resumo Profissional|Summary)<\/h2>\s*<p>([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, '');
+  const [pt, en] = RESUMES.map(({ html }) => summary(html));
+  assert.doesNotMatch(pt, /\b(criei|criou|busco|busca|atuei|atuou|integrei|integrou|participou|desenvolveu)\b/i);
+  assert.match(pt, /Objetivo: estágio ou vaga júnior\./);
+  assert.match(pt, /TestBot[^.]*com apoio de IA/);
+  assert.doesNotMatch(en, /\b(I|my|he|his|took|looking)\b/i);
+  assert.match(en, /Goal: an internship or junior role\./);
+  assert.match(en, /TestBot[^.]*with AI assistance/);
+});
+
 for (const { lang, html, pdf } of RESUMES) {
   const PAGE = `curriculo/${path.basename(html)}`;
 
@@ -73,7 +84,7 @@ for (const [code, name] of [['pt', 'Curriculo_Davi_Steil'], ['en', 'Curriculo_Da
 
   scenario(`currículo (${code}): baixa e a busca abre o arquivo certo, sem aviso de idioma`, DESKTOP, '', async page => {
     await page.click(`.taskbar [data-lang="${code}"]`);
-    const [download] = await Promise.all([page.waitForEvent('download'), page.click('.identity [data-resume-pdf]')]);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('.taskbar [data-resume-pdf]')]);
     assert.equal(download.suggestedFilename(), `${name}.pdf`);
     await page.evaluate(() => { location.hash = 'curriculo'; });
     assert.doesNotMatch(await page.innerText('#win-curriculo'), /só em português|only in Portuguese|in Portuguese/i);

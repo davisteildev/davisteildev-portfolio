@@ -122,7 +122,7 @@ test('TestBot: números, limites e tecnologias como medidos, sem prometer demais
 test('TestBot: o apoio de IA que o repositório declara aparece no site, no README e nos dois currículos', async () => {
   const { projects } = await load('data/projects.js');
   assert.match(projects.find(project => project.id === 'testbot').study.brief.role, /com apoio de IA/);
-  for (const [name, words] of [['README.md', /TestBot \(Cobaia\)\*\* \*\(individual, com apoio de IA/], ['curriculo/Curriculo_Davi_Steil.html', /TestBot<\/strong>, com apoio de IA/], ['curriculo/Curriculo_Davi_Steil_EN.html', /TestBot<\/strong>, built with AI assistance/]]) assert.match(read(name), words, name);
+  for (const [name, words] of [['README.md', /TestBot \(Cobaia\)\*\* \*\(individual, com apoio de IA/], ['curriculo/Curriculo_Davi_Steil.html', /TestBot<\/strong>, ferramenta em Python feita com apoio de IA/], ['curriculo/Curriculo_Davi_Steil_EN.html', /TestBot<\/strong>, a Python tool built with AI assistance/]]) assert.match(read(name), words, name);
 });
 
 test('o cargo é o mesmo no site e nos dois currículos', async () => {
@@ -162,7 +162,8 @@ test('nenhuma página pede arquivos a outros sites', () => {
   }
 });
 
-test('metadados: cada página tem título, descrição, endereço e imagem de compartilhamento coerentes', () => {
+test('metadados: cada página tem título, descrição, endereço e imagem de compartilhamento coerentes', async () => {
+  const { proofs } = await load('data/profile.js');
   const site = 'https://davisteildev.github.io/davisteildev-portfolio/';
   const preview = fs.readFileSync(path.join(ROOT, 'assets/og-preview.png'));
   for (const [name, address] of [['index.html', site], ['riseup.html', `${site}riseup.html`]]) {
@@ -174,6 +175,8 @@ test('metadados: cada página tem título, descrição, endereço e imagem de co
     assert.equal(meta('og:url'), address);
     assert.equal(meta('twitter:card'), 'summary_large_image');
     assert.equal(meta('og:image'), `${site}assets/og-preview.png`);
+    // A descrição diz o que a imagem mostra, com a contagem atual de testes.
+    for (const signal of ['RiseUp', 'TestBot', `402 + ${proofs.at(-1).value.split(' ')[0]} testes`, 'Estágio / Júnior']) assert.ok(meta('og:image:alt').includes(signal), `${name}: ${signal}`);
     // Largura e altura no cabeçalho do PNG.
     assert.deepEqual([meta('og:image:width'), meta('og:image:height')], [16, 20].map(at => String(preview.readUInt32BE(at))), name);
   }

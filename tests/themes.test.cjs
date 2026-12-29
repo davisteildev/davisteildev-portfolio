@@ -66,6 +66,8 @@ const lowContrast = page => page.evaluate(() => {
   for (const el of document.querySelectorAll('body *')) {
     // O número das paradas do mapa é decorativo para leitores de tela, mas é lido na tela.
     const seen = el.matches('.map-index i, .stop');
+    // Atrás de uma janela, a apresentação recua de propósito; sem janela, é medida por inteiro.
+    if (el.closest('.has-windows .identity')) continue;
     if (!el.checkVisibility() || (!seen && el.closest('[aria-hidden="true"], svg, :disabled'))) continue;
     const text = [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.data).join('');
     if (text.trim()) check(el, getComputedStyle(el).color, text);
@@ -73,7 +75,7 @@ const lowContrast = page => page.evaluate(() => {
   }
   // Diagramas: a letra contra a caixa em que está ou, fora dela, contra o fundo da capa.
   for (const el of document.querySelectorAll('.scheme text')) {
-    if (!el.checkVisibility()) continue;
+    if (!el.checkVisibility() || el.closest('.has-windows .identity')) continue;
     const box = el.closest('.scheme-node')?.querySelector('rect');
     const base = backgrounds(el.closest('.project-cover'));
     check(el, getComputedStyle(el).fill, el.textContent, box ? base.map(color => over(parse(getComputedStyle(box).fill), color)) : base);
@@ -92,6 +94,7 @@ for (const theme of THEMES) {
       const failures = await lowContrast(page);
       if (failures.length) found[name] = failures;
     };
+    await inspect('abertura');
     for (const hash of HASHES) {
       await page.evaluate(value => { location.hash = value; }, hash);
       await inspect(hash);
@@ -183,6 +186,7 @@ for (const theme of THEMES) {
       const failures = await lowContrast(page);
       if (failures.length) found[name] = failures;
     };
+    await inspect('abertura');
     for (const hash of HASHES) {
       await page.evaluate(value => { location.hash = value; }, hash);
       await inspect(hash);

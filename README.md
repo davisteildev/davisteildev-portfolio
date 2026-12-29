@@ -89,7 +89,7 @@ npm test
 
 `npm run check` roda também o lint e a checagem de tipos. O site em si não tem dependências nem etapa de build: os pacotes servem só para verificar o código.
 
-São 331 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+São 361 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
 
 ## Adicionar um projeto
 

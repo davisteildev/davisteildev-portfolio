@@ -1,5 +1,32 @@
 # Registro de validação
 
+## Ciclo 14: correções da auditoria independente (29/12/2026)
+
+### Problemas corrigidos
+
+- **Ações repetidas na abertura:** no computador, o currículo fica só na barra. No celular, currículo e projetos saíram do cartão, porque já estão no topo e nos atalhos de baixo; o Modo leitura virou a ação principal.
+- **Fundo brigando com a janela:** com uma janela à mostra, a apresentação cai para 24% de opacidade. Continua clicável, acende com o foco do teclado e volta inteira quando a janela é minimizada ou fechada.
+- **Estudo do TestBot:** a janela de Projetos passou de 860×580 para 900×640. A 1366×768, o resumo, o diagrama e o Contexto cabem na abertura.
+- **Modo Recrutador:** três provas no topo, até seis tecnologias por projeto, e RiseUp e TestBot com selo e superfície própria.
+- **Marca DS:** ficou menor, no canto de cima, acima das provas. O ponto não aparece mais cortado atrás delas.
+- **`riseup.html`:** navegação à esquerda; links, idioma, currículo e relógio à direita.
+- **Celular:** uma prova por linha e um cartão por linha, com o diagrama completo e a legenda a partir de 360 px de largura.
+- **Mapa:** RiseUp e TestBot têm o mesmo tamanho, e nenhum título de parada aparece cortado na abertura.
+- **Currículos:** resumo impessoal nos dois idiomas, como os tópicos.
+- **Imagem de compartilhamento:** ganhou uma faixa com RiseUp, TestBot, o total de testes dos dois projetos e "Estágio / Júnior". Um teste compara a descrição dela com a contagem atual; a imagem precisa ser refeita à mão quando a contagem mudar.
+
+### Testes
+
+- São 30 a mais, a maioria em `tests/hierarquia.test.cjs`. As correções tiveram um teste visto falhando antes.
+- O contraste passou a medir a abertura sem janela, nos cinco temas. Atrás de uma janela, o texto atenuado fica de propósito abaixo de 4,5:1 e não entra na medição.
+- As capturas ainda mostraram a legenda do diagrama encostando na caixa ao lado, no celular em inglês. Foi corrigida, com teste.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela: 0 falhas e 810 com efeito. No computador, `modo_recrutador` e `relogio_tema_crt` não foram sorteadas.
+
+### Limitações
+
+- Só Chromium, com celulares emulados.
+- A 320 px de largura, o diagrama continua reduzido e sem legenda: o completo ficaria com letra menor que 12 px.
+
 ## Ciclo 13: auditoria de recrutador e de líder técnico (29/12/2026)
 
 ### Como foi feita

@@ -38,7 +38,7 @@ for (const [name, options] of [['1366x768', DESKTOP], ['1024x768', NOTEBOOK], ['
 scenario('início (celular): nome, função e ações à vista; provas e destaques ao rolar', PHONE, '', async page => {
   await settled(page);
   assert.equal(await page.locator('.os-window').count(), 0);
-  assert.deepEqual(await covered(page, ['.identity h1', '.identity-role', '.identity-goal', '.identity .btn']), []);
+  assert.deepEqual(await covered(page, ['.identity h1', '.identity-role', '.identity-goal', '.identity .btn:not(.desktop-only)']), []);
   for (const selector of ['.home-proof', '.home-card']) {
     for (const item of await page.locator(selector).all()) {
       await item.scrollIntoViewIfNeeded();
@@ -65,7 +65,7 @@ for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
       ['.home-card[data-home-project="testbot"] .home-card-open', 'projetos', '#projetos/testbot'],
       ['.home-proof[data-open="laboratorio"]', 'laboratorio', '#laboratorio'],
       ['.home-proof[data-project="testbot"]', 'projetos', '#projetos/testbot'],
-      ['.identity [data-quick-open="projetos"]', 'projetos', '#projetos']]) {
+      [`${name === 'celular' ? '.mobile-dock' : '.identity'} [data-quick-open="projetos"]`, 'projetos', '#projetos']]) {
       await page.goto('about:blank');
       await page.goto(start);
       await page.click(selector);

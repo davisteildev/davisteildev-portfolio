@@ -106,10 +106,26 @@ scenario('mapa: cada destino abre o lugar certo', DESKTOP, '#mapa', async page =
   }
 });
 
-scenario('mapa: o RiseUp é o projeto em destaque', DESKTOP, '#mapa', async page => {
+for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
+  scenario(`mapa (${name}): RiseUp e TestBot têm o mesmo tamanho, maior que o dos outros`, options, '#mapa', async page => {
+    await settled(page);
+    const sizes = Object.fromEntries(await page.$$eval('#win-mapa .map-project', els => els.map(el => [el.dataset.item, [el.offsetWidth, el.offsetHeight]])));
+    const near = (a, b) => Math.abs(a - b) <= 2;
+    assert.ok(near(sizes.riseup[0], sizes.testbot[0]) && near(sizes.riseup[1], sizes.testbot[1]), JSON.stringify(sizes));
+    const area = ([width, height]) => width * height;
+    assert.ok(area(sizes.testbot) > 1.5 * Math.max(area(sizes.weather), area(sizes.retrosound)), JSON.stringify(sizes));
+  });
+}
+
+scenario('mapa: nenhum título de parada cortado pela borda na abertura', DESKTOP, '#mapa', async page => {
   await settled(page);
-  const sizes = await page.$$eval('#win-mapa .map-project', els => els.map(el => [el.dataset.item, el.offsetWidth * el.offsetHeight]));
-  assert.equal(sizes.sort((a, b) => b[1] - a[1])[0][0], 'riseup');
+  assert.deepEqual(await page.evaluate(() => {
+    const { bottom } = document.querySelector('#win-mapa .map-scroll').getBoundingClientRect();
+    return [...document.querySelectorAll('#win-mapa .station > h3')].filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.top < bottom && box.bottom > bottom - 4;
+    }).map(el => el.innerText);
+  }), []);
 });
 
 scenario('mapa: nos temas escuros, o ramal aceso não se confunde com a linha', DESKTOP, '#mapa', async page => {

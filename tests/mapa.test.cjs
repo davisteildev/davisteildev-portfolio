@@ -112,6 +112,31 @@ scenario('mapa: o RiseUp é o projeto em destaque', DESKTOP, '#mapa', async page
   assert.equal(sizes.sort((a, b) => b[1] - a[1])[0][0], 'riseup');
 });
 
+scenario('mapa: nos temas escuros, o ramal aceso não se confunde com a linha', DESKTOP, '#mapa', async page => {
+  for (const theme of ['obsidian', 'crt', 'midnight', 'paper-dark']) {
+    await page.evaluate(id => { document.documentElement.dataset.theme = id; }, theme);
+    await settled(page);
+    const distance = await page.evaluate(() => {
+      const [line, branch] = ['.route-line', '.route-branch.is-active']
+        .map(selector => getComputedStyle(document.querySelector(`#win-mapa ${selector}`)).stroke.match(/\d+/g).map(Number));
+      return Math.hypot(...line.map((value, i) => value - branch[i]));
+    });
+    assert.ok(distance > 80, `${theme}: ${distance.toFixed(0)}`);
+  }
+});
+
+scenario('mapa: a linha respira longe das bordas e a capa do RiseUp mostra a stack', DESKTOP, '#mapa', async page => {
+  await settled(page);
+  const { left, right } = await page.evaluate(() => {
+    const view = document.querySelector('#win-mapa .map-scroll');
+    const start = view.getBoundingClientRect().left;
+    const line = document.querySelector('#win-mapa .route-line').getBoundingClientRect();
+    return { left: line.left - start, right: start + view.clientWidth - line.right };
+  });
+  assert.ok(left >= 8 && right >= 8, `esquerda ${left}, direita ${right}`);
+  assert.equal(await page.locator('#win-mapa .map-project[data-item="riseup"] .scheme').isVisible(), true);
+});
+
 scenario('mapa: com movimento reduzido, nada fica em movimento', { ...DESKTOP, reducedMotion: 'reduce' }, '#mapa', async page => {
   await page.waitForFunction(() => document.getAnimations().every(item => item.playState !== 'running'));
   assert.equal(await page.$$eval('#win-mapa *', els => els.filter(el => getComputedStyle(el).transitionProperty !== 'none').length), 0);

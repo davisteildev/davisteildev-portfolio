@@ -142,7 +142,7 @@
 
 .route-branch.is-active {
   stroke: var(--lit);
-  stroke-width: 4;
+  stroke-width: 5;
 }
 
 [data-shape="coluna"] .route-branch {
@@ -158,7 +158,8 @@
 }
 
 /* A cor da área escolhida, clara o bastante para se ler como linha */
-.map-stage { --lit: var(--link); }
+.map-stage { --lit: #9dbdff; }
+[data-theme="claro"] .map-stage { --lit: var(--link); }
 .map-stage[data-domain="frontend"] { --lit: var(--ipe); }
 .map-stage[data-domain="qualidade"] { --lit: var(--ok); }
 .map-stage[data-domain="impacto"] { --lit: #ee7f63; }
@@ -273,7 +274,7 @@
 /* Projetos */
 .map-projects {
   display: grid;
-  grid-template-columns: 1.9fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr;
   gap: 14px;
   height: calc(100% - 42px);
 }
@@ -306,6 +307,10 @@
 .map-project:not(:first-child) .project-cover {
   height: 120px;
 }
+
+/* O recorte mantém inteiros o nome da cidade, o sol e o título da vitrine */
+.map-project[data-item="weather"] .project-cover { object-position: 45% 0; }
+.map-project[data-item="retrosound"] .project-cover { object-position: 8% 0; }
 
 .map-project-text {
   display: block;
@@ -498,6 +503,24 @@
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   user-select: all;
+}
+
+/* Respiro entre a linha e as bordas da janela. Começa em 876 px para o palco
+   nunca ficar abaixo do limite de coluna única (860 px). */
+@container (min-width: 876px) {
+  .map-stage {
+    margin: 0 8px;
+    padding-inline: 22px;
+  }
+
+  /* Capas mais baixas mostram mais da largura de cada captura */
+  .map-project .project-cover {
+    max-height: 152px;
+  }
+
+  .map-project-text {
+    margin-block: auto;
+  }
 }
 
 /* ---- Uma parada embaixo da outra (o mesmo limite de js/apps/mapa) ---- */

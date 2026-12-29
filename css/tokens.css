@@ -134,12 +134,12 @@
   --mark-2: #0e4b2d;
   --mark-3: #73e2a7;
   --mark-dot: #e4f56a;
-  --window-bg: #0b1711;
-  --window-surface: #11221a;
-  --window-surface-hover: #183024;
-  --window-titlebar: #08110c;
-  --window-border: #234132;
-  --window-border-active: #41785b;
+  --window-bg: #0e1c15;
+  --window-surface: #15291f;
+  --window-surface-hover: #1d392b;
+  --window-titlebar: #0a1610;
+  --window-border: #2c503e;
+  --window-border-active: #478463;
   --taskbar-bg: #050d09;
   --terminal-bg: #040a07;
   --shadow: 0 8 4;
@@ -156,20 +156,20 @@
 
 [data-theme="midnight"] {
   --desktop-bg: #07090f;
-  --tile-1: #0b0e17;
-  --tile-2: #10141f;
+  --tile-1: #0a0d15;
+  --tile-2: #0d111a;
   --tile-3: #040508;
   --mark-base: #0f5f63;
   --mark-1: #17868a;
   --mark-2: #0a4346;
   --mark-3: #67d4c4;
   --mark-dot: #f2f5fb;
-  --window-bg: #0e1119;
-  --window-surface: #161b26;
-  --window-surface-hover: #1f2634;
-  --window-titlebar: #0a0c13;
-  --window-border: #272e3d;
-  --window-border-active: #4c5870;
+  --window-bg: #121722;
+  --window-surface: #1b2230;
+  --window-surface-hover: #252d3e;
+  --window-titlebar: #0d111a;
+  --window-border: #343d50;
+  --window-border-active: #61708d;
   --taskbar-bg: #050609;
   --terminal-bg: #05070b;
   --shadow: 0 0 0;
@@ -184,21 +184,21 @@
 }
 
 [data-theme="paper-dark"] {
-  --desktop-bg: #1c1714;
-  --tile-1: #231d19;
-  --tile-2: #2c241e;
+  --desktop-bg: #191411;
+  --tile-1: #1f1916;
+  --tile-2: #221c18;
   --tile-3: #15110f;
   --mark-base: #a63f24;
   --mark-1: #c9583a;
   --mark-2: #7c2d18;
   --mark-3: #f2a07b;
   --mark-dot: #f0d9a8;
-  --window-bg: #1f1b18;
-  --window-surface: #2a2521;
-  --window-surface-hover: #362f2a;
-  --window-titlebar: #181412;
-  --window-border: #41382f;
-  --window-border-active: #72624f;
+  --window-bg: #25201c;
+  --window-surface: #312b26;
+  --window-surface-hover: #3d3630;
+  --window-titlebar: #1b1714;
+  --window-border: #4f443a;
+  --window-border-active: #827059;
   --taskbar-bg: #14110f;
   --terminal-bg: #110e0c;
   --shadow: 8 4 2;

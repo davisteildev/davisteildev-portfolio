@@ -23,7 +23,7 @@ Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busc
 - **Laboratório:** protótipos e iniciativas, com o que foi feito e onde isso serve hoje.
 - **Português e inglês:** a troca é imediata e vale para todo o site, a busca e o terminal. O site abre em português.
 - **Cinco temas:** Obsidiana, Claro, Fósforo CRT, Meia-noite e Papel Escuro, todos com contraste mínimo de 4,5:1 no texto. O tema novo se abre em círculo a partir do clique.
-- **Janelas:** abrem, fecham, minimizam até o botão na barra, maximizam, redimensionam e encaixam nas bordas da tela. Posição, tamanho, tema e idioma ficam salvos no navegador. A janela em uso leva um quarto de círculo na cor do aplicativo.
+- **Janelas:** abrem, fecham, minimizam até o botão na barra, maximizam, redimensionam e encaixam nas bordas da tela. Posição, tamanho, tema e idioma ficam salvos no navegador. Recarregar devolve tudo como estava; numa visita nova, as janelas voltam minimizadas, e a apresentação fica à vista. A janela em uso leva um quarto de círculo na cor do aplicativo.
 - **Projetos:** pasta com filtro por tecnologia e um estudo de caso para cada projeto, com endereço próprio, como `#projetos/weather`.
 - **Competências:** cada tecnologia leva aos projetos que a usam.
 - **Busca (`Ctrl/Cmd+K`):** encontra projetos, tecnologias, cursos e ações, com ou sem acento.
@@ -36,7 +36,7 @@ Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busc
 ## Projetos em destaque
 
 - **RiseUp — Padaria Dona Cuca** *(equipe, código privado — Residência Tecnológica UCB + Porto Digital, ago–dez 2026)* — Python, FastAPI, MySQL, Google Gemini, React/TypeScript e Pytest. Minha atuação envolveu integração da IA (Google Gemini) com o back-end, implementação do back-end em equipe e apoio na revisão/segurança do back-end (8 testes aprovados, typecheck e build limpos no ambiente local). Apresentado em estudo de caso; as capturas entram quando forem autorizadas.
-- **TestBot (Cobaia)** *(individual, código privado, 2026)* — Python 3.9+ só com a biblioteca padrão, SQLite e uma ponte em Node.js com Playwright; Ollama local é opcional. Testa programas por ações, repete a falha, reduz ao menor caminho que encontrar e entrega essa prova. Não corrige código: isso fica com o dev. Tem 402 testes e 0 alarmes falsos. Os 11 defeitos reproduzidos são plantados, e nenhum bug real em produção foi encontrado até hoje.
+- **TestBot (Cobaia)** *(individual, com apoio de IA, código privado, 2026)* — Python 3.9+ só com a biblioteca padrão, SQLite e uma ponte em Node.js com Playwright; Ollama local é opcional. Testa programas por ações, repete a falha, reduz ao menor caminho que encontrar e entrega essa prova. Não corrige código: isso fica com o dev. Tem 402 testes e 0 alarmes falsos. Os 11 defeitos reproduzidos são plantados, e nenhum bug real em produção foi encontrado até hoje.
 - **The Weather App** *(pessoal, código aberto)* — JavaScript, Open-Meteo API, Geocoding API, Canvas, LocalStorage e debounce. [Demo](https://davisteildev.github.io/The-Weather-App/) · [Código](https://github.com/davisteildev/The-Weather-App)
 - **RetroSound** *(pessoal, código aberto)* — HTML5, CSS3, Bootstrap 5, JavaScript e Font Awesome. [Demo](https://davisteildev.github.io/RetroSound/) · [Código](https://github.com/davisteildev/RetroSound)
 
@@ -89,7 +89,7 @@ npm test
 
 `npm run check` roda também o lint e a checagem de tipos. O site em si não tem dependências nem etapa de build: os pacotes servem só para verificar o código.
 
-São 319 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+São 331 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
 
 ## Adicionar um projeto
 

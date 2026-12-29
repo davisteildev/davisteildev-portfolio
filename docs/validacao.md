@@ -1,5 +1,35 @@
 # Registro de validação
 
+## Ciclo 13: auditoria de recrutador e de líder técnico (29/12/2026)
+
+### Como foi feita
+
+- Antes de editar, capturas em 1366×768, 1024×768, 1440×900 e 390×844, em português e inglês, nos temas Obsidiana, Claro e Meia-noite. Entraram a abertura, os estudos do RiseUp e do TestBot, o Modo Recrutador, o Mapa, Competências, Sobre, os dois currículos e a imagem de compartilhamento.
+- Os números do TestBot foram procurados em todos os ramos do repositório dele, só para leitura. Todos têm registro: `docs/RESULTADOS.md` (v0.4, etapa 3, e v0.6, etapa 2) e `relatorio/memoria_v06.json`, já no ramo `main`.
+- Cada falha com teste automático foi vista falhando antes da correção.
+
+### Problemas corrigidos
+
+- **"Às cegas" era falso.** As 4 explicações do modelo local foram lidas uma vez, por quem desenvolveu, sem segundo avaliador. O texto agora diz isso.
+- **Apoio de IA não declarado.** O repositório do TestBot declara; o site, os currículos e o README não. Agora declaram.
+- **Topo dos estudos de caso:** RiseUp e TestBot respondem na primeira tela o que é, minha fatia, stack, resultado e limite, no computador e no celular em pé. Antes, os limites do TestBot ficavam no fim da página.
+- **RiseUp:** o diagrama do estudo passou a ser o mesmo da abertura. Saíram o cartão que só dizia "MySQL" e frases genéricas.
+- **Visita repetida:** a janela da visita anterior cobria o nome, as provas e os projetos. Numa aba nova, as janelas voltam minimizadas na barra, com posição e tamanho. Recarregar continua devolvendo tudo como estava.
+- **Imagem de compartilhamento:** ainda era a da versão 3, sem o que Davi busca nem um projeto. A nova segue a versão 5 e foi conferida a 400 e a 200 px de largura.
+- **Cargo:** os currículos usavam outra frase. Agora é a mesma do site, nos dois idiomas.
+- **Acabamento:** a grade de números do TestBot deixava quatro células vazias, as colunas de Cursos e idiomas não se alinhavam e a barra de `riseup.html` ocupava duas linhas no celular.
+
+### Testes
+
+- São 12 a mais: resumo do caso na primeira tela (seis cenários), grade sem célula vazia, colunas alinhadas, barra em uma linha, visita nova, apoio de IA declarado e cargo igual em todo lugar.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela: 0 falhas e 810 com efeito.
+
+### Limitações
+
+- Só Chromium. Firefox e WebKit não foram testados.
+- No celular deitado, o resumo do caso não cabe inteiro na primeira tela.
+- Os números do TestBot são da v1.0. As versões seguintes ainda não entraram no site.
+
 ## Ciclo 12: abertura, diagramas e TestBot da versão 4.3 (29/12/2026)
 
 ### O que entrou

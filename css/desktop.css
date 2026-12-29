@@ -116,6 +116,32 @@ body.os-mode {
   margin-top: 18px;
 }
 
+/* Convite discreto para o tour, até o primeiro clique ou tecla (js/shell/tour.js).
+   O anel fica fora do fluxo: o botão não se mexe. */
+.is-inviting .identity [data-start-tour]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid currentColor;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: invite 2.8s 1.4s var(--ease-out) infinite;
+}
+
+@keyframes invite {
+  0% {
+    opacity: 0.75;
+    transform: none;
+  }
+
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(1.14, 1.4);
+  }
+}
+
 /* Com pouca altura, a identidade fica mais baixa e não encosta na marca */
 @media (max-height: 680px) {
   .identity {
@@ -1202,7 +1228,7 @@ button.tray-clock {
   font-weight: 600;
   overflow-wrap: anywhere;
   box-shadow: var(--shadow-window);
-  animation: dropIn 0.24s var(--ease-out) both;
+  animation: dropIn 0.52s var(--ease-spring) both;
   transition: opacity 0.25s;
 }
 
@@ -1282,7 +1308,7 @@ button.tray-clock {
 @keyframes dropIn {
   from {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(-34px) scale(0.86);
   }
 }
 

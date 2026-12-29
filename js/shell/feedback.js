@@ -1,6 +1,7 @@
 /* Avisos rápidos, cópia do e-mail e confete. */
-import { reducedMotion } from '../core/dom.js';
+import { closest, play, reducedMotion } from '../core/dom.js';
 import { t } from '../core/i18n.js';
+import { icons } from '../data/icons.js';
 import { profile } from '../data/profile.js';
 
 /** @type {(className: string, attributes: Record<string, string>) => Element} */
@@ -42,13 +43,31 @@ function legacyCopy(text) {
   return copied;
 }
 
+/* O botão que pediu a cópia: os aplicativos só chamam copyEmail(), sem dizer de
+   onde, mas ainda dentro do clique. Pelo terminal e pela busca não há botão. */
+const copyButton = () => (window.event ? closest(window.event, '[data-copy-email], [data-quick-copy]') : null);
+
+/** Confirma no próprio botão. O texto continua lá, atrás, e a largura não muda. @param {HTMLElement} button */
+function confirmOn(button) {
+  button.querySelector('.btn-check')?.remove();
+  const check = document.createElement('span');
+  check.className = 'btn-check';
+  check.setAttribute('aria-hidden', 'true'); // quem ouve a tela recebe o aviso
+  check.innerHTML = icons.check;
+  button.append(check);
+  play(button, [{ scale: 1 }, { scale: 0.94, offset: 0.2 }, { scale: 1.06, offset: 0.55 }, { scale: 1 }], { duration: 480, easing: 'ease-out' });
+  setTimeout(() => check.remove(), 1700);
+}
+
 export async function copyEmail() {
+  const button = copyButton(); // antes de qualquer espera
   let copied = true;
   try {
     await navigator.clipboard.writeText(profile.email);
   } catch {
     copied = legacyCopy(profile.email);
   }
+  if (copied && button) confirmOn(button);
   showToast(t(copied ? 'E-mail copiado: {email}' : 'E-mail: {email}', { email: profile.email }));
 }
 

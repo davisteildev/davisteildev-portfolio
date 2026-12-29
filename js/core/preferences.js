@@ -2,7 +2,7 @@
    ou conter dados antigos: na dúvida, vale o padrão. */
 /** @import { AppId, Layout } from '../types' */
 import { themes } from '../data/themes.js';
-import { find, findAll } from './dom.js';
+import { find, findAll, reducedMotion } from './dom.js';
 
 const THEME_KEY = 'davios-theme'; // também lida por theme-boot.js
 const LAYOUT_KEY = 'davios-layout';
@@ -27,10 +27,28 @@ export function applyTheme(id) {
   });
 }
 
-/** @param {string} id */
-export function setTheme(id) {
-  applyTheme(id);
-  write(THEME_KEY, getTheme());
+/**
+ * Troca o tema e guarda a escolha. O novo se abre em círculo a partir de origin
+ * (o ponto do clique; sem ele, o centro da tela). Onde o navegador não tem
+ * startViewTransition, ou com movimento reduzido, a troca é imediata.
+ * @param {string} id
+ * @param {{ x: number, y: number }} [origin]
+ */
+export function setTheme(id, origin = { x: innerWidth / 2, y: innerHeight / 2 }) {
+  const theme = themes.some(item => item.id === id) ? id : themes[0].id;
+  write(THEME_KEY, theme);
+  if (theme === getTheme() || reducedMotion() || typeof document.startViewTransition !== 'function') {
+    applyTheme(theme);
+    return;
+  }
+  const { x, y } = origin;
+  const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+  document.startViewTransition(() => applyTheme(theme)).ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 560, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', pseudoElement: '::view-transition-new(root)' }
+    );
+  }, () => { /* a transição foi pulada (outra troca em seguida, aba oculta): o tema já mudou */ });
 }
 
 /* ---- Layout das janelas ---- */

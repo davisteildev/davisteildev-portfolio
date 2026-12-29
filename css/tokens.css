@@ -332,6 +332,18 @@ svg {
   fill: #e9a400;
 }
 
+/* Troca de tema (setTheme em js/core/preferences.js): o tema novo se abre em
+   círculo sobre o antigo, e a página continua recebendo cliques. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* Resumo estático: no lugar da interface sem JavaScript ou se ela falhar.
    A classe "js" é posta e retirada por js/theme-boot.js. */
 .js .static-profile {

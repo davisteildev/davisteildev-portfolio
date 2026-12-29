@@ -5,6 +5,8 @@ const { DESKTOP, PHONE, scenario, runScenarios, settled } = require('./helpers.c
 const THEMES = ['obsidian', 'claro', 'crt', 'midnight', 'paper-dark'];
 const HASHES = ['inicio', 'mapa', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const currentTheme = page => page.getAttribute('html', 'data-theme');
+/* A troca animada muda o tema no quadro seguinte ao do clique. */
+const themeBecomes = (page, theme) => page.waitForFunction(id => document.documentElement.dataset.theme === id, theme);
 
 /* Contraste do texto visível contra o pior fundo possível atrás dele,
    somando camadas translúcidas e considerando cada cor dos degradês. */
@@ -148,9 +150,28 @@ scenario('temas: bordas de janelas e controles se destacam da superfície', DESK
   assert.deepEqual(weak, []);
 });
 
+for (const theme of THEMES) {
+  scenario(`contraste no tema ${theme}: tela de inicialização`, DESKTOP, '', async page => {
+    await page.evaluate(id => localStorage.setItem('davios-theme', id), theme);
+    await page.reload();
+    // Sem os dois últimos temporizadores, a tela fica aberta para ser medida.
+    await page.evaluate(() => {
+      const { setTimeout: later } = window;
+      window.setTimeout = (run, ms, ...rest) => (ms >= 1300 ? 0 : later(run, ms, ...rest));
+    });
+    await page.click('#startBtn');
+    await page.click('#rebootBtn');
+    await page.waitForFunction(() => document.querySelectorAll('.boot-steps li').length === 4);
+    await page.evaluate(() => document.querySelector('.boot-steps li:last-child').classList.add('is-done'));
+    await settled(page);
+    assert.deepEqual(await lowContrast(page), []);
+  });
+}
+
 scenario('tema: a escolha vale nas duas páginas e após recarregar', DESKTOP, '', async page => {
   await page.click('#clockBtn');
   await page.click('#trayPopover [data-theme-btn="claro"]');
+  await themeBecomes(page, 'claro');
   assert.equal(await page.getAttribute('#trayPopover [data-theme-btn="claro"]', 'aria-pressed'), 'true');
   await page.reload();
   assert.equal(await currentTheme(page), 'claro');
@@ -175,17 +196,17 @@ scenario('tema: valor salvo inválido volta ao padrão', DESKTOP, '', async page
 scenario('tema: no celular, dá para trocar a partir da tela inicial', PHONE, '', async page => {
   await page.tap('.desktop-icon[data-app-id="sistema"]');
   await page.tap('#win-sistema [data-theme-btn="claro"]');
-  assert.equal(await currentTheme(page), 'claro');
+  await themeBecomes(page, 'claro');
   assert.equal(await page.locator('[data-reset-layout]').isVisible(), false);
 });
 
 scenario('tema: terminal e Temas e sistema trocam o tema em sincronia', DESKTOP, '#sistema', async page => {
   await page.click('#win-sistema [data-theme-btn="crt"]');
-  assert.equal(await currentTheme(page), 'crt');
+  await themeBecomes(page, 'crt');
   await page.click('.desktop-icon[data-app-id="terminal"]');
   await page.keyboard.type('tema claro');
   await page.keyboard.press('Enter');
-  assert.equal(await currentTheme(page), 'claro');
+  await themeBecomes(page, 'claro');
   assert.equal(await page.getAttribute('#win-sistema [data-theme-btn="claro"]', 'aria-pressed'), 'true');
 });
 

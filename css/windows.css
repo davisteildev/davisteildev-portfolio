@@ -392,6 +392,7 @@
 }
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -424,6 +425,34 @@
 .btn svg {
   width: 17px;
   height: 17px;
+}
+
+/* E-mail copiado: o botão vira a confirmação por um instante (js/shell/feedback.js) */
+.btn-check {
+  position: absolute;
+  inset: -1px;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--ok);
+  color: var(--window-bg);
+  animation: checkIn 0.32s var(--ease-spring);
+}
+
+.btn .btn-check svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.6;
+  stroke-dasharray: 24;
+  animation: drawCheck 0.36s 0.12s var(--ease-out) backwards;
+}
+
+@keyframes checkIn {
+  from { transform: scale(0.6); opacity: 0; }
+}
+
+@keyframes drawCheck {
+  from { stroke-dashoffset: 24; }
 }
 
 .btn-primary,

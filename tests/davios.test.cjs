@@ -368,7 +368,7 @@ scenario('terminal: Tab completa comandos e temas', DESKTOP, '#terminal', async 
   assert.equal(await afterTab('te'), 'tema ');
   assert.equal(await afterTab('tema cl'), 'tema claro');
   await page.keyboard.press('Enter');
-  assert.equal(await page.getAttribute('html', 'data-theme'), 'claro');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'claro');
 });
 
 scenario('terminal: com mais de uma opção, Tab lista e depois libera o foco', DESKTOP, '#terminal', async page => {

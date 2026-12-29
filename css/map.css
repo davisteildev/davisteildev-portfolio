@@ -668,6 +668,7 @@
   height: 4px;
   border-radius: 4px;
   background: var(--window-border-active);
+  transform-origin: 0 50%;
   transition: background 0.3s;
 }
 

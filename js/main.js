@@ -41,7 +41,8 @@ const lightbox = createLightbox();
 /* O que cada aplicativo pode pedir ao sistema. */
 /** @type {System} */
 const system = {
-  openApp, closeApp, openProject, goUp, copyEmail, celebrate, startTour, setTheme, setLanguage, resetLayout,
+  openApp, closeApp, openProject, goUp, copyEmail, celebrate, startTour, setLanguage, resetLayout,
+  setTheme: id => setTheme(id),
   shuffleWallpaper: () => shuffleWallpaper(),
   reboot,
   countApps: () => apps.length,

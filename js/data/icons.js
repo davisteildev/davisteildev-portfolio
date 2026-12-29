@@ -41,7 +41,8 @@ export const icons = {
   min: line('<path d="M6 12h12"/>'),
   max: line('<rect x="6" y="6" width="12" height="12" rx="1.5"/>'),
   restore: line('<path d="M9 9V7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-2"/><rect x="6" y="9" width="9" height="9" rx="1"/>'),
-  close: line('<path d="M7 7l10 10M17 7L7 17"/>')
+  close: line('<path d="M7 7l10 10M17 7L7 17"/>'),
+  check: line('<path d="M5 12.5l4.5 4.5L19 7.5"/>')
 };
 
 /**

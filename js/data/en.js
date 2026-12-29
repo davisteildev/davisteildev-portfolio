@@ -516,5 +516,6 @@ export const en = {
   '[texto]': '[text]',
   '[nome]': '[name]',
   '[pt|en]': '[pt|en]',
+  'teclas do DaviOS no computador': 'DaviOS keys on a computer',
   'limpa a tela': 'clears the screen'
 };

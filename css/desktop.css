@@ -367,6 +367,20 @@ body.os-mode {
   fill: var(--ipe);
 }
 
+/* Todo controle da barra e dos menus responde ao toque: encolhe rápido, volta com a mola */
+:is(.start-button, .bar-link) svg,
+.theme-preview,
+.start-menu-item .app-icon {
+  transition: transform 0.3s var(--ease-spring);
+}
+
+:is(.start-button, .bar-link):active svg,
+.theme-swatch:active .theme-preview,
+.start-menu-item:active .app-icon {
+  transform: scale(0.84);
+  transition-duration: 0.08s;
+}
+
 .start-button .ds-dot {
   transform-box: fill-box;
   transform-origin: center;
@@ -487,7 +501,7 @@ kbd {
   display: inline;
 }
 
-/* Ponto: aberto. Traço: em uso. */
+/* Ponto: minimizado. Traço curto: aberto. Traço longo: em uso. */
 .task-item.is-open::after {
   content: "";
   position: absolute;
@@ -501,9 +515,40 @@ kbd {
   transition: width 0.2s var(--ease-out), background 0.2s;
 }
 
+.task-item.is-minimized::after {
+  width: 3px;
+}
+
 .task-item.is-active::after {
   width: 28px;
   background: var(--accent);
+}
+
+/* Etiqueta com nome e situação (js/shell/dock-tip.js) */
+.dock-tip {
+  position: absolute;
+  bottom: calc(var(--taskbar-h) + 8px);
+  left: 0;
+  z-index: var(--z-taskbar);
+  max-width: calc(100vw - 16px);
+  padding: 5px 11px;
+  border-radius: var(--radius) var(--radius) var(--radius) 0;
+  background: var(--ink);
+  color: var(--window-bg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.12s, transform 0.12s;
+  pointer-events: none;
+}
+
+/* Já à mostra, desliza de um ícone para o outro */
+.dock-tip.is-shown {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.16s, transform 0.3s var(--ease-spring), translate 0.26s var(--ease-out);
 }
 
 .taskbar-right {
@@ -594,10 +639,9 @@ button.tray-clock:hover {
 .bar-link svg {
   width: 19px;
   height: 19px;
-  transition: transform 0.2s var(--ease-out);
 }
 
-.bar-link:hover svg {
+.bar-link:hover:not(:active) svg {
   transform: translateY(-2px);
 }
 
@@ -1289,6 +1333,28 @@ button.tray-clock {
 .lightbox-bar p {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+/* Cores forçadas pelo sistema (alto contraste): os fundos somem, então os estados
+   que só dependem deles ganham contorno. */
+@media (forced-colors: active) {
+  .task-item.is-open::after,
+  .lang-switch button[aria-pressed="true"]::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .mode-switch button[aria-pressed="true"],
+  .theme-swatch[aria-pressed="true"],
+  .cmd-item[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .app-icon,
+  .dock-tip {
+    border: 1px solid;
+  }
 }
 
 /* Só no celular (css/mobile.css) */

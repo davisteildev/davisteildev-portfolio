@@ -219,7 +219,8 @@
 
   /* ---- Barra fixa e busca ---- */
 
-  .taskbar {
+  .taskbar,
+  .dock-tip {
     display: none;
   }
 
@@ -304,10 +305,37 @@
   .desktop {
     flex-direction: row;
     align-items: flex-start;
+    padding-block: 12px;
+  }
+
+  /* A altura é pouca: as barras cedem para os botões da apresentação caberem */
+  .mobile-statusbar {
+    flex-basis: 48px;
+  }
+
+  .mobile-dock {
+    padding-block: 4px max(4px, env(safe-area-inset-bottom));
+  }
+
+  .dock-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+  }
+
+  .dock-btn .app-icon {
+    font-size: 28px;
   }
 
   .identity {
     flex: 0 1 46%;
+    padding: 14px 18px 16px;
+  }
+
+  .identity h1 {
+    font-size: 2rem;
   }
 
   .desktop-icons {

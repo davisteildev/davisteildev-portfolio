@@ -1,10 +1,11 @@
 /* Comandos do terminal. A ajuda é gerada desta lista.
    run recebe { print, clear, system, argument }. */
 /** @import { AppId, System } from '../../types' */
-import { getLanguage, t } from '../../core/i18n.js';
+import { getLanguage, t, tName } from '../../core/i18n.js';
 import { getTheme } from '../../core/preferences.js';
 import { OS_VERSION, profile } from '../../data/profile.js';
 import { findProject, projects } from '../../data/projects.js';
+import { shortcuts } from '../../data/shortcuts.js';
 import { themes } from '../../data/themes.js';
 
 const themeIds = themes.map(theme => theme.id);
@@ -162,7 +163,7 @@ export const commands = [
     run({ print, system, argument }) {
       if (themeIds.includes(argument)) {
         system.setTheme(argument);
-        print(t('Tema alterado: {label}', { label: argument }), 'term-ok');
+        print(t('Tema alterado: {label}', { label: t(themes.find(({ id }) => id === argument)?.label ?? '') }), 'term-ok');
       } else {
         printUsage(print, 'tema', themeIds.join(' | '));
       }
@@ -195,6 +196,15 @@ export const commands = [
     }
   },
   {
+    names: ['atalhos', 'shortcuts', 'keys'],
+    english: 'shortcuts',
+    description: 'teclas do DaviOS no computador',
+    run({ print }) {
+      const width = Math.max(...shortcuts.map(({ keys }) => tName(keys).length));
+      for (const { keys, action } of shortcuts) print(`${tName(keys).padEnd(width)}  ${t(action)}`, 'term-ok');
+    }
+  },
+  {
     names: ['azulejos', 'tiles'],
     english: 'tiles',
     description: 'embaralha o papel de parede',
@@ -221,7 +231,7 @@ export const commands = [
       system.reboot();
     }
   },
-  { names: ['clear', 'cls'], description: 'limpa a tela', run: ({ clear }) => clear() }
+  { names: ['clear', 'cls', 'limpar'], description: 'limpa a tela', run: ({ clear }) => clear() }
 ];
 
 /** @type {(text: string) => { command: Command, argument: string } | null} */

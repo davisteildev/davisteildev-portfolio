@@ -35,6 +35,7 @@ export function createFrame(app, on) {
   el.tabIndex = -1;
   el.innerHTML = `
     <header class="window-titlebar">
+      <span class="window-corner" data-tone="${app.tone}" aria-hidden="true"></span>
       <div class="window-title-group">
         <button type="button" class="win-grip" >${appIcon(app)}</button>
         <h2 class="window-title" id="win-title-${app.id}"></h2>

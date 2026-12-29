@@ -2,6 +2,7 @@
 import { find, play } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { appIcon } from '../data/icons.js';
+import { createDockTip } from './dock-tip.js';
 
 /**
  * Aplicativos fixados, sempre visíveis, seguidos das demais janelas abertas.
@@ -14,6 +15,7 @@ import { appIcon } from '../data/icons.js';
  */
 export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
   const root = find('#taskbarApps');
+  const tip = createDockTip(root);
   /** @type {Map<AppId, HTMLButtonElement>} */
   const buttons = new Map();
   /** Janelas da última atualização: a diferença diz quem abriu e quem minimizou. @type {Map<AppId, boolean>} */
@@ -41,7 +43,9 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
       if (windowManager.getState().focusedId === app.id) windowManager.minimize(app.id);
       else openApp(app.id);
     });
-    // Botão do meio fecha a janela, como nos sistemas de verdade.
+    // Botão do meio fecha a janela, como nos sistemas de verdade. Com a barra cheia,
+    // o navegador começaria a rolagem automática no lugar do clique.
+    button.addEventListener('mousedown', event => { if (event.button === 1) event.preventDefault(); });
     button.addEventListener('auxclick', event => {
       if (event.button === 1 && windowManager.getState().windows.some(win => win.id === app.id)) closeApp(app.id);
     });
@@ -66,7 +70,6 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
       const active = app.id === focusedId;
       const title = t(app.shortTitle);
       const status = !win ? '' : `, ${t(win.minimized ? 'minimizado' : active ? 'em uso' : 'aberto')}`;
-      button.title = title;
       find('.task-label', button).textContent = title;
       button.classList.toggle('is-open', Boolean(win));
       button.classList.toggle('is-active', active);
@@ -80,6 +83,7 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
     }
     shown = new Map(windows.map(({ id, minimized }) => [id, minimized]));
     if (focusedId) reveal(focusedId);
+    tip.refresh();
   });
 
   /** Com muitas janelas, a barra rola: o aplicativo em uso fica sempre à mostra. @param {AppId} id */

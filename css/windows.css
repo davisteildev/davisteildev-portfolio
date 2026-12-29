@@ -115,6 +115,7 @@
 /* ---- Barra de título ---- */
 
 .window-titlebar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -140,7 +141,29 @@
   cursor: default;
 }
 
+/* A assinatura dos azulejos em cada janela: um quarto de círculo na cor do
+   aplicativo, que se abre na janela em uso. Fica só sob o ícone, nunca sob o texto. */
+.window-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 0 0 100% 0;
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: 0 0;
+  transition: opacity 0.2s, transform 0.42s var(--ease-spring);
+  pointer-events: none;
+}
+
+:is(.os-window.is-focused, .case-page-window) .window-corner {
+  opacity: 0.38;
+  transform: none;
+}
+
 .window-title-group {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -202,6 +225,12 @@
 .win-btn svg {
   width: 18px;
   height: 18px;
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.win-btn:active svg {
+  transform: scale(0.72);
+  transition-duration: 0.08s;
 }
 
 .win-btn--max svg:last-child,

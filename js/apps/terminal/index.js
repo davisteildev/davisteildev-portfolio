@@ -31,7 +31,7 @@ export default {
     container.innerHTML = `
       <div class="terminal-wrap">
         <div class="terminal-output" aria-live="polite"></div>
-        <div class="terminal-chips" aria-label="${t('Atalhos de comandos')}">
+        <div class="terminal-chips" role="group" aria-label="${t('Atalhos de comandos')}">
           ${CHIPS[getLanguage()].map(command => `<button type="button" class="term-chip" data-cmd="${command}">${command}</button>`).join('')}
         </div>
         <form class="terminal-form" autocomplete="off">

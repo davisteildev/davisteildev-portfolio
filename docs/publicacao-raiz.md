@@ -125,7 +125,7 @@ Um repositório público com o nome do usuário mostra o `README.md` no topo do 
 ```markdown
 # Davi Steil
 
-**Back-end com Python, FastAPI & IA.** Estudante de Ciência da Computação na UCB, em Brasília. Busco estágio ou vaga júnior.
+**Desenvolvedor Back-end Júnior · Python, FastAPI & IA.** Estudante de Ciência da Computação na UCB, em Brasília. Aberto a vagas de Back-end Júnior.
 
 <a href="https://davisteildev.github.io/davisteildev-portfolio/">
   <img src="https://davisteildev.github.io/davisteildev-portfolio/assets/og-preview.png" width="600" alt="Abrir o portfólio interativo de Davi Steil">

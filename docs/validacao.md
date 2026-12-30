@@ -1,5 +1,28 @@
 # Registro de validação
 
+## Ciclo 18: currículos, projetos pausados e textos de perfil (30/12/2026)
+
+Ramo `feat/davios-final-pack`, criado a partir de `feat/davios-v5.4-editorial-junior` (`f758845`), porque a v5.4 ainda não estava na `main`.
+
+### O que mudou
+
+- **Currículos:** título novo, um link em cada projeto e certificados com endereço. A versão com telefone fica fora do repositório.
+- **README:** seção "Desenvolvimento e transparência", sobre o uso de IA. Os currículos não falam disso; o site e o README, sim.
+- **Laboratório:** entraram FiscalGuard BR e Kit de preparo de exame, os dois pausados. O que está escrito saiu do código e do README de cada um. A demonstração do FiscalGuard foi executada: 50 arquivos, 22 sem achados, 24 com achados e 4 rejeitados.
+- **Perfis:** textos para o GitHub e o LinkedIn em [`kit-perfil/`](kit-perfil/).
+
+### Problemas encontrados
+
+- **O PDF saía com o texto fora de ordem para quem o lê por programa.** O endereço do portfólio perdia o hífen na quebra de linha, algumas datas vinham depois dos tópicos, e "EDUCATION" virava "E D U C AT I O N". Na impressão, o endereço não quebra mais, a data segue o título e as letras dos títulos ficaram mais juntas.
+- **Os itens novos desarrumaram o Mapa.** Um botão a mais empurrou os títulos para a borda, e a altura passou a mudar com o idioma. O Mapa agora mostra só o que não está pausado.
+- **Um teste do celular falhava conforme a velocidade.** Ele clicava com o botão ainda entrando; o Playwright repetia o clique e rolava a página. O teste agora espera a tela parar. Quem visita não era afetado.
+
+### Testes
+
+- 463 no total, o mesmo número: os testes existentes foram ampliados.
+- Os dois PDFs têm uma página, com 38 px livres.
+- `node tests/cross-browser.cjs`: 44 cenários em cada navegador, 0 falhas no Firefox e no WebKit.
+
 ## Ciclo 17: menos coisas na tela e um objetivo só (30/12/2026)
 
 Ramo `feat/davios-v5.4-editorial-junior`, criado a partir de `feat/davios-v5.3-reading-tour-personas` (`66b7f4e`).

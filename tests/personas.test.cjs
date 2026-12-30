@@ -492,6 +492,8 @@ scenario('idosos: contraste de 4,5:1 nos cinco temas, incluindo o > e os botões
 
 for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
   scenario(`idosos (${name}): entrar e sair da leitura usa um nome só, e a folha se lê de cima a baixo`, options, '', async page => {
+    // Com o botão ainda entrando, o Playwright repete o clique e rola a página por conta própria.
+    await settled(page);
     await page.locator('.identity').getByRole('button', { name: 'Modo leitura', exact: true }).click();
     await settled(page);
     assert.equal(await page.innerText('#win-recrutador .window-title'), 'Modo leitura', 'a janela tem o nome do botão');

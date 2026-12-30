@@ -209,7 +209,8 @@ for (const [url, lang] of [['', 'pt'], ['', 'en'], ['riseup.html', 'pt'], ['rise
       const release = await hold(page, url ? 'js/riseup-page.js' : 'js/main.js');
       await page.reload({ waitUntil: 'commit' });
       await page.waitForSelector('.taskbar .tray-clock', { state: 'attached' });
-      await page.evaluate(() => document.fonts.ready);
+      // Antes do CSS não há barra nem pintura: medir aí daria a margem padrão do navegador.
+      await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every(link => link.sheet));
       await page.evaluate(() => Promise.all(['600 14px Archivo', '12px "IBM Plex Mono"'].map(font => document.fonts.load(font))));
       assert.equal(await page.locator('.taskbar .bar-link').count(), 0, 'os atalhos ainda não chegaram');
       const before = await left();

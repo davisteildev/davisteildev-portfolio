@@ -267,7 +267,7 @@ for (const [label, options] of [['celular', PHONE], ['celular deitado', PHONE_LA
   scenario(`${label}: um aplicativo por vez, em tela cheia, e Voltar sai dele`, options, '', async page => {
     assert.deepEqual(await openWindows(page), []);
     await page.tap('.dock-btn[data-quick-open="projetos"]');
-    await page.waitForTimeout(300);
+    await settled(page); // tempo fixo falhava no CI, ainda no último quadro da entrada
     const box = await page.locator('#win-projetos').boundingBox();
     assert.deepEqual([box.x, box.y, box.width, box.height], [0, 0, options.viewport.width, options.viewport.height]);
     assert.equal(await page.$eval('.mobile-dock', el => el.inert), true);

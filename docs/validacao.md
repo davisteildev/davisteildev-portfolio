@@ -10,6 +10,7 @@ Ramo `feat/davios-final-pack`, criado a partir de `feat/davios-v5.4-editorial-ju
 - **README:** seção "Desenvolvimento e transparência", sobre o uso de IA. Os currículos não falam disso; o site e o README, sim.
 - **Laboratório:** entraram FiscalGuard BR e Kit de preparo de exame, os dois pausados. O que está escrito saiu do código e do README de cada um. A demonstração do FiscalGuard foi executada: 50 arquivos, 22 sem achados, 24 com achados e 4 rejeitados.
 - **Perfis:** textos para o GitHub e o LinkedIn em [`kit-perfil/`](kit-perfil/).
+- **Site e currículos com o mesmo conteúdo:** os cursos têm os mesmos nomes, na mesma ordem e com os mesmos certificados, e o título cita as mesmas tecnologias. Saíram do site os cursos e a biblioteca de ícones que os currículos não citam. A imagem social acompanhou. Um teste em `tests/dados.test.cjs` compara tudo isso.
 
 ### Problemas encontrados
 

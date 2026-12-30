@@ -633,6 +633,11 @@
   font-size: 0.9rem;
 }
 
+/* Nomes oficiais de curso são longos. */
+.course-rows li {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+}
+
 .rows li > span {
   color: var(--ink-secondary);
 }

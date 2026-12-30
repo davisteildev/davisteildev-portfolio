@@ -383,7 +383,7 @@ for (const [name, options] of [['1366x768', DESKTOP], ['1024x768', NOTEBOOK]]) {
       await settled(page);
       assert.deepEqual(await outOfSight(page, ['.identity h1', '.identity-role', '.identity-goal strong', '.identity .home-proof', '.identity .home-card', '.bar-cv', '.bar-link']), []);
       assert.equal(await page.innerText('.identity h1'), 'Davi Steil');
-      assert.match(await page.innerText('.identity-role'), /Python, FastAPI & (IA|AI)/);
+      assert.match(await page.innerText('.identity-role'), /Python, FastAPI, (SQL & APIs REST|REST APIs & SQL)/);
       assert.match(await page.innerText('.identity-goal strong'), lang === 'pt' ? /vagas de Back-end Júnior/ : /Junior Back-end roles/);
       assert.equal(await page.locator('.identity .home-proof').count(), 3);
       const cards = page.locator('.identity .home-card');

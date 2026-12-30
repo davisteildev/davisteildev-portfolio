@@ -16,7 +16,7 @@ const missing = page => page.evaluate(async () => {
 
 /* Texto visível e nomes acessíveis que ainda parecem português. */
 const portuguese = page => page.evaluate(() => {
-  const NAMES = /Brasília|Português|\S+@gmail\.com|(?:linkedin|github)\.com\/\S+/g;
+  const NAMES = /Brasília|Português|Introdução ao Pentest na Prática|\S+@gmail\.com|(?:linkedin|github)\.com\/\S+/g;
   const WORDS = /[ãõçâêô]|\b(?:não|você|para|com|abrir|projeto|projetos|vaga|vagas|sobre|uma|dos|das|fechar|buscar|voltar|código)\b/i;
   const found = [];
   const check = text => { if (WORDS.test(text.replace(NAMES, ''))) found.push(text.trim().slice(0, 80)); };

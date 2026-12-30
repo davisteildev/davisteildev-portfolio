@@ -60,7 +60,7 @@ O resto do site usa caminhos relativos e funciona em qualquer pasta.
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'">
   <title>Davi Steil — Portfólio</title>
   <link rel="canonical" href="https://davisteildev.github.io/davisteildev-portfolio/">
-  <meta property="og:title" content="Davi Steil — Back-end com Python, FastAPI &amp; IA">
+  <meta property="og:title" content="Davi Steil — Back-end com Python, FastAPI, SQL &amp; APIs REST">
   <meta property="og:url" content="https://davisteildev.github.io/davisteildev-portfolio/">
   <meta property="og:image" content="https://davisteildev.github.io/davisteildev-portfolio/assets/og-preview.png">
   <script src="mudou.js" data-de="/" data-para="/davisteildev-portfolio/"></script>
@@ -125,7 +125,7 @@ Um repositório público com o nome do usuário mostra o `README.md` no topo do 
 ```markdown
 # Davi Steil
 
-**Desenvolvedor Back-end Júnior · Python, FastAPI & IA.** Estudante de Ciência da Computação na UCB, em Brasília. Aberto a vagas de Back-end Júnior.
+**Desenvolvedor Back-end Júnior · Python, FastAPI, SQL & APIs REST.** Estudante de Ciência da Computação na UCB, em Brasília. Aberto a vagas de Back-end Júnior.
 
 <a href="https://davisteildev.github.io/davisteildev-portfolio/">
   <img src="https://davisteildev.github.io/davisteildev-portfolio/assets/og-preview.png" width="600" alt="Abrir o portfólio interativo de Davi Steil">

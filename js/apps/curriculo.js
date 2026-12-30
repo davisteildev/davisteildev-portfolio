@@ -22,7 +22,7 @@ export default {
         <section>
           <h3 class="heading">${t('O que está nele')}</h3>
           <ul class="rows">
-            <li><strong>${t('Objetivo')}</strong><span>${t('Vaga de Desenvolvedor Back-end Júnior (Python, FastAPI, MySQL e integração com IA).')}</span></li>
+            <li><strong>${t('Objetivo')}</strong><span>${t('Vaga de Desenvolvedor Back-end Júnior (Python, FastAPI, SQL & APIs REST).')}</span></li>
             <li><strong>${t('Destaque')}</strong><span>${esc(t(profile.award))}.</span></li>
             <li><strong>${t('Testes')}</strong><span>${t('RiseUp com 8 testes aprovados, checagem de tipos e build limpo em ambiente local.')}</span></li>
             <li><strong>${t('Formação')}</strong><span>${esc(t(profile.education))}.</span></li>

@@ -1,4 +1,4 @@
-import { esc } from '../core/html.js';
+import { esc, externalLink } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
 import { monogram } from '../data/icons.js';
 import { courses, experiences, profile } from '../data/profile.js';
@@ -54,9 +54,9 @@ export default {
 
           <section>
             <h3 class="heading">${t('Cursos e idiomas')}</h3>
-            <ul class="rows">
-              ${courses.map(({ name, org, status }) => `
-                <li><strong>${esc(tName(name))}</strong><span>${esc(tName(org))}</span><em>${esc(t(status))}</em></li>
+            <ul class="rows course-rows">
+              ${courses.map(({ name, org, status, link }) => `
+                <li><strong>${link ? externalLink(link, tName(name), 'text-link') : esc(tName(name))}</strong><span>${esc(tName(org))}</span><em>${esc(t(status))}</em></li>
               `).join('')}
             </ul>
           </section>

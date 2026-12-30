@@ -1,7 +1,7 @@
 /* Fonte única do estado das janelas: abertas, ordem, foco, minimizada,
    maximizada e posição. A interface acompanha por subscribe(). */
 /** @import { App, AppId, AppView, DesktopState, Layout, Rect, SnapZone } from '../types' */
-import { fitRect, initialRect, moveRect, resizeRect, snapRect, snapZone } from './geometry.js';
+import { fitRect, initialRect, insideRect, moveRect, resizeRect, snapRect, snapZone } from './geometry.js';
 import { play } from './dom.js';
 import { canFocus } from './focus.js';
 import { createFrame } from './window-frame.js';
@@ -24,7 +24,8 @@ import { createFrame } from './window-frame.js';
 /**
  * - load(app): baixa o conteúdo do aplicativo, ou null se ele já chegou. Nunca falha
  * - mount(app, body): monta o que chegou, ou o aviso de que não chegou
- * - isModal(): em tela cheia, se a janela é a única coisa em uso
+ * - isGuided(): há um cartão ao lado das janelas (o tour): elas ficam inteiras na área que
+ *   sobra, sem perder a posição escolhida, e nenhuma é modal
  * - requestClose(id): fechar pela interface passa por aqui, por causa do histórico
  * - fallbackFocus(id): elemento que recebe o foco quando a janela some
  * - dockButton(id): botão da barra para onde a janela vai ao minimizar
@@ -33,13 +34,13 @@ import { createFrame } from './window-frame.js';
  *   compactQuery: MediaQueryList,
  *   load(app: App): Promise<void> | null,
  *   mount(app: App, body: HTMLElement, kept?: string): AppView | null,
- *   isModal(): boolean,
+ *   isGuided(): boolean,
  *   requestClose(id: AppId): void,
  *   fallbackFocus(id: AppId, reason: 'minimize' | 'close'): HTMLElement | undefined,
  *   dockButton(id: AppId): HTMLElement | undefined
  * }} options
  */
-export function createWindowManager({ layer, compactQuery, load, mount, isModal, requestClose, fallbackFocus, dockButton }) {
+export function createWindowManager({ layer, compactQuery, load, mount, isGuided, requestClose, fallbackFocus, dockButton }) {
   /** @type {Map<AppId, Win>} */
   const windows = new Map();
   /** Posição escolhida pela pessoa, mesmo com a janela fechada. @type {Map<AppId, Rect>} */
@@ -77,16 +78,17 @@ export function createWindowManager({ layer, compactQuery, load, mount, isModal,
 
   function render() {
     const compact = isCompact();
+    const fit = isGuided() ? insideRect : fitRect;
     windows.forEach((win, id) => {
       if (!compact) win.rect ??= rects.get(id) ?? initialRect(win.app, area(), openCount);
       win.frame.update({
         // O tamanho escolhido é guardado; só a exibição se ajusta a telas menores.
-        rect: compact || !win.rect ? null : fitRect(win.rect, area()),
+        rect: compact || !win.rect ? null : fit(win.rect, area()),
         focused: id === focusedId,
         minimized: win.minimized,
         maximized: win.maximized,
         compact,
-        modal: compact && isModal(),
+        modal: compact && !isGuided(),
         zIndex: 10 + order.indexOf(id)
       });
     });

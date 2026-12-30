@@ -78,6 +78,18 @@
     padding-inline: 8px;
   }
 
+  /* Aqui os projetos ficam nos atalhos de baixo, e a leitura é a ação principal */
+  .identity [data-quick-open="recrutador"] {
+    border-color: transparent;
+    background: var(--accent);
+    box-shadow: none;
+    color: var(--accent-ink);
+  }
+
+  .identity [data-quick-open="recrutador"]:hover {
+    background: var(--accent-hover);
+  }
+
   .home-more {
     flex: none;
     min-height: 0;
@@ -219,6 +231,45 @@
 
   .proof {
     padding: 2px 12px;
+  }
+
+  /* Folha de leitura: a saída em uma linha e as partes na outra; ao rolar, saem de cena */
+  .sheet-bar {
+    position: static;
+  }
+
+  .sheet-jumps {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .sheet-jumps button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 0.8rem;
+  }
+
+  .recruiter :is(h3, .lead) {
+    scroll-margin-top: 12px;
+  }
+
+  .tech-group ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+
+  .tech,
+  .recruiter .proof,
+  .sheet-contact .text-link {
+    min-height: 44px;
+  }
+
+  /* A lista é comprida: a resposta acompanha a rolagem */
+  .tech-result {
+    position: sticky;
+    bottom: 0;
   }
 
   /* No celular, a letra menor do diagrama completo também tem 12 px */

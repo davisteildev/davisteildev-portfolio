@@ -774,7 +774,7 @@ kbd {
 .tray-btn {
   display: inline-flex;
   align-items: center;
-  height: 38px;
+  height: 40px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--radius);
@@ -797,18 +797,21 @@ button.tray-clock:hover {
 .mode-switch {
   display: flex;
   gap: 2px;
-  padding: 3px;
+  padding: 0 3px;
   border: 1px solid var(--window-border);
   border-radius: var(--radius);
   background: var(--window-surface);
 }
 
+/* O alvo tem 40 px; a borda transparente deixa a pastilha com 32 */
 .mode-switch button {
-  height: 30px;
+  height: 40px;
   padding: 0 10px;
-  border: 0;
-  border-radius: 5px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 5px / 9px;
   background: transparent;
+  background-clip: padding-box;
   color: var(--ink-secondary);
   font-size: 0.82rem;
   font-weight: 600;
@@ -821,7 +824,7 @@ button.tray-clock:hover {
 }
 
 .mode-switch button[aria-pressed="true"] {
-  background: var(--ink);
+  background-color: var(--ink);
   color: var(--window-bg);
 }
 
@@ -838,11 +841,11 @@ button.tray-clock:hover {
    tests/carregamento.test.cjs compara o antes e o depois. */
 @media (min-width: 768px) and (min-height: 481px) {
   .taskbar {
-    --links-w: 268px;
+    --links-w: 272px;
   }
 
   [lang="en"] .taskbar {
-    --links-w: 292px;
+    --links-w: 296px;
   }
 
   .taskbar .quick-links {
@@ -853,8 +856,8 @@ button.tray-clock:hover {
 .bar-link {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius);
   color: var(--ink-secondary);
   transition: background 0.15s, color 0.15s;
@@ -880,7 +883,7 @@ button.tray-clock:hover {
 
 .lang-switch button {
   position: relative;
-  height: 38px;
+  height: 40px;
   padding: 0 7px;
   border: 0;
   border-radius: var(--radius);
@@ -924,7 +927,7 @@ button.tray-clock:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
+  height: 40px;
   margin-left: 4px;
   padding: 0 14px 0 11px;
   border-radius: var(--radius);
@@ -1014,7 +1017,7 @@ button.tray-clock {
   }
 
   .os-shell .taskbar {
-    --links-w: 223px; /* só "CV", igual nos dois idiomas */
+    --links-w: 227px; /* só "CV", igual nos dois idiomas */
   }
 
   .taskbar .taskbar-apps {
@@ -1052,7 +1055,7 @@ button.tray-clock {
   }
 
   .taskbar .quick-links {
-    min-width: calc(var(--links-w) - 8px);
+    min-width: calc(var(--links-w) - 12px);
   }
 
   .taskbar .taskbar-apps {

@@ -19,7 +19,7 @@ Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busc
 - **Papel de parede:** azulejos próprios, com quartos de círculo que formam o monograma DS ao fundo. Um clique na área livre gira os azulejos em onda.
 - **Barra fixa:** GitHub, LinkedIn, download do currículo no idioma em uso, `PT | EN` e a troca entre `Interativo | Leitura`. Cada ícone mostra nome e situação com o mouse ou o foco do teclado.
 - **Mapa do Sistema:** uma linha liga perfil, projetos, áreas, trajetória, competências, laboratório e contato. Escolher uma área acende o que pertence a ela, e uma luz percorre os ramais até os projetos.
-- **Tour guiado:** quatro paradas (mapa, RiseUp, competências e contato), no ritmo de quem lê.
+- **Tour guiado:** quatro paradas (RiseUp, TestBot, competências e contato), no ritmo de quem lê. O cartão nunca cobre a janela da parada.
 - **Laboratório:** protótipos e iniciativas, com o que foi feito e onde isso serve hoje.
 - **Português e inglês:** a troca é imediata e vale para todo o site, a busca e o terminal. O site abre em português.
 - **Cinco temas:** Obsidiana, Claro, Fósforo CRT, Meia-noite e Papel Escuro, todos com contraste mínimo de 4,5:1 no texto. O tema novo se abre em círculo a partir do clique.
@@ -29,7 +29,7 @@ Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busc
 - **Busca (`Ctrl/Cmd+K`):** encontra projetos, tecnologias, cursos e ações, com ou sem acento.
 - **Terminal:** `help` lista os comandos. Tem histórico (↑ ↓) e autocomplete (Tab), e `atalhos` mostra as teclas do sistema. Para se divertir: `davifetch`, `azulejos`, `festa` e `reiniciar` (em inglês, `davifetch`, `tiles`, `party` e `reboot`).
 - **Movimento com limite:** com "reduzir movimento" ligado no sistema, nada anima e tudo responde na hora. A sequência de inicialização só roda a pedido, e Esc pula.
-- **Modo Recrutador:** tudo em uma página, para leitura rápida. É o que a opção `Leitura` da barra abre.
+- **Modo leitura:** tudo em uma folha só, com as tecnologias ligadas aos projetos que as provam. Abre pelo botão da apresentação, pela opção `Leitura` da barra ou por `#leitura`.
 - **Celular:** um aplicativo por vez, em tela cheia, e o botão Voltar funciona como se espera.
 - **Teclado:** F6 alterna janelas, Esc fecha, e as setas movem a janela com o foco no ícone da barra de título. Nos menus, setas, Home e End andam pelos itens.
 

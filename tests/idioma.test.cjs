@@ -16,7 +16,7 @@ const missing = page => page.evaluate(async () => {
 
 /* Texto visível e nomes acessíveis que ainda parecem português. */
 const portuguese = page => page.evaluate(() => {
-  const NAMES = /Brasília|Português|\S+@gmail\.com/g;
+  const NAMES = /Brasília|Português|\S+@gmail\.com|(?:linkedin|github)\.com\/\S+/g;
   const WORDS = /[ãõçâêô]|\b(?:não|você|para|com|abrir|projeto|projetos|vaga|estágio|sobre|uma|dos|das|fechar|buscar|voltar|código)\b/i;
   const found = [];
   const check = text => { if (WORDS.test(text.replace(NAMES, ''))) found.push(text.trim().slice(0, 80)); };
@@ -105,16 +105,23 @@ scenario('idioma: em inglês não sobra texto em português no computador', DESK
     await page.click('.os-window.is-focused [data-action="min"]');
   }
   await inspect('área de trabalho');
-  await page.click('.identity [data-start-tour]');
+  await page.evaluate(() => { location.hash = 'mapa'; });
   for (const id of ['backend', 'frontend', 'qualidade', 'impacto']) {
     await page.click(`#win-mapa [data-domain-pick="${id}"]`);
     await inspect(`mapa ${id}`);
   }
-  for (let step = 1; step < 4; step += 1) {
-    await page.click('#tour [data-tour="next"]');
-    await inspect(`tour ${step + 1}`);
+  await page.evaluate(() => { location.hash = 'leitura'; });
+  for (const name of ['', 'C', 'Git', 'GitHub', 'Python']) {
+    if (name) await page.click(`#win-recrutador [data-tech="${name}"]`);
+    await inspect(`leitura ${name}`);
   }
-  await page.click('#tour [data-tour="next"]');
+  await page.click('#win-recrutador [data-leave]:visible');
+  await page.click('#win-mapa [data-action="close"]');
+  await page.click('.identity [data-start-tour]');
+  for (let step = 1; step <= 4; step += 1) {
+    await inspect(`tour ${step}`);
+    await page.click('#tour [data-tour="next"]');
+  }
   await page.click('#startBtn');
   await inspect('menu');
   await page.click('#clockBtn');

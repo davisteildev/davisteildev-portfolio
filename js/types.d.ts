@@ -143,6 +143,17 @@ export interface SkillGroup {
   items: { name: string; note?: string }[];
 }
 
+/* Uma parada do tour. */
+export interface TourStep {
+  app: AppId;
+  /* A tela interna, como em #projetos/testbot. */
+  param?: string;
+  title: string;
+  text: string;
+  /* Oferece o currículo e o mapa. */
+  last?: boolean;
+}
+
 export interface Theme {
   id: string;
   label: string;
@@ -197,6 +208,8 @@ export interface System {
 export interface App {
   id: AppId;
   hash: string;
+  /* Outro endereço que abre o mesmo aplicativo. */
+  alias?: string;
   icon: string;
   tone: Tone;
   title: string;

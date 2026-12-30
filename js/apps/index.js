@@ -190,6 +190,7 @@ export const apps = [
   {
     id: 'recrutador',
     hash: 'lista',
+    alias: 'leitura',
     icon: 'lista',
     tone: 'ipe',
     title: 'Modo Recrutador',

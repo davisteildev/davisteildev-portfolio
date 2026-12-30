@@ -2,7 +2,7 @@
 /** @import { App, AppId, AppModule, AppView, SearchEntry, System } from './types' */
 import { renderAppError } from './apps/app-error.js';
 import { apps } from './apps/index.js';
-import { closest, find, findAll } from './core/dom.js';
+import { closest, find, findAll, isVisible } from './core/dom.js';
 import { loadEnglish, onLanguageChange, startLanguage, t } from './core/i18n.js';
 import { applyTheme, getTheme, isNewVisit, loadLayout, saveLayout, setTheme } from './core/preferences.js';
 import { createRouter } from './core/router.js';
@@ -109,7 +109,7 @@ const windowManager = createWindowManager({
   compactQuery,
   load,
   mount,
-  isModal: () => !tour.isOpen(), // o cartão do tour fica fora da janela
+  isGuided: () => tour.isOpen(), // o cartão do tour fica fora da janela
   requestClose: closeApp,
   dockButton: id => taskbar.getButton(id),
   fallbackFocus: (id, reason) => (reason === 'minimize' ? taskbar.getButton(id) : desktop.getIcon(id) ?? taskbar.getButton(id))
@@ -130,7 +130,7 @@ const menus = createMenus({ apps, openApp, reboot });
 connectWarmUp(apps);
 const palette = createPalette({ search, onOpen: menus.closeAll });
 
-const tour = createTour({ visit: visitOnTour, onClose: windowManager.refresh, returnFocus: windowManager.focusCurrent });
+const tour = createTour({ visit: visitOnTour, leaveTo: leaveTour, onResize: windowManager.refresh, returnFocus: windowManager.focusCurrent });
 /** Janela que só está aberta por causa do tour. @type {AppId | null} */
 let tourWindow = null;
 
@@ -140,16 +140,24 @@ function startTour() {
   tour.start();
 }
 
-/** Uma parada: abre o aplicativo e fecha o da parada anterior. @type {(id: AppId, first: boolean) => void} */
-function visitOnTour(id, first) {
+/** Uma parada: abre a janela dela e fecha a da parada anterior. @type {(step: { app: AppId, param?: string }, first: boolean) => void} */
+function visitOnTour({ app: id, param = '' }, first) {
   const wasOpen = windowManager.getState().windows.some(win => win.id === id);
   const previous = tourWindow;
-  windowManager.open(appById(id), { moveFocus: false, param: '' });
+  const app = appById(id);
+  windowManager.open(app, { moveFocus: false, param });
   tourWindow = wasOpen ? null : id;
   if (windowManager.isCompact()) windowManager.closeExcept(id);
   else if (previous && previous !== id) windowManager.close(previous);
   // O tour inteiro é uma entrada no histórico: no celular, Voltar sai dele de uma vez.
-  router.record({ app: appById(id), param: '' }, { replace: !first });
+  router.record({ app, param }, { replace: !first });
+}
+
+/** Troca o tour por um aplicativo, no lugar da parada em que ele estava. @param {AppId} id */
+function leaveTour(id) {
+  tour.close({ moveFocus: false });
+  visitOnTour({ app: id }, false);
+  windowManager.focusCurrent();
 }
 
 /**
@@ -199,7 +207,7 @@ function restart() {
   if (windowManager.isCompact() && focusedId) closeApp(focusedId);
   else windowManager.closeExcept(null);
   windowManager.resetLayout();
-  find('.identity .btn').focus({ preventScroll: true });
+  findAll('.identity .btn').find(isVisible)?.focus({ preventScroll: true }); // a ação principal à mostra
 }
 
 function resetLayout() {

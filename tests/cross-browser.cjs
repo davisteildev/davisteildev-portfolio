@@ -120,7 +120,7 @@ function defineScenarios() {
     });
   }
 
-  for (const [hash, id, text] of [['projetos/testbot', 'projetos', /TestBot/], ['mapa', 'mapa', /RiseUp/], ['lista', 'recrutador', /Davi Pereira|Davi Steil/], ['terminal', 'terminal', /davi@os/], ['riseup', 'riseup', /Dona Cuca/],
+  for (const [hash, id, text] of [['projetos/testbot', 'projetos', /TestBot/], ['mapa', 'mapa', /RiseUp/], ['lista', 'recrutador', /Davi Pereira|Davi Steil/], ['leitura', 'recrutador', /Voltar para a área de trabalho/], ['terminal', 'terminal', /davi@os/], ['riseup', 'riseup', /Dona Cuca/],
     ['sobre', 'sobre', /UCB/], ['competencias', 'competencias', /Python/], ['curriculo', 'curriculo', /PDF/], ['contato', 'contato', /davipsteil/], ['laboratorio', 'laboratorio', /./], ['lixeira', 'lixeira', /./], ['sistema', 'sistema', /./], ['inicio', 'readme', /./]]) {
     scenario(`janela #${hash}: abre com conteúdo, maximiza, minimiza, volta e fecha`, DESKTOP, `#${hash}`, async page => {
       await settled(page);
@@ -195,10 +195,12 @@ function defineScenarios() {
   for (const [size, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
     scenario(`tour (${size}): quatro paradas e fim`, options, '', async page => {
       await page.click('.identity [data-start-tour]');
-      for (const id of ['mapa', 'riseup', 'competencias', 'contato']) {
+      for (const id of ['riseup', 'projetos', 'competencias', 'contato']) {
         assert.equal(await page.isVisible('#tour'), true);
         assert.equal(await page.getAttribute('.os-window.is-focused', 'data-app-id'), id);
         await settled(page);
+        const [tour, front] = await Promise.all(['#tour', '.os-window.is-focused'].map(selector => page.locator(selector).boundingBox()));
+        assert.ok(front.x + front.width <= tour.x + 0.5 || front.y + front.height <= tour.y + 0.5, `${id}: o cartão cobre a janela`);
         await page.click('#tour [data-tour="next"]');
       }
       assert.equal(await page.isVisible('#tour'), false);

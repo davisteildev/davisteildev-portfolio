@@ -28,6 +28,17 @@ export function fitRect(rect, area) {
   };
 }
 
+/** Como fitRect, com a janela inteira dentro da área. @type {(rect: Rect, area: Area) => Rect} */
+export function insideRect(rect, area) {
+  const { width, height, left, top } = fitRect(rect, area);
+  return {
+    width,
+    height,
+    left: clamp(left, MARGIN, area.width - width - MARGIN),
+    top: clamp(top, MARGIN, area.height - height - MARGIN)
+  };
+}
+
 /** @type {(rect: Rect, dx: number, dy: number, area: Area) => Rect} */
 export function moveRect(rect, dx, dy, area) {
   return fitRect({ ...rect, left: rect.left + dx, top: rect.top + dy }, area);
@@ -94,10 +105,5 @@ export function initialRect(app, area, openCount) {
       left: Math.max(120, Math.round((area.width - width) / 2) + offset),
       top: Math.max(20, Math.round((area.height - height) / 2) + offset)
     };
-  return {
-    width,
-    height,
-    left: clamp(left, MARGIN, area.width - width - MARGIN),
-    top: clamp(top, MARGIN, area.height - height - MARGIN)
-  };
+  return insideRect({ left, top, width, height }, area);
 }

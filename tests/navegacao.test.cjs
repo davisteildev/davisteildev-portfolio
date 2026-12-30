@@ -58,10 +58,14 @@ scenario('celular: subir de um estudo aberto por link direto continua no site', 
   assert.equal(await front(page), 'projetos');
 });
 
-scenario('celular: tour iniciado em link direto fecha para a tela inicial', PHONE, '#mapa', async page => {
+scenario('celular: tour iniciado em link direto fecha para onde a pessoa estava, e daí para a tela inicial', PHONE, '#mapa', async page => {
   await page.tap('#win-mapa [data-start-tour]');
   await page.tap('#tour [data-tour="next"]');
-  await page.tap('#win-riseup [data-action="close"]');
+  await page.tap('#win-projetos [data-action="close"]');
+  await page.waitForFunction(() => location.hash === '#mapa');
+  assert.equal(await front(page), 'mapa');
+  assert.equal(await page.locator('#tour').isVisible(), false);
+  await page.tap('#win-mapa [data-action="close"]');
   await page.waitForFunction(() => document.querySelector('.identity') && !document.querySelector('.os-window:not(.is-leaving)'));
   assert.equal(hash(page), '');
   assert.equal(await page.locator('#tour').isVisible(), false);

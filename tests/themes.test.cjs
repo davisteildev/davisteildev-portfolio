@@ -56,6 +56,9 @@ const lowContrast = page => page.evaluate(() => {
     return bases;
   }
   const failures = [];
+  // Atrás de uma janela, a apresentação recua de propósito, e no tour, também os ícones e as
+  // outras janelas. Fora dessas horas, são medidos por inteiro.
+  const RECEDED = '.has-windows .identity, .is-touring .desktop-icons, .is-touring .os-window:not(.is-focused)';
   const check = (el, color, text, behind = backgrounds(el)) => {
     let opacity = 1;
     for (let node = el; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
@@ -66,8 +69,7 @@ const lowContrast = page => page.evaluate(() => {
   for (const el of document.querySelectorAll('body *')) {
     // O número das paradas do mapa é decorativo para leitores de tela, mas é lido na tela.
     const seen = el.matches('.map-index i, .stop');
-    // Atrás de uma janela, a apresentação recua de propósito; sem janela, é medida por inteiro.
-    if (el.closest('.has-windows .identity')) continue;
+    if (el.closest(RECEDED)) continue;
     if (!el.checkVisibility() || (!seen && el.closest('[aria-hidden="true"], svg, :disabled'))) continue;
     const text = [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.data).join('');
     if (text.trim()) check(el, getComputedStyle(el).color, text);
@@ -75,7 +77,7 @@ const lowContrast = page => page.evaluate(() => {
   }
   // Diagramas: a letra contra a caixa em que está ou, fora dela, contra o fundo da capa.
   for (const el of document.querySelectorAll('.scheme text')) {
-    if (!el.checkVisibility() || el.closest('.has-windows .identity')) continue;
+    if (!el.checkVisibility() || el.closest(RECEDED)) continue;
     const box = el.closest('.scheme-node')?.querySelector('rect');
     const base = backgrounds(el.closest('.project-cover'));
     check(el, getComputedStyle(el).fill, el.textContent, box ? base.map(color => over(parse(getComputedStyle(box).fill), color)) : base);
@@ -101,15 +103,22 @@ for (const theme of THEMES) {
     }
     await page.click('.os-window.is-focused [data-action="min"]');
     await inspect('minimizada');
+    // Cada área acesa troca as cores do mapa.
+    await page.evaluate(() => { location.hash = 'mapa'; });
+    for (const id of ['frontend', 'qualidade', 'impacto']) {
+      await page.click(`#win-mapa [data-domain-pick="${id}"]`);
+      await inspect(`área ${id}`);
+    }
+    await page.evaluate(() => { location.hash = 'leitura'; });
+    await page.click('#win-recrutador [data-tech="Python"]');
+    await inspect('tecnologia escolhida');
     await page.keyboard.press('Control+k');
     await page.keyboard.type('tour');
     await page.keyboard.press('Enter');
-    // Cada área acesa troca as cores do mapa.
-    for (const id of ['frontend', 'qualidade', 'impacto']) {
-      await page.click(`#win-mapa [data-domain-pick="${id}"]`);
-      await inspect(`tour e área ${id}`);
+    for (let step = 1; step <= 4; step += 1) {
+      await inspect(`tour ${step}`);
+      await page.click('#tour [data-tour="next"]');
     }
-    await page.keyboard.press('Escape');
     await page.click('#startBtn');
     await inspect('menu iniciar');
     await page.click('#clockBtn');
@@ -142,6 +151,7 @@ for (const theme of THEMES) {
       await page.tap('#tour [data-tour="next"]');
     }
     await page.goBack();
+    await page.waitForFunction(() => !document.querySelector('.os-window:not(.is-leaving)'));
     await page.tap('.mobile-dock [data-open-search]');
     await inspect('busca');
     assert.deepEqual(found, {});

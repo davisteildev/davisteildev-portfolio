@@ -3,16 +3,8 @@
 import { esc } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
 import { skills } from '../data/profile.js';
-import { projectsWith } from '../data/projects.js';
 import { connectActions } from './actions.js';
-
-/** @param {{ name: string, note?: string }} skill */
-const renderEvidence = ({ name, note }) => {
-  const used = projectsWith(name);
-  return used.length
-    ? used.map(({ id, shortTitle }) => `<button type="button" class="proof" data-project="${esc(id)}">${esc(shortTitle)}</button>`).join('')
-    : `<span class="proof-note">${note ? esc(t(note)) : ''}</span>`;
-};
+import { renderEvidence } from './evidence.js';
 
 /** @type {import('../types').AppModule} */
 export default {

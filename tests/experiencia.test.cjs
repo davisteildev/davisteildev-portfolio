@@ -234,7 +234,8 @@ for (const [name, options, open] of [['computador', DESKTOP, ['#startBtn', '#clo
       return {
         animações: document.getAnimations().length,
         transparentes: [...document.querySelectorAll('.os-window, .start-menu, .tray-popover, .tour, .cmd-panel, [role="dialog"]')]
-          .filter(el => el.checkVisibility() && getComputedStyle(el).opacity !== '1').map(el => el.id || el.className)
+          // No tour, as janelas que não são a da parada recuam de propósito.
+          .filter(el => el.checkVisibility() && !el.matches('.is-touring .os-window:not(.is-focused)') && getComputedStyle(el).opacity !== '1').map(el => el.id || el.className)
       };
     }, selector);
     const ready = { animações: 0, transparentes: [] };

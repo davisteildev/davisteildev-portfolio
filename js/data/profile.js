@@ -28,7 +28,7 @@ export const profile = {
 /** @type {import('../types').Proof[]} */
 export const proofs = [
   { value: '2º lugar', label: 'Access · UCB + Porto Digital', open: 'laboratorio' },
-  { value: '402 testes', label: 'TestBot · 0 alarmes falsos', project: 'testbot' },
+  { value: 'FastAPI + MySQL', label: 'RiseUp · back-end em equipe', project: 'riseup' },
   { value: '463 testes', label: 'DaviOS · código público', href: profile.sourceUrl }
 ];
 

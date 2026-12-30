@@ -25,7 +25,7 @@ export const riseup = {
     { value: 'Typecheck OK', label: 'Checagem de tipos sem erros' },
     { value: 'Build limpo', label: 'Compilação concluída sem falhas' }
   ],
-  privacyNote: 'Por privacidade, o código-fonte permanece privado e as telas de vendas, clientes e configurações ficaram fora deste portfólio (elas exibem nomes, contatos e campos de token).',
+  privacyNote: 'Por confidencialidade, o código-fonte e as telas da plataforma não são públicos.',
   screensNote: 'As capturas abaixo foram autorizadas pela equipe e usam dados fictícios.',
   screens: [
     {

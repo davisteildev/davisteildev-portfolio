@@ -204,8 +204,13 @@ function restart() {
   tour.close({ moveFocus: false });
   // No celular, o aplicativo aberto é uma entrada do histórico: sai por ele.
   const { focusedId } = windowManager.getState();
-  if (windowManager.isCompact() && focusedId) closeApp(focusedId);
-  else windowManager.closeExcept(null);
+  if (windowManager.isCompact() && focusedId) {
+    closeApp(focusedId);
+  } else {
+    windowManager.closeExcept(null);
+    const linked = router.current();
+    if (linked) router.forget(linked.app); // senão, o mesmo link não abriria de novo
+  }
   windowManager.resetLayout();
   findAll('.identity .btn').find(isVisible)?.focus({ preventScroll: true }); // a ação principal à mostra
 }

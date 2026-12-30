@@ -24,7 +24,7 @@ export const en = {
   'Interativo': 'Interactive',
   'Leitura': 'Reading',
   'Área de trabalho com janelas': 'Desktop with windows',
-  'Modo Recrutador: tudo em uma página, para leitura rápida': 'Recruiter Mode: everything on one page, for a quick read',
+  'Modo leitura: tudo em uma página, para leitura rápida': 'Reading mode: everything on one page, for a quick read',
   'GitHub (nova aba)': 'GitHub (new tab)',
   'LinkedIn (nova aba)': 'LinkedIn (new tab)',
   'Idioma': 'Language',
@@ -120,7 +120,7 @@ export const en = {
   'cv resume curriculum baixar download': 'resume cv download',
   'Contato': 'Contact',
   'E-mail, LinkedIn e GitHub': 'E-mail, LinkedIn and GitHub',
-  'falar mensagem recrutador vaga estagio junior email mail': 'talk message recruiter job internship hire',
+  'falar mensagem vaga estagio junior email mail': 'talk message job internship hire',
   'Terminal': 'Terminal',
   'Terminal — davi@os:~': 'Terminal — davi@os:~',
   'Navegue por comandos': 'Browse with commands',
@@ -133,9 +133,8 @@ export const en = {
   'Sistema': 'System',
   'Temas, janelas e atalhos': 'Themes, windows and shortcuts',
   'configuracoes preferencias aparencia atalhos teclado sobre este computador': 'settings preferences appearance keyboard shortcuts about this computer',
-  'Modo Recrutador': 'Recruiter Mode',
   'Tudo em uma página, para leitura rápida': 'Everything on one page, for a quick read',
-  'resumo lista rh recrutamento': 'summary list hr recruiting reading',
+  'modo recrutador resumo lista rh recrutamento': 'recruiter mode summary list hr recruiting',
 
   /* ---- Perfil ---- */
   'Busco estágio ou vaga júnior em Desenvolvimento de Software.': 'Looking for an internship or junior role in Software Development.',

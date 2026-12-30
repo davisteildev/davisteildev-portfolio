@@ -388,7 +388,7 @@
 .metrics dd {
   margin-top: 2px;
   color: var(--ink-secondary);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -632,7 +632,7 @@
   user-select: all;
 }
 
-/* ---- Modo leitura (Modo Recrutador) ---- */
+/* ---- Modo leitura ---- */
 
 .window-body:has(> .recruiter) {
   padding-top: 0; /* a barra da folha encosta no topo */
@@ -1046,7 +1046,7 @@
   min-height: 0;
   background: var(--terminal-bg);
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
 }
 
 .terminal-output {

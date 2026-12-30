@@ -40,6 +40,10 @@
   align-items: center;
 }
 
+.case-hero .meta {
+  font-size: 0.875rem;
+}
+
 .case-hero .project-cover {
   border: 1px solid var(--window-border);
   border-radius: var(--radius);
@@ -117,7 +121,7 @@
 .qa-card span {
   display: block;
   margin-top: 3px;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   color: var(--ink-secondary);
 }
 
@@ -187,7 +191,7 @@
 
 .gallery-caption p {
   margin: 3px 0 0;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -197,7 +201,7 @@
   border-left: 3px solid var(--amber);
   border-radius: 0 6px 6px 0;
   background: var(--window-surface);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   color: var(--ink-secondary);
   line-height: 1.55;
 }

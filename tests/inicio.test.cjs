@@ -75,7 +75,7 @@ for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
   });
 }
 
-scenario('início: o código do DaviOS tem link direto na abertura, no Modo Recrutador e na busca', DESKTOP, '#lista', async page => {
+scenario('início: o código do DaviOS tem link direto na abertura, no Modo leitura e na busca', DESKTOP, '#lista', async page => {
   for (const root of ['.identity', '#win-recrutador']) {
     const link = page.locator(`${root} a.btn[href="${SOURCE}"]`);
     assert.equal(await link.count(), 1, root);
@@ -149,7 +149,7 @@ scenario('RiseUp no celular: a barra da página cabe em uma linha', PHONE, 'rise
   assert.ok((await page.locator('.case-shell-page .taskbar').boundingBox()).height <= 60);
 });
 
-scenario('TestBot: aparece em Projetos, Mapa, Competências, Modo Recrutador, Terminal e busca', DESKTOP, '', async page => {
+scenario('TestBot: aparece em Projetos, Mapa, Competências, Modo leitura, Terminal e busca', DESKTOP, '', async page => {
   for (const [hash, app] of [['projetos', 'projetos'], ['mapa', 'mapa'], ['competencias', 'competencias'], ['lista', 'recrutador']]) {
     await page.evaluate(value => { location.hash = value; }, hash);
     assert.ok(await page.locator(`#win-${app} [data-project="testbot"]`).count() > 0, hash);

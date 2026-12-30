@@ -62,7 +62,7 @@ scenario('currículo: o aplicativo oferece o PDF e a versão web', DESKTOP, '#cu
 });
 
 /* Todo link para o currículo segue o idioma: barra, abertura, tour, aplicativo,
-   Modo Recrutador e busca, nos dois tamanhos de tela e na página do RiseUp. */
+   Modo leitura e busca, nos dois tamanhos de tela e na página do RiseUp. */
 for (const [code, name] of [['pt', 'Curriculo_Davi_Steil'], ['en', 'Curriculo_Davi_Steil_EN']]) {
   for (const [size, options, bar] of [['computador', DESKTOP, '.taskbar'], ['celular', PHONE, '.mobile-statusbar']]) {
     scenario(`currículo (${code}, ${size}): todo link leva ao arquivo do idioma em uso`, options, '', async page => {

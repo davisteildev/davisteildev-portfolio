@@ -1,4 +1,4 @@
-/* Interativo ou Leitura: a leitura é o Modo Recrutador, tudo em uma página. */
+/* Interativo ou Leitura: a leitura é o Modo leitura, tudo em uma folha. */
 /** @import { AppId } from '../types' */
 import { find, findAll } from '../core/dom.js';
 

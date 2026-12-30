@@ -108,7 +108,7 @@ O conteúdo de cada aplicativo, o inglês e a busca só são baixados quando alg
 4. Traduza os textos novos em `js/data/en.js`.
 5. Rode `npm run check`: os testes apontam campo vazio, link ausente, texto sem tradução e resumo desatualizado.
 
-Mapa, pasta, busca, terminal, competências e Modo Recrutador leem essa lista. As decisões de arquitetura estão em [`docs/arquitetura.md`](docs/arquitetura.md).
+Mapa, pasta, busca, terminal, competências e Modo leitura leem essa lista. As decisões de arquitetura estão em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 ## Currículo
 

@@ -124,10 +124,10 @@ for (const lang of ['pt', 'en']) {
   });
 }
 
-/* ---- Modo Recrutador ---- */
+/* ---- Modo leitura ---- */
 
 for (const [lang, badge] of [['pt', 'Destaque'], ['en', 'Highlight']]) {
-  scenario(`Modo Recrutador (${lang}): provas no topo, stack em cada projeto e os dois principais em destaque`, DESKTOP, '#lista', async page => {
+  scenario(`Modo leitura (${lang}): provas no topo, stack em cada projeto e os dois principais em destaque`, DESKTOP, '#lista', async page => {
     await setLanguage(page, lang);
     await settled(page);
     const root = page.locator('#win-recrutador');

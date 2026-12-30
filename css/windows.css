@@ -121,7 +121,7 @@
   justify-content: space-between;
   gap: 10px;
   height: 46px;
-  padding: 0 8px 0 12px;
+  padding: 0 4px 0 12px;
   background: var(--window-titlebar);
   border-bottom: 1px solid var(--window-border);
   box-shadow: var(--edge);
@@ -195,15 +195,14 @@
 
 .window-controls {
   display: flex;
-  gap: 2px;
   flex-shrink: 0;
 }
 
 .win-btn {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -433,7 +432,7 @@
 
 .hint {
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
 }
 
 .actions {

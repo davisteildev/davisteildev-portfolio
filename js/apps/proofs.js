@@ -1,4 +1,4 @@
-/* As três provas, na abertura (js/shell/home.js) e no Modo Recrutador. */
+/* As três provas, na abertura (js/shell/home.js) e no Modo leitura. */
 /** @import { Proof } from '../types' */
 import { esc } from '../core/html.js';
 import { t } from '../core/i18n.js';

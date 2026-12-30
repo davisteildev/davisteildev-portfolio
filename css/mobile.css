@@ -26,7 +26,7 @@
 
   .lang-switch button {
     height: 44px;
-    min-width: 34px;
+    min-width: 44px;
   }
 
   .bar-cv {
@@ -267,7 +267,7 @@
   }
 
   /* A lista é comprida: a resposta acompanha a rolagem */
-  .tech-result {
+  .tech-groups:has([aria-pressed="true"]) + .tech-result {
     position: sticky;
     bottom: 0;
   }
@@ -376,7 +376,7 @@
   }
 
   /* O portfólio está na marca DS e no topo; o contato, no fim do texto */
-  .case-shell-page .taskbar :is(.tray-clock, .tray-btn) {
+  .case-shell-page .taskbar :is(.tray-clock, .tray-btn, .bar-cv-verb) {
     display: none;
   }
 

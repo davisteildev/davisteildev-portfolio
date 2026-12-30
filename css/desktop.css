@@ -27,6 +27,19 @@ body.os-mode {
   height: 100%;
 }
 
+/* Cada azulejo gira em torno do próprio centro (js/shell/wallpaper.js) */
+.tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 0.45s var(--ease-spring), translate 0.45s var(--ease-spring);
+}
+
+/* Os azulejos sob o cursor se levantam do painel */
+.tile.is-near { scale: 0.9; }
+.tile.is-under { scale: 0.74; }
+.tiles:not(.tiles--mark) .tile.is-near { fill: color-mix(in srgb, var(--tile-2) 76%, var(--mark-1)); }
+.tiles:not(.tiles--mark) .tile.is-under { fill: color-mix(in srgb, var(--tile-2) 58%, var(--mark-1)); }
+
 .tile-1 { fill: var(--tile-1); }
 .tile-2 { fill: var(--tile-2); }
 .tile-3 { fill: var(--tile-3); }
@@ -35,6 +48,12 @@ body.os-mode {
 .tiles--mark .tile-2 { fill: var(--mark-2); }
 .tiles--mark .tile-3 { fill: var(--mark-3); }
 .tile-dot { fill: var(--mark-dot); }
+
+/* A assinatura fica ao fundo, como marca d'água: quem fala é a apresentação */
+.tiles--mark,
+.tile-dot {
+  opacity: 0.2;
+}
 
 /* No estudo de caso, a marca não disputa atenção com o texto */
 .case-shell-page .tiles--mark,
@@ -63,31 +82,65 @@ body.os-mode {
   pointer-events: auto;
 }
 
-/* ---- Identidade: fica atrás das janelas e nunca sai da área de trabalho ---- */
+/* ---- Apresentação: a primeira tela, ao lado dos ícones ----
+   O texto fixo vem do HTML; as provas e os destaques, de js/shell/home.js.
+   Tudo começa no topo: o que chega depois não empurra o que já se lê. */
 
 .identity {
   position: absolute;
-  right: 40px;
-  bottom: 36px;
-  width: min(430px, 40vw);
+  inset: 0 0 0 244px; /* duas colunas de ícones */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1120px;
+  padding: 30px 36px 24px 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--window-border-active) transparent;
+  /* Os vãos são do papel de parede: só o conteúdo recebe o clique */
+  pointer-events: none;
+}
+
+.identity :is(h1, p, a, button, article) {
+  pointer-events: auto;
+}
+
+/* Com uma janela à mostra, a apresentação recua: um diagrama por vez. Os cliques
+   seguem valendo, e o foco do teclado a acende de novo. */
+.identity {
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.has-windows .identity:not(:has(:focus-visible)) {
+  opacity: 0.24;
+}
+
+.identity-card {
+  flex-shrink: 0;
 }
 
 .identity h1 {
-  font-size: clamp(2.6rem, 4.6vw, 4.2rem);
-  font-weight: 800;
-  font-stretch: 118%;
+  width: fit-content;
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 750;
+  font-stretch: 112%;
   letter-spacing: -0.035em;
-  line-height: 0.95;
+  line-height: 1;
+}
+
+.identity-card > p {
+  width: fit-content;
 }
 
 .identity-role {
   margin-top: 10px;
-  font-size: 1.12rem;
+  font-size: 1.2rem;
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .identity-goal {
-  margin-top: 6px;
+  margin-top: 2px;
   color: var(--ink-secondary);
 }
 
@@ -95,30 +148,213 @@ body.os-mode {
   color: var(--ink);
 }
 
-.identity-award {
-  display: none;
+.identity-meta {
+  margin-top: 6px;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
 }
 
 .identity .actions {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
-/* Com pouca altura, a identidade fica mais baixa e não encosta na marca */
-@media (max-height: 680px) {
+.identity .btn {
+  min-height: 38px;
+  padding: 4px 14px;
+}
+
+.home-more {
+  display: flex;
+  flex: 0 1 540px;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 262px;
+}
+
+/* Três provas em uma linha, cada uma com o lugar onde se confere */
+.home-proofs {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-window);
+  background: var(--window-bg);
+  box-shadow: var(--edge), var(--shadow-card);
+}
+
+.home-proofs li + li {
+  border-left: 1px solid var(--window-border);
+}
+
+.home-proof {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* um botão centraliza o conteúdo, um link não */
+  width: 100%;
+  height: 100%;
+  padding: 9px 14px 10px;
+  border: 0;
+  border-radius: calc(var(--radius-window) - 1px);
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.home-proof:hover {
+  background: rgb(var(--tint) / 0.05);
+}
+
+.home-proof strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.home-proof span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* Os dois destaques. O diagrama ocupa a altura que sobrar */
+.home-cards {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto; /* diagramas e textos alinhados entre os cartões */
+  gap: 0 12px;
+  min-height: 0;
+}
+
+.home-card {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-height: 0;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-window);
+  background: var(--window-bg);
+  box-shadow: var(--edge), var(--shadow-card);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.home-card:hover {
+  border-color: var(--window-border-active);
+  background: var(--window-surface);
+}
+
+.home-card .project-cover {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: calc(var(--radius-window) - 1px) calc(var(--radius-window) - 1px) 0 0;
+}
+
+.home-card-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  justify-content: space-between;
+  gap: 0 10px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--window-border);
+}
+
+.home-card h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* O botão vale para o cartão inteiro */
+.home-card-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-window);
+  background: transparent;
+  cursor: pointer;
+}
+
+.home-card p {
+  flex-basis: 100%;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+/* Convite discreto para o tour, até o primeiro clique ou tecla (js/shell/tour.js).
+   O anel fica fora do fluxo: o botão não se mexe. */
+.is-inviting .identity [data-start-tour]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid currentColor;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: invite 2.8s 1.4s var(--ease-out) infinite;
+}
+
+@keyframes invite {
+  0% {
+    opacity: 0.75;
+    transform: none;
+  }
+
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(1.14, 1.4);
+  }
+}
+
+/* Com pouca altura, o nome e os vãos cedem para os diagramas */
+@media (max-height: 700px) {
   .identity {
-    bottom: 22px;
+    gap: 10px;
+    padding-block: 16px 12px;
   }
 
   .identity h1 {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
+  }
+
+  .identity-role {
+    margin-top: 6px;
+    font-size: 1.08rem;
   }
 
   .identity-goal {
     font-size: 0.92rem;
   }
 
+  .identity-meta {
+    margin-top: 2px;
+  }
+
   .identity .actions {
-    margin-top: 12px;
+    margin-top: 10px;
+  }
+
+  .home-more {
+    gap: 8px;
+  }
+
+  .home-proof {
+    padding-block: 6px 7px;
+  }
+
+  .home-card-text {
+    padding-block: 7px 9px;
   }
 }
 
@@ -151,7 +387,16 @@ body.os-mode {
   position: absolute;
   inset: 0;
   border-radius: 100% 0 0 0;
-  background: rgb(255 255 255 / 0.17);
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* Um filete de luz, como nas janelas */
+.app-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 
 .app-icon svg {
@@ -202,20 +447,29 @@ body.os-mode {
 
 .desktop-icon .app-icon {
   font-size: 48px;
-  box-shadow: 0 6px 16px rgb(var(--shadow) / 0.35);
-  transition: transform 0.22s var(--ease-out);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.42s var(--ease-spring);
 }
 
 .desktop-icon:hover {
   background: rgb(var(--tint) / 0.08);
 }
 
-.desktop-icon:hover .app-icon {
-  transform: translateY(-3px);
+/* Elásticos: apertar encolhe rápido e soltar devolve com a mola */
+@media (hover: hover) and (pointer: fine) {
+  .desktop-icon:hover .app-icon {
+    transform: translateY(-5px) scale(1.07) rotate(-2deg);
+  }
+
+  .task-item:hover .app-icon {
+    transform: translateY(-4px) scale(1.1);
+  }
 }
 
-.desktop-icon:active .app-icon {
-  transform: scale(0.94);
+.desktop-icon:active .app-icon,
+.task-item:active .app-icon {
+  transform: scale(0.8);
+  transition-duration: 0.09s;
 }
 
 .desktop-icon-label {
@@ -229,19 +483,31 @@ body.os-mode {
 /* Chegada: ícones e apresentação sobem em sequência, uma vez. Só o deslocamento
    é animado: o texto nunca fica transparente. */
 .desktop-icon,
-.identity > * {
-  animation: arriveUp 0.5s var(--ease-out) backwards;
+.identity-card > *,
+.home-proofs,
+.home-card {
+  animation: arriveUp 0.62s var(--ease-spring) backwards;
+}
+
+.desktop-icon {
+  --arrive-scale: 0.7;
 }
 
 .desktop-icon:nth-child(2),
-.identity > :nth-child(2) { animation-delay: 0.03s; }
+.identity-card > :nth-child(2) { animation-delay: 0.04s; }
 .desktop-icon:nth-child(3),
-.identity > :nth-child(3) { animation-delay: 0.06s; }
+.identity-card > :nth-child(3) { animation-delay: 0.08s; }
 .desktop-icon:nth-child(4),
-.identity > :nth-child(n + 4) { animation-delay: 0.09s; }
-.desktop-icon:nth-child(5) { animation-delay: 0.12s; }
-.desktop-icon:nth-child(6) { animation-delay: 0.15s; }
-.desktop-icon:nth-child(n + 7) { animation-delay: 0.18s; }
+.identity-card > :nth-child(n + 4) { animation-delay: 0.12s; }
+.home-proofs { animation-delay: 0.16s; }
+.home-card { animation-delay: 0.2s; }
+.home-card + .home-card { animation-delay: 0.24s; }
+.desktop-icon:nth-child(5) { animation-delay: 0.16s; }
+.desktop-icon:nth-child(6) { animation-delay: 0.2s; }
+.desktop-icon:nth-child(7) { animation-delay: 0.24s; }
+.desktop-icon:nth-child(8) { animation-delay: 0.28s; }
+.desktop-icon:nth-child(9) { animation-delay: 0.32s; }
+.desktop-icon:nth-child(n + 10) { animation-delay: 0.36s; }
 
 /* Notebook com pouca altura útil: os doze ícones em duas colunas */
 @media (max-height: 700px) and (min-width: 768px) {
@@ -292,6 +558,7 @@ body.os-mode {
   padding: 0 0 0 10px;
   background: var(--taskbar-bg);
   border-top: 1px solid var(--window-border);
+  box-shadow: var(--edge);
 }
 
 .start-button {
@@ -310,6 +577,20 @@ body.os-mode {
 
 .start-button .ds-dot {
   fill: var(--ipe);
+}
+
+/* Todo controle da barra e dos menus responde ao toque: encolhe rápido, volta com a mola */
+:is(.start-button, .bar-link) svg,
+.theme-preview,
+.start-menu-item .app-icon {
+  transition: transform 0.3s var(--ease-spring);
+}
+
+:is(.start-button, .bar-link):active svg,
+.theme-swatch:active .theme-preview,
+.start-menu-item:active .app-icon {
+  transform: scale(0.84);
+  transition-duration: 0.08s;
 }
 
 .start-button .ds-dot {
@@ -409,20 +690,13 @@ kbd {
 
 .task-item .app-icon {
   font-size: 27px;
-  transition: transform 0.2s var(--ease-out);
+  transition: transform 0.42s var(--ease-spring);
 }
 
 .task-item:hover {
   background: rgb(var(--tint) / 0.08);
 }
 
-.task-item:hover .app-icon {
-  transform: translateY(-2px);
-}
-
-.task-item:active .app-icon {
-  transform: scale(0.92);
-}
 
 /* Só o aplicativo em uso mostra o nome */
 .task-item .task-label {
@@ -439,7 +713,7 @@ kbd {
   display: inline;
 }
 
-/* Ponto: aberto. Traço: em uso. */
+/* Ponto: minimizado. Traço curto: aberto. Traço longo: em uso. */
 .task-item.is-open::after {
   content: "";
   position: absolute;
@@ -453,9 +727,40 @@ kbd {
   transition: width 0.2s var(--ease-out), background 0.2s;
 }
 
+.task-item.is-minimized::after {
+  width: 3px;
+}
+
 .task-item.is-active::after {
   width: 28px;
   background: var(--accent);
+}
+
+/* Etiqueta com nome e situação (js/shell/dock-tip.js) */
+.dock-tip {
+  position: absolute;
+  bottom: calc(var(--taskbar-h) + 8px);
+  left: 0;
+  z-index: var(--z-taskbar);
+  max-width: calc(100vw - 16px);
+  padding: 5px 11px;
+  border-radius: var(--radius) var(--radius) var(--radius) 0;
+  background: var(--ink);
+  color: var(--window-bg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.12s, transform 0.12s;
+  pointer-events: none;
+}
+
+/* Já à mostra, desliza de um ícone para o outro */
+.dock-tip.is-shown {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.16s, transform 0.3s var(--ease-spring), translate 0.26s var(--ease-out);
 }
 
 .taskbar-right {
@@ -546,10 +851,9 @@ button.tray-clock:hover {
 .bar-link svg {
   width: 19px;
   height: 19px;
-  transition: transform 0.2s var(--ease-out);
 }
 
-.bar-link:hover svg {
+.bar-link:hover:not(:active) svg {
   transform: translateY(-2px);
 }
 
@@ -638,9 +942,9 @@ button.tray-clock:hover {
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 button.tray-clock {
@@ -753,7 +1057,7 @@ button.tray-clock {
   border: 1px solid var(--window-border-active);
   border-radius: var(--radius-window);
   background: var(--window-bg);
-  box-shadow: var(--shadow-window-active);
+  box-shadow: var(--edge), var(--shadow-window-active);
   animation: popUp 0.2s var(--ease-out) both;
 }
 
@@ -770,14 +1074,11 @@ button.tray-clock {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 18px 20px;
-  background: var(--cobalt);
-  color: #fff;
-  font-size: 30px;
-}
-
-.start-menu-head .ds-dot {
-  fill: var(--ipe);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--window-border);
+  background: var(--window-titlebar);
+  box-shadow: var(--edge);
+  font-size: 28px;
 }
 
 .start-menu-head div {
@@ -791,11 +1092,8 @@ button.tray-clock {
 }
 
 .start-menu-head small {
+  color: var(--ink-secondary);
   font-size: 0.82rem;
-}
-
-.start-menu-head .status-dot {
-  background: #8df0bf;
 }
 
 .start-menu-list {
@@ -937,7 +1235,7 @@ button.tray-clock {
   border: 1px solid var(--window-border-active);
   border-radius: var(--radius-window);
   background: var(--window-bg);
-  box-shadow: var(--shadow-window-active);
+  box-shadow: var(--edge), var(--shadow-window-active);
   overflow: hidden;
   animation: popUp 0.18s var(--ease-out) both;
 }
@@ -979,8 +1277,8 @@ button.tray-clock {
 .cmd-group {
   padding: 10px 10px 4px;
   color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 .cmd-item {
@@ -1045,19 +1343,116 @@ button.tray-clock {
 
 /* ---- Reinício, avisos e confete ---- */
 
+/* Inicialização (js/shell/reboot.js), nas cores do tema em uso */
 .reboot-overlay {
   position: fixed;
   inset: 0;
   z-index: 1500;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: max(24px, 8vw);
-  background: var(--cobalt);
-  color: #fff;
-  font-size: 1.2rem;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 0 100%, var(--tile-2) 0 min(42vw, 46vh), transparent calc(min(42vw, 46vh) + 1px)),
+    radial-gradient(circle at 100% 0, var(--tile-1) 0 min(56vw, 62vh), transparent calc(min(56vw, 62vh) + 1px)),
+    var(--desktop-bg);
+  color: var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.boot {
+  display: grid;
+  gap: 20px;
+  width: min(380px, 100%);
+}
+
+.boot-mark {
+  width: min(300px, 72vw);
+  height: auto;
+  color: var(--mark-1);
+  overflow: visible; /* o ponto passa do tamanho antes de assentar */
+}
+
+/* O traço se desenha: primeiro o D, depois o S, e o ponto fecha a marca */
+.boot-mark path {
+  stroke-dasharray: 100 200;
+  animation: drawMark 0.62s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+.boot-mark path:last-child {
+  animation-delay: 0.3s;
+}
+
+.boot-mark circle {
+  fill: var(--mark-dot);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popDot 0.42s 0.84s var(--ease-spring) backwards;
+}
+
+[data-theme="claro"] .boot-mark circle {
+  fill: #e9a400;
+}
+
+.boot-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--window-border);
+  overflow: hidden;
+}
+
+.boot-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  animation: fillBar 1.3s cubic-bezier(0.4, 0.1, 0.3, 1) backwards;
+}
+
+.boot-steps {
+  min-height: 6.6em;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.boot-steps li {
+  animation: stepIn 0.24s var(--ease-out) backwards;
+}
+
+/* O [OK] só aparece quando a etapa seguinte começa */
+.boot-steps b {
+  color: var(--accent);
+  font-weight: 400;
+  opacity: 0;
+}
+
+.boot-steps .is-done b {
+  opacity: 1;
+}
+
+.boot-skip {
+  justify-self: start;
+}
+
+@keyframes drawMark {
+  from { stroke-dashoffset: 100; }
+}
+
+@keyframes popDot {
+  from { transform: scale(0); }
+}
+
+@keyframes fillBar {
+  from { transform: scaleX(0); }
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
 }
 
 .toast-container {
@@ -1083,7 +1478,7 @@ button.tray-clock {
   font-weight: 600;
   overflow-wrap: anywhere;
   box-shadow: var(--shadow-window);
-  animation: dropIn 0.24s var(--ease-out) both;
+  animation: dropIn 0.52s var(--ease-spring) both;
   transition: opacity 0.25s;
 }
 
@@ -1146,6 +1541,28 @@ button.tray-clock {
   font-size: 0.85rem;
 }
 
+/* Cores forçadas pelo sistema (alto contraste): os fundos somem, então os estados
+   que só dependem deles ganham contorno. */
+@media (forced-colors: active) {
+  .task-item.is-open::after,
+  .lang-switch button[aria-pressed="true"]::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .mode-switch button[aria-pressed="true"],
+  .theme-swatch[aria-pressed="true"],
+  .cmd-item[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .app-icon,
+  .dock-tip {
+    border: 1px solid;
+  }
+}
+
 /* Só no celular (css/mobile.css) */
 .mobile-statusbar,
 .btn.mobile-only,
@@ -1163,13 +1580,13 @@ button.tray-clock {
 @keyframes dropIn {
   from {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(-34px) scale(0.86);
   }
 }
 
 @keyframes arriveUp {
   from {
-    transform: translateY(18px);
+    transform: translateY(26px) scale(var(--arrive-scale, 1));
   }
 }
 

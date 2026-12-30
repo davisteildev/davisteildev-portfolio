@@ -1,12 +1,13 @@
 /* Explorador de projetos: a pasta, com filtro por tecnologia, e o estudo de
    caso de cada um em #projetos/<id>. Tudo vem de data/projects.js. */
 /** @import { Project } from '../types' */
-import { find } from '../core/dom.js';
+import { connectTilt, find } from '../core/dom.js';
 import { esc, externalLink } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
 import { icons } from '../data/icons.js';
 import { findProject, projects, projectsWith, projectTags } from '../data/projects.js';
 import { connectActions } from './actions.js';
+import { renderBrief } from './brief.js';
 import { renderCover } from './project-cover.js';
 
 const KIND = { equipe: 'Em equipe', individual: 'Individual' };
@@ -24,7 +25,7 @@ const renderTags = tags => `<ul class="tags" aria-label="${t('Tecnologias')}">${
 /** @param {Project} project */
 const renderCard = project => `
   <article class="project-card" data-identity="${esc(project.id)}">
-    ${renderCover(project)}
+    <div class="tilt">${renderCover(project)}</div>
     <div class="project-info">
       <p class="meta">${t(KIND[project.kind])} · ${esc(t(project.status))} · ${esc(tName(project.period))}</p>
       <h3>${esc(tName(project.title))}</h3>
@@ -62,12 +63,12 @@ const renderStudy = project => `
     <span class="path">${esc(project.shortTitle)}</span>
   </div>
   <div class="window-body study" data-identity="${esc(project.id)}">
-    <header class="study-hero">
+    <header class="study-hero${project.study.brief ? ' has-brief' : ''}">
       <div>
-        <p class="meta">${t(KIND[project.kind])} · ${esc(tName(project.period))}</p>
+        <p class="meta">${t(KIND[project.kind])} · ${esc(t(project.status))} · ${esc(tName(project.period))}</p>
         <h3 tabindex="-1">${esc(tName(project.title))}</h3>
-        <p>${esc(t(project.summary))}</p>
-        <div class="actions">${renderLinks(project)}</div>
+        ${project.study.brief ? renderBrief(project.study.brief) : `<p>${esc(t(project.summary))}</p>`}
+        ${renderLinks(project) && `<div class="actions">${renderLinks(project)}</div>`}
       </div>
       <figure>
         ${renderCover(project)}
@@ -83,6 +84,18 @@ const renderStudy = project => `
           ${project.study.decisions.map(({ title, text }) => `<article><h5>${esc(t(title))}</h5><p>${esc(t(text))}</p></article>`).join('')}
         </div>
       </section>
+      ${project.study.metrics ? `
+        <section>
+          <h4>${t('Números medidos')}</h4>
+          <dl class="metrics">
+            ${project.study.metrics.map(({ value, label }) => `<div><dt>${esc(tName(value))}</dt><dd>${esc(t(label))}</dd></div>`).join('')}
+          </dl>
+        </section>` : ''}
+      ${project.study.limits ? `
+        <section class="limits">
+          <h4>${t('Limites honestos')}</h4>
+          <ul>${project.study.limits.map(item => `<li>${esc(t(item))}</li>`).join('')}</ul>
+        </section>` : ''}
       <section><h4>${t('Tecnologias')}</h4>${renderTags(project.tags)}</section>
     </div>
   </div>
@@ -96,12 +109,12 @@ export default {
   tone: 'ipe',
   title: 'Projetos',
   shortTitle: 'Projetos',
-  description: 'RiseUp, Weather App e RetroSound',
+  description: 'RiseUp, TestBot, Weather App e RetroSound',
   keywords: 'pasta portfolio trabalhos cases estudos demo codigo',
   desktopIcon: 'Projetos',
   pinned: true,
-  width: 860,
-  height: 580,
+  width: 900,
+  height: 640,
   flush: true,
   render(container, system, kept = '') {
     let tag = kept;
@@ -113,6 +126,7 @@ export default {
     }
 
     connectActions(container, system);
+    connectTilt(container);
     container.addEventListener('click', event => {
       if (event.target instanceof Element && event.target.closest('[data-up]')) system.goUp('projetos');
     });

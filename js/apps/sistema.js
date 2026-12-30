@@ -1,8 +1,9 @@
 import { find } from '../core/dom.js';
-import { t } from '../core/i18n.js';
+import { t, tName } from '../core/i18n.js';
 import { mountThemePicker } from '../core/theme-picker.js';
 import { monogram } from '../data/icons.js';
 import { OS_VERSION } from '../data/profile.js';
+import { shortcuts } from '../data/shortcuts.js';
 import { connectActions } from './actions.js';
 
 /** @type {import('../types').App} */
@@ -40,10 +41,7 @@ export default {
         <section class="desktop-only">
           <h3 class="heading">${t('Atalhos')}</h3>
           <ul class="rows shortcuts">
-            <li><kbd>Ctrl K</kbd><span>${t('Buscar em tudo')}</span></li>
-            <li><kbd>F6</kbd><span>${t('Alternar entre janelas')}</span></li>
-            <li><kbd>Esc</kbd><span>${t('Fechar a janela em uso')}</span></li>
-            <li><kbd>${t('Setas')}</kbd><span>${t('Mover a janela, com o foco no ícone da barra de título. Com Shift, redimensionam.')}</span></li>
+            ${shortcuts.map(({ keys, action }) => `<li><kbd>${tName(keys)}</kbd><span>${t(action)}</span></li>`).join('')}
           </ul>
         </section>
       </div>

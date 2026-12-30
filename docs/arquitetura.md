@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `js/data` | Textos, traduções, projetos, áreas, laboratório, temas e ícones | nada |
 | `js/core` | Janelas, geometria, endereços, busca, idioma e preferências | `data` |
-| `js/shell` | Papel de parede, barra de tarefas, menus, busca, tour e avisos | `core`, `data` |
+| `js/shell` | Abertura, papel de parede, barra de tarefas, menus, busca, tour e avisos | `core`, `data` e a capa de `apps/project-cover.js` |
 | `js/apps` | Conteúdo de cada janela | `core`, `data` |
 | `js/main.js` | Liga tudo | todas |
 
@@ -22,9 +22,19 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 
 **O texto em português é a chave da tradução.** `t('Projetos')` procura em `data/en.js` e, sem tradução, mostra o português. Os dados continuam legíveis, e um teste falha se faltar ou sobrar uma tradução. Trocar o idioma redesenha o conteúdo das janelas, sem mexer em posição nem ordem.
 
+**A abertura não é uma janela.** Nome, função e ações estão no HTML; `shell/home.js` completa com as provas de `data/profile.js` e os projetos que têm `highlight`. Nada abre por cima sem um clique, um link direto ou janelas deixadas abertas na visita anterior.
+
+**Diagramas são dados.** `data/diagrams.js` diz caixas e ligações; `apps/project-cover.js` calcula as setas e desenha o SVG. Cada capa leva dois desenhos, um completo e um reduzido, e o CSS mostra o que cabe com letra de 10 px ou mais (12 px no celular). As cores vêm do tema, por classe, porque a CSP não aceita estilo no elemento.
+
+**O currículo segue o idioma.** `core/resume.js` é o único lugar que escolhe o arquivo. Links fixos do HTML levam `data-resume-pdf` e apontam para o português sem JavaScript.
+
 **O mapa não guarda conteúdo.** `apps/mapa` lê projetos, experiências, competências e laboratório. Cada item diz a que áreas pertence (`domains`), e a linha é calculada a partir de onde as paradas ficaram na tela.
 
 **O tour usa os aplicativos reais.** `data/tour.js` lista as paradas e `shell/tour.js` mostra o cartão. Quem abre e fecha janelas é `main.js`.
+
+**O movimento nunca é o estado.** Posição, tema e janela aberta mudam na hora; a animação só mostra o caminho. As do CSS são desligadas em `css/tokens.css` com movimento reduzido, e as do JavaScript passam por `play()`, em `core/dom.js`, que não faz nada nesse caso. Assim, interromper ou não ter uma animação nunca deixa a interface pela metade. A exceção é a troca de tema: `startViewTransition` precisa fotografar o tema antigo, e o novo entra no quadro seguinte.
+
+**O terminal pede, `main.js` liga.** Papel de parede, confete e inicialização são de `shell`; os comandos chegam a eles por `System`.
 
 **Falhas isoladas.**
 

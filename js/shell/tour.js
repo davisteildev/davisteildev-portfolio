@@ -1,7 +1,7 @@
 /* Tour guiado. O cartão não bloqueia a página: dá para rolar, clicar e seguir
    de onde parou. Só avança quando a pessoa pede. */
 /** @import { AppId } from '../types' */
-import { closest, find, findAll } from '../core/dom.js';
+import { closest, find, findAll, play } from '../core/dom.js';
 import { onLanguageChange, t } from '../core/i18n.js';
 import { tourSteps } from '../data/tour.js';
 
@@ -19,6 +19,28 @@ export function createTour({ visit, onClose, returnFocus }) {
   find('.tour-track', card).innerHTML = tourSteps.map(() => '<i></i>').join('');
   let step = 0;
 
+  // O convite do botão "Tour rápido" dura até o primeiro gesto de quem visita.
+  const page = document.documentElement;
+  const invited = new AbortController();
+  page.classList.add('is-inviting');
+  for (const type of ['pointerdown', 'keydown']) {
+    addEventListener(type, () => {
+      page.classList.remove('is-inviting');
+      invited.abort();
+    }, { capture: true, signal: invited.signal });
+  }
+
+  /** O texto entra pelo lado para onde o tour anda. @param {number} side */
+  function slide(side) {
+    [find('#tourTitle', card), find('#tourText', card)].forEach((el, index) => {
+      play(el, [{ opacity: 0, transform: `translateX(${side * 28}px)` }, { opacity: 1, transform: 'none' }], {
+        duration: 380, delay: index * 60, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards'
+      });
+    });
+    const mark = findAll('.tour-track i', card)[step];
+    play(mark, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  }
+
   function render() {
     const { title, text, resume: showResume } = tourSteps[step];
     const isLast = step === tourSteps.length - 1;
@@ -33,9 +55,11 @@ export function createTour({ visit, onClose, returnFocus }) {
 
   /** @type {(index: number, first?: boolean) => void} */
   function go(index, first = false) {
+    const side = index < step ? -1 : 1;
     step = index;
     visit(tourSteps[step].app, first);
     render();
+    slide(side);
     next.focus({ preventScroll: true });
   }
 

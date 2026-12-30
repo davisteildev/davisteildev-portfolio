@@ -11,7 +11,7 @@ const NETWORKS = [
   { icon: 'linkedin', name: 'LinkedIn', label: 'LinkedIn (nova aba)', url: profile.linkedin }
 ];
 
-/* Os textos ficam em português e são traduzidos por startLanguage(). */
+/* Textos em português: startLanguage() os traduz, e connectResumeLinks() troca o PDF. */
 export function mountQuickLinks() {
   for (const root of findAll('[data-quick-links]')) {
     root.innerHTML = `
@@ -22,7 +22,7 @@ export function mountQuickLinks() {
         <button type="button" data-lang="pt" lang="pt-BR" aria-label="PT, português" title="Português">PT</button>
         <button type="button" data-lang="en" lang="en" aria-label="EN, English" title="English">EN</button>
       </div>
-      <a class="bar-cv" href="${esc(profile.resumePdfPath)}" download aria-label="Baixar currículo em PDF" title="Baixar currículo em PDF" data-i18n-attrs="aria-label title">
+      <a class="bar-cv" href="${esc(profile.resumePdfPath)}" download data-resume-pdf aria-label="Baixar currículo em PDF" title="Baixar currículo em PDF" data-i18n-attrs="aria-label title">
         ${icons.baixar}<span><span class="bar-cv-verb"><span data-i18n>Baixar</span> </span>CV</span>
       </a>
     `;

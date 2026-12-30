@@ -9,9 +9,11 @@
   background: var(--window-bg);
   box-shadow: var(--shadow-window);
   overflow: hidden;
-  animation: windowOpen 0.26s var(--ease-out);
-  /* Minimizar desce até a barra; allow-discrete mantém a janela pintada até o fim */
-  transition: opacity 0.18s, transform 0.22s var(--ease-out), border-color 0.18s, box-shadow 0.18s, display 0.22s allow-discrete;
+  animation: windowOpen 0.4s var(--ease-window);
+  /* Minimizar voa até o botão na barra, e voltar faz o caminho inverso. Posição e
+     tamanho têm ritmos diferentes, o que curva o trajeto. allow-discrete mantém a
+     janela pintada até o fim. */
+  transition: opacity 0.3s, translate 0.5s var(--ease-window), scale 0.5s var(--ease-window), border-color 0.18s, box-shadow 0.18s, display 0.34s allow-discrete;
 }
 
 .os-window:focus-visible {
@@ -31,14 +33,18 @@
 .os-window.is-minimized {
   display: none;
   opacity: 0;
-  transform: translateY(70px) scale(0.86);
+  /* Definidos por js/core/window-manager.js a partir do botão na barra */
+  translate: var(--dock-x, 0) var(--dock-y, 70px);
+  scale: var(--dock-scale, 0.86);
   pointer-events: none;
+  transition: opacity 0.32s ease-in, translate 0.34s cubic-bezier(0.5, 0, 0.75, 0.4), scale 0.34s cubic-bezier(0.3, 0, 0.3, 1), display 0.34s allow-discrete;
 }
 
 @starting-style {
   .os-window:not(.is-minimized) {
     opacity: 0;
-    transform: translateY(40px) scale(0.92);
+    translate: var(--dock-x, 0) var(--dock-y, 46px);
+    scale: var(--dock-scale, 0.9);
   }
 }
 
@@ -61,10 +67,12 @@
   pointer-events: none;
 }
 
+/* Para navegadores sem @starting-style */
 @keyframes windowOpen {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.965);
+    translate: 0 46px;
+    scale: 0.9;
   }
 }
 
@@ -79,15 +87,35 @@
 .snap-preview {
   position: absolute;
   z-index: 8;
-  border: 2px solid var(--accent);
+  border: 3px solid var(--accent);
   border-radius: var(--radius-window);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  animation: popUp 0.16s var(--ease-out);
+  background:
+    radial-gradient(circle at 0 100%, color-mix(in srgb, var(--accent) 26%, transparent) 0 120px, transparent 121px),
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent) 0 120px, transparent 121px),
+    color-mix(in srgb, var(--accent) 16%, transparent);
+  animation: snapIn 0.42s var(--ease-spring);
+}
+
+@keyframes snapIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Clarão ao soltar */
+.snap-flash {
+  position: absolute;
+  z-index: 800;
+  border: 4px solid var(--accent);
+  border-radius: var(--radius-window);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 /* ---- Barra de título ---- */
 
 .window-titlebar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -96,6 +124,7 @@
   padding: 0 8px 0 12px;
   background: var(--window-titlebar);
   border-bottom: 1px solid var(--window-border);
+  box-shadow: var(--edge);
   user-select: none;
   flex-shrink: 0;
 }
@@ -113,7 +142,29 @@
   cursor: default;
 }
 
+/* A assinatura dos azulejos em cada janela: um quarto de círculo na cor do
+   aplicativo, que se abre na janela em uso. Fica só sob o ícone, nunca sob o texto. */
+.window-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 0 0 100% 0;
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: 0 0;
+  transition: opacity 0.2s, transform 0.42s var(--ease-spring);
+  pointer-events: none;
+}
+
+:is(.os-window.is-focused, .case-page-window) .window-corner {
+  opacity: 0.26;
+  transform: none;
+}
+
 .window-title-group {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -175,6 +226,12 @@
 .win-btn svg {
   width: 18px;
   height: 18px;
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.win-btn:active svg {
+  transform: scale(0.72);
+  transition-duration: 0.08s;
 }
 
 .win-btn--max svg:last-child,
@@ -298,7 +355,7 @@
 
 .path {
   color: var(--ink);
-  font-weight: 600;
+  font-family: var(--font-mono);
 }
 
 /* ---- Componentes ---- */
@@ -350,7 +407,8 @@
 
 .meta {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
 }
 
 .hint {
@@ -365,6 +423,7 @@
 }
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -375,6 +434,7 @@
   border: 1px solid var(--window-border-active);
   border-radius: var(--radius);
   background: var(--window-surface);
+  box-shadow: var(--edge);
   color: var(--ink);
   font-size: 0.9rem;
   font-weight: 600;
@@ -399,10 +459,39 @@
   height: 17px;
 }
 
+/* E-mail copiado: o botão vira a confirmação por um instante (js/shell/feedback.js) */
+.btn-check {
+  position: absolute;
+  inset: -1px;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--ok);
+  color: var(--window-bg);
+  animation: checkIn 0.32s var(--ease-spring);
+}
+
+.btn .btn-check svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.6;
+  stroke-dasharray: 24;
+  animation: drawCheck 0.36s 0.12s var(--ease-out) backwards;
+}
+
+@keyframes checkIn {
+  from { transform: scale(0.6); opacity: 0; }
+}
+
+@keyframes drawCheck {
+  from { stroke-dashoffset: 24; }
+}
+
 .btn-primary,
 .btn-primary:hover {
   border-color: transparent;
   background: var(--accent);
+  box-shadow: none;
   color: var(--accent-ink);
 }
 
@@ -419,6 +508,7 @@
 .btn-ghost {
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
   color: var(--ink-secondary);
 }
 
@@ -442,18 +532,19 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  padding: 2px 8px;
+  border: 1px solid var(--window-border);
   border-radius: 5px;
-  background: var(--window-surface-hover);
+  background: var(--window-surface);
   color: var(--ink-secondary);
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 /* Lista de linhas: rótulo, descrição e estado */
 .rows li {
   display: grid;
-  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr) auto;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr) minmax(0, 0.6fr);
   gap: 2px 16px;
   align-items: baseline;
   padding: 10px 0;
@@ -466,6 +557,7 @@
 }
 
 .rows em {
+  text-align: right;
   color: var(--muted);
   font-size: 0.82rem;
   font-style: normal;
@@ -523,5 +615,9 @@
 @container (max-width: 460px) {
   .rows li:not(.shortcuts li) {
     grid-template-columns: 1fr;
+  }
+
+  .rows em {
+    text-align: left;
   }
 }

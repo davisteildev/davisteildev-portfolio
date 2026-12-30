@@ -2,7 +2,7 @@
    competências, laboratório e contato. Escolher uma área acende tudo o que
    pertence a ela. O conteúdo vem de js/data; aqui só há a ligação entre eles. */
 /** @import { App, Domain, Project } from '../../types' */
-import { closest, find, findAll } from '../../core/dom.js';
+import { closest, connectTilt, find, findAll, play } from '../../core/dom.js';
 import { esc, externalLink } from '../../core/html.js';
 import { t, tName } from '../../core/i18n.js';
 import { domains, inDomain } from '../../data/domains.js';
@@ -48,8 +48,8 @@ function renderCore() {
 
 /** @param {Project} project */
 const renderProject = project => `
-  <button type="button" class="map-project" data-project="${esc(project.id)}" data-item="${esc(project.id)}">
-    ${renderCover(project)}
+  <button type="button" class="map-project tilt" data-project="${esc(project.id)}" data-item="${esc(project.id)}">
+    ${renderCover(project, { decorative: true })}
     <span class="map-project-text">
       <strong>${esc(project.shortTitle)}</strong>
       <small>${t(project.kind === 'equipe' ? 'Em equipe' : 'Individual')} · ${esc(tName(project.period))}</small>
@@ -172,6 +172,36 @@ function drawRoutes(stage) {
   });
 }
 
+/* Uma luz sai da área e percorre cada ramal aceso; ao chegar, o projeto responde.
+   Em coluna não há ramais: os projetos respondem na hora. */
+/** @param {HTMLElement} stage */
+function pulseRoutes(stage) {
+  const svg = find('.map-routes', stage);
+  findAll('.route-pulse', svg).forEach(path => path.remove());
+  const travel = stage.dataset.shape === 'grade' ? 760 : 0;
+
+  findAll('.route-branch.is-active', svg).forEach((branch, index) => {
+    const delay = index * 130;
+    if (travel) {
+      const light = /** @type {SVGPathElement} */ (/** @type {unknown} */ (branch.cloneNode()));
+      light.setAttribute('class', 'route-pulse');
+      light.setAttribute('pathLength', '100');
+      // O ramal é desenhado do projeto para a área: a luz corre no sentido contrário.
+      const run = play(light, [{ strokeDashoffset: -100 }, { strokeDashoffset: 22 }], { duration: travel, delay, easing: 'cubic-bezier(0.45, 0, 0.3, 1)', fill: 'backwards' });
+      if (run) {
+        svg.append(light);
+        run.onfinish = () => light.remove();
+      }
+    }
+    const project = find(`.map-project[data-item="${branch.dataset.from}"]`, stage);
+    const peak = projects.find(({ id }) => id === branch.dataset.from)?.highlight ? 1.05 : 1.035; // os principais respondem mais
+    play(project, [{ scale: 1 }, { scale: peak, offset: 0.35 }, { scale: 0.99, offset: 0.7 }, { scale: 1 }], { duration: 560, delay: delay + travel * 0.72, easing: 'ease-out' });
+  });
+  findAll('li.is-lit', stage).forEach((item, index) => {
+    play(item, [{ transform: 'none' }, { transform: 'translateX(7px)', offset: 0.4 }, { transform: 'none' }], { duration: 460, delay: travel + index * 45, easing: 'ease-out' });
+  });
+}
+
 /** @type {App} */
 export default {
   id: 'mapa',
@@ -217,6 +247,7 @@ export default {
     const stage = find('.map-stage', container);
     const scroller = find('.map-scroll', container);
     connectActions(container, system);
+    connectTilt(container);
     findAll('.map-project', stage).forEach(el => {
       el.dataset.domains = projects.find(project => project.id === el.dataset.item)?.domains.join(' ');
     });
@@ -264,7 +295,10 @@ export default {
 
     container.addEventListener('click', event => {
       const domain = closest(event, '[data-domain-pick]')?.dataset.domainPick;
-      if (domain) pick(domain);
+      if (domain) {
+        pick(domain);
+        pulseRoutes(stage);
+      }
       const target = closest(event, '[data-goto]')?.dataset.goto;
       if (!target) return;
       const station = find(`[data-station="${target}"]`, stage);

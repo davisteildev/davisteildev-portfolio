@@ -17,6 +17,49 @@
   --case-font: Georgia, 'Times New Roman', serif;
 }
 
+/* Sem captura, o caso usa as cores do tema, como o diagrama */
+:is([data-identity="riseup"], [data-identity="testbot"]) {
+  --case-bg: var(--window-titlebar);
+  --case-ink: var(--ink);
+  --case-soft: var(--ink-secondary);
+  --case-font: var(--font-sans);
+}
+
+/* Cartão que se inclina com o mouse (connectTilt em js/core/dom.js). Em repouso
+   não há transformação: ela só existe durante o gesto e na volta. */
+.tilt {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  transition: transform 0.55s var(--ease-spring);
+}
+
+.tilt.is-tilting {
+  transform: perspective(760px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015);
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+
+/* Brilho do verniz do azulejo, na cor clara da marca em cada tema. Só com mouse:
+   no toque ele nunca acenderia. O brilho é pintado dentro do cartão: um círculo
+   posicionado para fora contaria como conteúdo mais largo que ele. */
+@media (hover: hover) and (pointer: fine) {
+  .tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle 110px at var(--glow-x, 50%) var(--glow-y, 50%), color-mix(in srgb, var(--mark-3) 20%, transparent), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+
+  .tilt.is-tilting::after {
+    opacity: 1;
+  }
+}
+
 .project-cover {
   display: block;
   width: 100%;
@@ -25,47 +68,105 @@
   object-fit: cover;
 }
 
-/* RiseUp: sem captura autorizada, a capa é um esquema da arquitetura */
+/* Diagrama da arquitetura (js/apps/project-cover.js), nas cores do tema. São dois
+   desenhos: o completo só aparece onde a letra menor tem 10 px ou mais. */
 .project-cover--scheme {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7%;
-  background: radial-gradient(circle at 100% 100%, #1f8f5c 0 46%, transparent 46.4%), #0f5236;
-  color: #fff;
-  container-type: inline-size;
+  position: relative;
+  container-type: size;
+  forced-color-adjust: none; /* no alto contraste, o desenho mantém o próprio fundo */
+  background: radial-gradient(circle, rgb(var(--tint) / 0.07) 1px, transparent 1.4px) 0 0 / 16px 16px, var(--window-bg);
   overflow: hidden;
 }
 
-.project-cover--scheme strong {
-  font-size: clamp(1rem, 13cqi, 2.4rem);
-  font-weight: 800;
-  font-stretch: 118%;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
 .scheme {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 5px;
-  justify-content: start;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.scheme i {
-  padding: 4px 9px;
-  border-radius: 4px;
-  background: #0a3a26;
-  font-size: 0.8rem;
-  font-style: normal;
-  font-weight: 600;
+.scheme--full {
+  display: none;
 }
 
-@container (max-width: 210px) {
-  .scheme {
+/* Com espaço de sobra, o reduzido não vira letreiro */
+.scheme--mini {
+  max-width: 280px;
+  margin: auto;
+}
+
+@container (min-width: 336px) and (min-height: 206px) {
+  .scheme--full {
+    display: block;
+  }
+
+  .scheme--mini {
     display: none;
   }
+}
+
+.scheme-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.scheme-line.is-dashed {
+  stroke-dasharray: 4 3;
+}
+
+.scheme-head {
+  fill: var(--muted);
+}
+
+.scheme-node rect {
+  fill: var(--window-surface);
+  stroke: var(--window-border-active);
+}
+
+.scheme-node.is-destaque rect {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--window-surface));
+  stroke: var(--accent);
+}
+
+.scheme-node.is-opcional rect {
+  fill: var(--window-bg);
+  stroke: var(--muted);
+  stroke-dasharray: 4 3;
+}
+
+.scheme text {
+  /* Mede a letra na unidade do desenho: ampliada, a largura relatada confere com a real */
+  text-rendering: geometricPrecision;
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.scheme .scheme-detail,
+.scheme .scheme-key {
+  fill: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.scheme .scheme-key {
+  text-anchor: start;
+}
+
+.scheme--mini .scheme-line {
+  stroke-width: 1;
+}
+
+.scheme--mini rect {
+  stroke-width: 0.8;
+}
+
+.scheme--mini text {
+  font-size: 10px;
 }
 
 .filter {
@@ -89,6 +190,11 @@
   gap: 30px;
 }
 
+.project-card .project-cover--scheme {
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius);
+}
+
 .project-card {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
@@ -96,9 +202,6 @@
   align-items: start;
 }
 
-.project-card .project-cover {
-  border-radius: var(--radius);
-}
 
 .project-info {
   display: grid;
@@ -126,9 +229,46 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 28px;
   align-items: center;
-  padding: 30px 28px;
+  padding: 22px 28px;
   background: var(--case-bg);
   color: var(--case-ink);
+}
+
+.study-hero.has-brief {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+/* Resumo do caso: a pergunta à esquerda, a resposta à direita */
+.brief {
+  display: grid;
+  gap: 8px;
+}
+
+.brief > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--window-border);
+}
+
+.brief dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.75;
+}
+
+.brief dd {
+  max-width: 62ch;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.brief > div:nth-child(2) dd {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .study-hero h3 {
@@ -146,6 +286,10 @@
 
 .study-hero .actions {
   margin-top: 18px;
+}
+
+.study-hero .project-cover--scheme {
+  border: 1px solid var(--window-border);
 }
 
 .study-hero .btn {
@@ -167,7 +311,10 @@
 
 .study-hero .project-cover {
   border-radius: var(--radius);
-  box-shadow: 0 16px 38px rgb(0 0 0 / 0.4);
+}
+
+.study-hero img.project-cover {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 12px 28px rgb(0 0 0 / 0.3);
 }
 
 .study-hero figcaption {
@@ -216,10 +363,51 @@
   font-size: 0.98rem;
 }
 
+/* Números medidos: o valor e o que ele quer dizer */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius);
+  background: var(--window-border);
+  overflow: hidden;
+}
+
+.metrics > div {
+  padding: 12px 14px;
+  background: var(--window-surface);
+}
+
+.metrics dt {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.metrics dd {
+  margin-top: 2px;
+  color: var(--ink-secondary);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.limits {
+  padding: 14px 16px;
+  border: 1px solid var(--window-border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+}
+
 @container (max-width: 600px) {
   .project-card,
-  .study-hero {
+  .study-hero,
+  .study-hero.has-brief {
     grid-template-columns: 1fr;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .study-hero {
@@ -241,7 +429,7 @@
 
 .fact {
   padding-top: 8px;
-  border-top: 3px solid var(--accent);
+  border-top: 1px solid var(--accent);
 }
 
 .fact dt {
@@ -257,8 +445,19 @@
 
 .shelf {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shelf .project-cover--scheme {
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius);
+}
+
+@container (max-width: 570px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .shelf-item {
@@ -270,14 +469,8 @@
   cursor: pointer;
 }
 
-.shelf-item .project-cover {
+.shelf-item .tilt {
   margin-bottom: 8px;
-  border-radius: var(--radius);
-  transition: transform 0.22s var(--ease-out);
-}
-
-.shelf-item:hover .project-cover {
-  transform: translateY(-3px);
 }
 
 .shelf-item > strong,
@@ -305,6 +498,7 @@
 }
 
 .badge {
+  border: 1px solid var(--window-border);
   border-radius: var(--radius-window);
   background: var(--window-surface);
   overflow: hidden;
@@ -314,15 +508,9 @@
   display: grid;
   place-items: center;
   height: 112px;
-  background: radial-gradient(circle at 0 100%, #2d62ec 0 54%, transparent 54.4%), var(--cobalt);
-  color: #fff;
-  font-size: 50px;
-}
-
-.badge-mark .ds-dot,
-.business-card .ds-dot,
-.system-head .ds-dot {
-  fill: var(--ipe);
+  border-bottom: 1px solid var(--window-border);
+  background: var(--window-titlebar);
+  font-size: 46px;
 }
 
 .badge h3 {
@@ -419,9 +607,10 @@
   display: grid;
   gap: 18px;
   padding: 24px;
+  border: 1px solid var(--window-border);
   border-radius: var(--radius-window);
-  background: radial-gradient(circle at 100% 0, #2d62ec 0 38%, transparent 38.3%), var(--cobalt);
-  color: #fff;
+  background: var(--window-surface);
+  box-shadow: var(--edge), var(--shadow-card);
 }
 
 .business-card-mark {
@@ -437,8 +626,8 @@
 }
 
 .business-card-email {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 1rem;
   overflow-wrap: anywhere;
   user-select: all;
 }
@@ -447,7 +636,7 @@
 
 .recruiter {
   display: grid;
-  gap: 28px;
+  gap: 20px;
   max-width: 1040px;
   margin: 0 auto;
 }
@@ -466,16 +655,55 @@
 
 .recruiter-projects {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
 }
 
 .recruiter-projects article {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-top: 12px;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius);
+}
+
+.recruiter-projects .is-featured {
+  border-color: var(--window-border-active);
   border-top: 3px solid var(--accent);
+  background: var(--window-surface);
+}
+
+.recruiter-projects header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recruiter-projects .is-featured h4 {
+  font-size: 1.15rem;
+}
+
+/* No fundo do cartão, para a etiqueta não se perder na superfície dele */
+.recruiter-projects .is-featured .tag {
+  background: var(--window-bg);
+}
+
+.featured-mark {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* A chegada em sequência é só da abertura */
+.recruiter .home-proofs {
+  animation: none;
 }
 
 .recruiter-projects .text {
@@ -690,6 +918,25 @@
 .term-line {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* davifetch: o monograma ao lado da ficha; sem espaço, em cima dela */
+.term-line {
+  clear: both;
+}
+
+.term-logo {
+  float: left;
+  margin: 4px 3ch 4px 0;
+  line-height: 1.25;
+  white-space: pre;
+}
+
+.term-facts {
+  clear: none;
+  overflow: hidden;
+  min-width: 36ch;
+  color: var(--ink-secondary);
 }
 
 .term-prompt,

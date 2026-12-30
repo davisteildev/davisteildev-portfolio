@@ -21,8 +21,12 @@ export function mountThemePicker(container, onPick) {
   container.addEventListener('click', event => {
     const button = closest(event, '[data-theme-btn]');
     if (!button?.dataset.themeBtn) return;
-    setTheme(button.dataset.themeBtn);
-    onPick?.(t(themes.find(theme => theme.id === getTheme())?.label ?? ''));
+    const { themeBtn } = button.dataset;
+    const { left, top, width, height } = button.getBoundingClientRect();
+    // Pelo teclado, o clique não tem posição: vale o centro do botão.
+    const byPointer = event.detail > 0;
+    setTheme(themeBtn, { x: byPointer ? event.clientX : left + width / 2, y: byPointer ? event.clientY : top + height / 2 });
+    onPick?.(t(themes.find(theme => theme.id === themeBtn)?.label ?? ''));
   });
   return render; // para quem continua na tela depois de trocar o idioma
 }

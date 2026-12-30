@@ -1,7 +1,7 @@
 /* Perfil público. Não inclua telefone, tokens nem credenciais, nem tecnologia
    que não tenha sido usada: tests/dados.test.cjs confere. */
 
-export const OS_VERSION = '4.0';
+export const OS_VERSION = '4.3';
 
 export const profile = {
   name: 'Davi Steil',
@@ -12,13 +12,25 @@ export const profile = {
   email: 'davipsteil@gmail.com',
   linkedin: 'https://www.linkedin.com/in/davi-steil',
   github: 'https://github.com/davisteildev',
+  sourceUrl: 'https://github.com/davisteildev/davisteildev-portfolio',
   portfolioUrl: 'https://davisteildev.github.io/davisteildev-portfolio/',
   resumePath: 'curriculo/Curriculo_Davi_Steil.html',
   resumePdfPath: 'curriculo/Curriculo_Davi_Steil.pdf',
+  resumePathEn: 'curriculo/Curriculo_Davi_Steil_EN.html',
+  resumePdfPathEn: 'curriculo/Curriculo_Davi_Steil_EN.pdf',
   education: 'Bacharelado em Ciência da Computação — UCB (mar/2026 – dez/2029)',
   award: '2º lugar / 10 finalistas com o projeto Access · Residência UCB + Porto Digital',
   english: 'Inglês B2 · Cambridge English'
 };
+
+/* Por que contratar, em uma linha. Cada prova leva ao lugar onde se confere.
+   O total de testes do DaviOS é o mesmo do README: tests/dados.test.cjs compara. */
+/** @type {import('../types').Proof[]} */
+export const proofs = [
+  { value: '2º lugar', label: 'Access · UCB + Porto Digital', open: 'laboratorio' },
+  { value: '402 testes', label: 'TestBot · 0 alarmes falsos', project: 'testbot' },
+  { value: '361 testes', label: 'DaviOS · código público', href: profile.sourceUrl }
+];
 
 /** @type {import('../types').SkillGroup[]} */
 export const skills = [
@@ -28,7 +40,7 @@ export const skills = [
   },
   {
     group: 'Back-end & IA',
-    items: [{ name: 'FastAPI' }, { name: 'APIs REST' }, { name: 'Google Gemini' }, { name: 'MySQL' }]
+    items: [{ name: 'FastAPI' }, { name: 'APIs REST' }, { name: 'Google Gemini' }, { name: 'MySQL' }, { name: 'SQLite' }, { name: 'Node.js' }, { name: 'Ollama' }]
   },
   {
     group: 'Front-end',
@@ -38,6 +50,8 @@ export const skills = [
     group: 'Qualidade & fluxo',
     items: [
       { name: 'Pytest' },
+      { name: 'unittest' },
+      { name: 'Playwright' },
       { name: 'Testes de integração' },
       { name: 'Revisão de segurança' },
       { name: 'Git', note: 'Versionamento deste portfólio' },
@@ -73,6 +87,6 @@ export const courses = [
   { name: 'GitHub, Figma e Lean Canvas', org: 'TIC em Trilhas / UCB', status: 'Concluído' },
   { name: 'IA Skills Fest', org: 'Microsoft', status: 'Concluído' },
   { name: 'Cambridge English B2', org: 'Certificação', status: 'Intermediário-avançado' },
-  { name: 'Formação Full Stack Web', org: 'Udemy (Jamilton)', status: 'Em andamento' },
+  { name: 'Formação Full Stack Web', org: 'Udemy (Jamilton e Jorge)', status: 'Concluído' },
   { name: 'Preparação DP-600', org: 'Microsoft', status: 'Em andamento' }
 ];

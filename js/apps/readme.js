@@ -1,3 +1,4 @@
+import { connectTilt } from '../core/dom.js';
 import { esc } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
 import { projects } from '../data/projects.js';
@@ -15,8 +16,8 @@ export default {
   description: 'Resumo em 30 segundos',
   keywords: 'inicio apresentacao resumo comece',
   desktopIcon: 'LEIA-ME',
-  width: 584,
-  height: 560,
+  width: 680,
+  height: 540,
   position: (w, h, width, height) => ({
     left: Math.min(Math.max(216, Math.round((w - width) * 0.3)), Math.max(216, w - 480 - width)),
     top: Math.round((h - height) * 0.42)
@@ -39,11 +40,11 @@ export default {
         </dl>
 
         <section>
-          <h3 class="heading">${t('Três projetos para ver agora')}</h3>
+          <h3 class="heading">${t('Projetos para ver agora')}</h3>
           <div class="shelf">
             ${projects.map(project => `
               <button type="button" class="shelf-item" data-project="${esc(project.id)}">
-                ${renderCover(project)}
+                <span class="tilt">${renderCover(project, { decorative: true })}</span>
                 <strong>${esc(project.shortTitle)}</strong>
                 <small>${esc(project.tags.slice(0, 2).map(tName).join(' · '))}</small>
               </button>
@@ -60,5 +61,6 @@ export default {
       </div>
     `;
     connectActions(container, system);
+    connectTilt(container);
   }
 };

@@ -1,5 +1,6 @@
 import { esc, externalLink } from '../core/html.js';
 import { t } from '../core/i18n.js';
+import { resume } from '../core/resume.js';
 import { profile } from '../data/profile.js';
 import { connectActions } from './actions.js';
 
@@ -17,14 +18,15 @@ export default {
   width: 640,
   height: 540,
   render(container, system) {
+    const { page, pdf } = resume();
     container.innerHTML = `
       <div class="stack">
         <div>
           <h3 class="lead">${t('Currículo em uma página A4')}</h3>
           <p class="text">${t('PDF com texto selecionável, pronto para enviar ou imprimir.')}</p>
           <div class="actions">
-            ${externalLink(profile.resumePdfPath, t('Abrir PDF'), 'btn btn-primary')}
-            ${externalLink(profile.resumePath, t('Versão web'), 'btn')}
+            ${externalLink(pdf, t('Abrir PDF'), 'btn btn-primary')}
+            ${externalLink(page, t('Versão web'), 'btn')}
             <button type="button" class="btn" data-copy-email>${t('Copiar e-mail')}</button>
           </div>
         </div>

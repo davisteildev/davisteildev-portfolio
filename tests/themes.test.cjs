@@ -3,8 +3,10 @@ const assert = require('node:assert/strict');
 const { DESKTOP, PHONE, scenario, runScenarios, settled } = require('./helpers.cjs');
 
 const THEMES = ['obsidian', 'claro', 'crt', 'midnight', 'paper-dark'];
-const HASHES = ['inicio', 'mapa', 'projetos', 'riseup', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
+const HASHES = ['inicio', 'mapa', 'projetos', 'riseup', 'projetos/testbot', 'projetos/weather', 'projetos/retrosound', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'lista'];
 const currentTheme = page => page.getAttribute('html', 'data-theme');
+/* A troca animada muda o tema no quadro seguinte ao do clique. */
+const themeBecomes = (page, theme) => page.waitForFunction(id => document.documentElement.dataset.theme === id, theme);
 
 /* Contraste do texto visível contra o pior fundo possível atrás dele,
    somando camadas translúcidas e considerando cada cor dos degradês. */
@@ -29,37 +31,54 @@ const lowContrast = page => page.evaluate(() => {
     return (hi + 0.05) / (lo + 0.05);
   };
   const COLOR = /(?:rgba?|color)\([^()]*\)/g;
+  // Mais de 200 azulejos, poucas cores.
+  const tileColors = [...new Set([...document.querySelectorAll('.tiles:not(.tiles--mark) path')].map(tile => getComputedStyle(tile).fill))].map(parse);
+  // A assinatura fica por cima deles, translúcida: o texto também pode cair sobre ela.
+  const marks = [...new Set([...document.querySelectorAll('.tiles--mark path, .tile-dot')].filter(tile => tile.checkVisibility()).map(tile => {
+    let alpha = 1;
+    for (let node = tile; node; node = node.parentElement) alpha *= Number(getComputedStyle(node).opacity);
+    return `${getComputedStyle(tile).fill}|${alpha}`;
+  }))].map(item => item.split('|')).map(([fill, alpha]) => [...parse(fill).slice(0, 3), Number(alpha)]);
+  const wall = [...tileColors.map(tile => tile.slice(0, 3)), ...marks.flatMap(mark => tileColors.map(tile => over(mark, tile.slice(0, 3))))];
   function backgrounds(el) {
     const chain = [];
     for (let node = el; node; node = node.parentElement) chain.unshift(getComputedStyle(node));
     const body = chain[1];
     let bases = [[255, 255, 255]];
     // O papel de parede fica atrás de tudo: vale o azulejo menos favorável.
-    const tiles = [...document.querySelectorAll('.tiles:not(.tiles--mark) path')].map(tile => parse(getComputedStyle(tile).fill));
     for (const style of chain) {
       const solid = parse(style.backgroundColor);
       bases = bases.map(base => over(solid, base));
-      if (style === body) bases.push(...tiles.map(tile => tile.slice(0, 3)));
+      if (style === body) bases.push(...wall);
       const stops = style.backgroundImage.includes('gradient') ? style.backgroundImage.match(COLOR) ?? [] : [];
-      if (stops.length) bases = bases.flatMap(base => stops.map(stop => over(parse(stop), base))).slice(0, 64);
+      if (stops.length) bases = bases.flatMap(base => stops.map(stop => over(parse(stop), base))).slice(0, 256);
     }
     return bases;
   }
   const failures = [];
-  const check = (el, color, text) => {
+  const check = (el, color, text, behind = backgrounds(el)) => {
     let opacity = 1;
     for (let node = el; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
     const [r, g, b, a] = parse(color);
-    const worst = Math.min(...backgrounds(el).map(base => ratio(over([r, g, b, a * opacity], base), base)));
-    if (worst < 4.5) failures.push(`${worst.toFixed(2)} ${el.className || el.tagName}: ${text.trim().slice(0, 30)}`);
+    const worst = Math.min(...behind.map(base => ratio(over([r, g, b, a * opacity], base), base)));
+    if (worst < 4.5) failures.push(`${worst.toFixed(2)} ${el.getAttribute('class') || el.tagName}: ${text.trim().slice(0, 30)}`);
   };
   for (const el of document.querySelectorAll('body *')) {
     // O número das paradas do mapa é decorativo para leitores de tela, mas é lido na tela.
     const seen = el.matches('.map-index i, .stop');
+    // Atrás de uma janela, a apresentação recua de propósito; sem janela, é medida por inteiro.
+    if (el.closest('.has-windows .identity')) continue;
     if (!el.checkVisibility() || (!seen && el.closest('[aria-hidden="true"], svg, :disabled'))) continue;
     const text = [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.data).join('');
     if (text.trim()) check(el, getComputedStyle(el).color, text);
     if (el.placeholder) check(el, getComputedStyle(el, '::placeholder').color, el.placeholder);
+  }
+  // Diagramas: a letra contra a caixa em que está ou, fora dela, contra o fundo da capa.
+  for (const el of document.querySelectorAll('.scheme text')) {
+    if (!el.checkVisibility() || el.closest('.has-windows .identity')) continue;
+    const box = el.closest('.scheme-node')?.querySelector('rect');
+    const base = backgrounds(el.closest('.project-cover'));
+    check(el, getComputedStyle(el).fill, el.textContent, box ? base.map(color => over(parse(getComputedStyle(box).fill), color)) : base);
   }
   return [...new Set(failures)];
 });
@@ -75,6 +94,7 @@ for (const theme of THEMES) {
       const failures = await lowContrast(page);
       if (failures.length) found[name] = failures;
     };
+    await inspect('abertura');
     for (const hash of HASHES) {
       await page.evaluate(value => { location.hash = value; }, hash);
       await inspect(hash);
@@ -128,9 +148,81 @@ for (const theme of THEMES) {
   });
 }
 
+// --ink sobre --window-bg, invertidos, são as cores dos avisos e da etiqueta da barra.
+scenario('temas: bordas de janelas e controles se destacam da superfície', DESKTOP, '', async page => {
+  const weak = await page.evaluate(themes => {
+    const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return themes.flatMap(theme => {
+      document.documentElement.dataset.theme = theme;
+      const style = getComputedStyle(document.documentElement);
+      const token = name => luminance(style.getPropertyValue(name).trim());
+      const ratio = (a, b) => (Math.max(token(a), token(b)) + 0.05) / (Math.min(token(a), token(b)) + 0.05);
+      return [['--window-border', 1.5], ['--window-border-active', 3], ['--ink', 4.5]]
+        .map(([name, least]) => [name, ratio(name, '--window-bg'), least])
+        .filter(([, value, least]) => !(value >= least))
+        .map(([name, value]) => `${theme} ${name} ${value.toFixed(2)}`);
+    });
+  }, THEMES);
+  assert.deepEqual(weak, []);
+});
+
+/* Todos os controles com o mouse em cima ao mesmo tempo, pelo protocolo do navegador. */
+for (const theme of THEMES) {
+  scenario(`contraste no tema ${theme}: controles sob o mouse`, { ...DESKTOP, reducedMotion: 'reduce' }, '', async page => {
+    await page.evaluate(id => localStorage.setItem('davios-theme', id), theme);
+    await page.reload();
+    const protocol = await page.context().newCDPSession(page);
+    await protocol.send('DOM.enable');
+    await protocol.send('CSS.enable');
+    const found = {};
+    const inspect = async name => {
+      await settled(page);
+      const { root } = await protocol.send('DOM.getDocument', { depth: 0 });
+      const { nodeIds } = await protocol.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'a, button, select, .cmd-item' });
+      await Promise.all(nodeIds.map(nodeId => protocol.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] })));
+      assert.equal(await page.$eval('#startBtn', el => getComputedStyle(el).backgroundColor), 'rgb(45, 98, 236)', 'o estado foi mesmo forçado');
+      const failures = await lowContrast(page);
+      if (failures.length) found[name] = failures;
+    };
+    await inspect('abertura');
+    for (const hash of HASHES) {
+      await page.evaluate(value => { location.hash = value; }, hash);
+      await inspect(hash);
+    }
+    await page.click('#startBtn');
+    await inspect('menu iniciar');
+    await page.click('#clockBtn');
+    await inspect('painel do relógio');
+    await page.keyboard.press('Control+k');
+    await inspect('busca');
+    assert.deepEqual(found, {});
+  });
+}
+
+for (const theme of THEMES) {
+  scenario(`contraste no tema ${theme}: tela de inicialização`, DESKTOP, '', async page => {
+    await page.evaluate(id => localStorage.setItem('davios-theme', id), theme);
+    await page.reload();
+    // Sem os dois últimos temporizadores, a tela fica aberta para ser medida.
+    await page.evaluate(() => {
+      const { setTimeout: later } = window;
+      window.setTimeout = (run, ms, ...rest) => (ms >= 1300 ? 0 : later(run, ms, ...rest));
+    });
+    await page.click('#startBtn');
+    await page.click('#rebootBtn');
+    await page.waitForFunction(() => document.querySelectorAll('.boot-steps li').length === 4);
+    await page.evaluate(() => document.querySelector('.boot-steps li:last-child').classList.add('is-done'));
+    await settled(page);
+    assert.deepEqual(await lowContrast(page), []);
+  });
+}
+
 scenario('tema: a escolha vale nas duas páginas e após recarregar', DESKTOP, '', async page => {
   await page.click('#clockBtn');
   await page.click('#trayPopover [data-theme-btn="claro"]');
+  await themeBecomes(page, 'claro');
   assert.equal(await page.getAttribute('#trayPopover [data-theme-btn="claro"]', 'aria-pressed'), 'true');
   await page.reload();
   assert.equal(await currentTheme(page), 'claro');
@@ -155,17 +247,17 @@ scenario('tema: valor salvo inválido volta ao padrão', DESKTOP, '', async page
 scenario('tema: no celular, dá para trocar a partir da tela inicial', PHONE, '', async page => {
   await page.tap('.desktop-icon[data-app-id="sistema"]');
   await page.tap('#win-sistema [data-theme-btn="claro"]');
-  assert.equal(await currentTheme(page), 'claro');
+  await themeBecomes(page, 'claro');
   assert.equal(await page.locator('[data-reset-layout]').isVisible(), false);
 });
 
 scenario('tema: terminal e Temas e sistema trocam o tema em sincronia', DESKTOP, '#sistema', async page => {
   await page.click('#win-sistema [data-theme-btn="crt"]');
-  assert.equal(await currentTheme(page), 'crt');
+  await themeBecomes(page, 'crt');
   await page.click('.desktop-icon[data-app-id="terminal"]');
   await page.keyboard.type('tema claro');
   await page.keyboard.press('Enter');
-  assert.equal(await currentTheme(page), 'claro');
+  await themeBecomes(page, 'claro');
   assert.equal(await page.getAttribute('#win-sistema [data-theme-btn="claro"]', 'aria-pressed'), 'true');
 });
 

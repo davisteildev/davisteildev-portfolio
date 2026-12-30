@@ -3,6 +3,7 @@
 /** @import { App, AppId, SearchEntry } from '../types' */
 import { getLanguage, inBothLanguages, setLanguage, t, tName } from '../core/i18n.js';
 import { setTheme } from '../core/preferences.js';
+import { resume } from '../core/resume.js';
 import { lab } from '../data/lab.js';
 import { courses, experiences, profile, skills } from '../data/profile.js';
 import { projects, projectsWith } from '../data/projects.js';
@@ -66,8 +67,9 @@ export function buildSearchIndex({ apps, openApp, openProject, startTour }) {
     ...[
       { label: 'Fazer o tour rápido', detail: t('Quatro paradas, cerca de 30 segundos'), keywords: 'tour guia guide show around', icon: 'tour', run: startTour },
       { label: 'Copiar e-mail', detail: profile.email, keywords: 'email mail', icon: 'copiar', run: copyEmail },
-      { label: 'Abrir currículo', detail: t('PDF de uma página, em português'), keywords: 'cv curriculum resume baixar download', icon: 'curriculo', run: () => visit(profile.resumePdfPath) },
+      { label: 'Abrir currículo', detail: t('PDF de uma página'), keywords: 'cv curriculum resume baixar download', icon: 'curriculo', run: () => visit(resume().pdf) },
       { label: 'Abrir LinkedIn', detail: t('Perfil em nova aba'), icon: 'linkedin', run: () => visit(profile.linkedin) },
+      { label: 'Código do DaviOS', detail: t('Repositório deste site, em nova aba'), keywords: 'github repositorio source code portfolio', icon: 'github', run: () => visit(profile.sourceUrl) },
       { label: 'Abrir GitHub', detail: t('Repositórios em nova aba'), keywords: 'codigo code', icon: 'github', run: () => visit(profile.github) },
       getLanguage() === 'en'
         ? { label: 'Ver em português', detail: 'Português', keywords: 'idioma lingua language portuguese', icon: 'idioma', run: () => setLanguage('pt') }

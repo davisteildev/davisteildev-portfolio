@@ -44,7 +44,7 @@ for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
     const panel = await page.innerText('#win-mapa .domain-panel');
     assert.match(panel, /Access/);
     assert.match(panel, /Monitoria/);
-    assert.deepEqual((await lit(page)).filter(id => ['riseup', 'weather', 'retrosound'].includes(id)), []);
+    assert.deepEqual((await lit(page)).filter(id => ['riseup', 'testbot', 'weather', 'retrosound'].includes(id)), []);
     assert.ok((await lit(page)).includes('access'));
     await page.click('#win-mapa .domain-panel [data-open="laboratorio"]');
     assert.equal(await front(page), 'laboratorio');
@@ -69,7 +69,7 @@ scenario('mapa: a linha passa por todas as paradas e se refaz com a janela', DES
       ramais: [...stage.querySelectorAll('.route-branch')].filter(el => el.checkVisibility()).length
     };
   });
-  assert.deepEqual(await measure(), { longe: [], fora: false, ramais: 5 });
+  assert.deepEqual(await measure(), { longe: [], fora: false, ramais: 7 });
   await page.focus('#win-mapa .win-grip');
   for (let i = 0; i < 25; i += 1) await page.keyboard.press('Shift+ArrowLeft');
   await page.waitForFunction(() => document.querySelector('#win-mapa .map-stage').dataset.shape === 'coluna');
@@ -98,7 +98,7 @@ scenario('mapa: o índice não perde o destino se a rolagem engasgar', DESKTOP, 
 });
 
 scenario('mapa: cada destino abre o lugar certo', DESKTOP, '#mapa', async page => {
-  for (const [selector, expected] of [['[data-project="riseup"]', 'riseup'], ['[data-project="weather"]', 'projetos'], ['[data-open="sobre"]', 'sobre'],
+  for (const [selector, expected] of [['[data-project="riseup"]', 'riseup'], ['[data-project="testbot"]', 'projetos'], ['[data-project="weather"]', 'projetos'], ['[data-open="sobre"]', 'sobre'],
     ['[data-open="competencias"]', 'competencias'], ['[data-open="laboratorio"]', 'laboratorio'], ['[data-open="contato"]', 'contato']]) {
     if (await front(page) !== 'mapa') await page.click('.task-item[data-task-id="mapa"]');
     await page.locator(`#win-mapa ${selector}`).first().click();
@@ -106,10 +106,51 @@ scenario('mapa: cada destino abre o lugar certo', DESKTOP, '#mapa', async page =
   }
 });
 
-scenario('mapa: o RiseUp é o projeto em destaque', DESKTOP, '#mapa', async page => {
+for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
+  scenario(`mapa (${name}): RiseUp e TestBot têm o mesmo tamanho, maior que o dos outros`, options, '#mapa', async page => {
+    await settled(page);
+    const sizes = Object.fromEntries(await page.$$eval('#win-mapa .map-project', els => els.map(el => [el.dataset.item, [el.offsetWidth, el.offsetHeight]])));
+    const near = (a, b) => Math.abs(a - b) <= 2;
+    assert.ok(near(sizes.riseup[0], sizes.testbot[0]) && near(sizes.riseup[1], sizes.testbot[1]), JSON.stringify(sizes));
+    const area = ([width, height]) => width * height;
+    assert.ok(area(sizes.testbot) > 1.5 * Math.max(area(sizes.weather), area(sizes.retrosound)), JSON.stringify(sizes));
+  });
+}
+
+scenario('mapa: nenhum título de parada cortado pela borda na abertura', DESKTOP, '#mapa', async page => {
   await settled(page);
-  const sizes = await page.$$eval('#win-mapa .map-project', els => els.map(el => [el.dataset.item, el.offsetWidth * el.offsetHeight]));
-  assert.equal(sizes.sort((a, b) => b[1] - a[1])[0][0], 'riseup');
+  assert.deepEqual(await page.evaluate(() => {
+    const { bottom } = document.querySelector('#win-mapa .map-scroll').getBoundingClientRect();
+    return [...document.querySelectorAll('#win-mapa .station > h3')].filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.top < bottom && box.bottom > bottom - 4;
+    }).map(el => el.innerText);
+  }), []);
+});
+
+scenario('mapa: nos temas escuros, o ramal aceso não se confunde com a linha', DESKTOP, '#mapa', async page => {
+  for (const theme of ['obsidian', 'crt', 'midnight', 'paper-dark']) {
+    await page.evaluate(id => { document.documentElement.dataset.theme = id; }, theme);
+    await settled(page);
+    const distance = await page.evaluate(() => {
+      const [line, branch] = ['.route-line', '.route-branch.is-active']
+        .map(selector => getComputedStyle(document.querySelector(`#win-mapa ${selector}`)).stroke.match(/\d+/g).map(Number));
+      return Math.hypot(...line.map((value, i) => value - branch[i]));
+    });
+    assert.ok(distance > 80, `${theme}: ${distance.toFixed(0)}`);
+  }
+});
+
+scenario('mapa: a linha respira longe das bordas e as capas do RiseUp e do TestBot mostram a arquitetura', DESKTOP, '#mapa', async page => {
+  await settled(page);
+  const { left, right } = await page.evaluate(() => {
+    const view = document.querySelector('#win-mapa .map-scroll');
+    const start = view.getBoundingClientRect().left;
+    const line = document.querySelector('#win-mapa .route-line').getBoundingClientRect();
+    return { left: line.left - start, right: start + view.clientWidth - line.right };
+  });
+  assert.ok(left >= 8 && right >= 8, `esquerda ${left}, direita ${right}`);
+  for (const id of ['riseup', 'testbot']) assert.equal(await page.locator(`#win-mapa .map-project[data-item="${id}"] .scheme:visible`).count(), 1, id);
 });
 
 scenario('mapa: com movimento reduzido, nada fica em movimento', { ...DESKTOP, reducedMotion: 'reduce' }, '#mapa', async page => {

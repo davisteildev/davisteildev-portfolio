@@ -2,6 +2,7 @@
 import { connectRiseUpContent, renderRiseUpContent } from './apps/riseup-content.js';
 import { onLanguageChange, startLanguage } from './core/i18n.js';
 import { applyTheme, getTheme } from './core/preferences.js';
+import { connectResumeLinks } from './core/resume.js';
 import { startClock } from './shell/clock.js';
 import { copyEmail } from './shell/feedback.js';
 import { createLightbox } from './shell/lightbox.js';
@@ -13,6 +14,7 @@ applyTheme(getTheme());
 paintWallpaper(find('.wallpaper'));
 mountQuickLinks();
 startLanguage();
+connectResumeLinks();
 startClock();
 
 const lightbox = createLightbox();

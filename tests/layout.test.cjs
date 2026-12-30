@@ -7,6 +7,11 @@ const box = async (page, id) => {
   return page.locator(`#win-${id}`).boundingBox();
 };
 const front = page => page.$eval('.os-window.is-focused', el => el.dataset.appId);
+const onlyHome = async page => {
+  await page.waitForFunction(() => document.documentElement.dataset.ready);
+  assert.equal(await page.locator('.os-window').count(), 0);
+  assert.equal(await page.locator('.identity h1').isVisible(), true);
+};
 const saved = page => page.evaluate(() => localStorage.getItem('davios-layout'));
 const nudge = async (page, id, ...keys) => {
   await page.focus(`#win-${id} .win-grip`);
@@ -14,15 +19,16 @@ const nudge = async (page, id, ...keys) => {
 };
 
 scenario('layout: posição, tamanho, ordem e minimizadas voltam ao recarregar', DESKTOP, '', async page => {
+  await page.click('.task-item[data-task-id="sobre"]');
   await page.click('.task-item[data-task-id="terminal"]');
   await page.click('#win-terminal [data-action="min"]');
   await page.click('.task-item[data-task-id="contato"]');
   await nudge(page, 'contato', 'ArrowRight', 'ArrowDown', 'Shift+ArrowRight');
-  await page.focus('#win-readme .win-grip');
+  await page.focus('#win-sobre .win-grip');
   const before = await box(page, 'contato');
   await page.reload(); // o endereço ainda é #contato
   assert.deepEqual(await box(page, 'contato'), before);
-  assert.equal(await front(page), 'readme');
+  assert.equal(await front(page), 'sobre');
   assert.equal(await page.locator('#win-terminal').isVisible(), false);
 });
 
@@ -42,10 +48,28 @@ scenario('layout: maximizada volta maximizada', DESKTOP, '#sobre', async page =>
   assert.equal(await page.locator('#win-sobre.is-maximized').count(), 1);
 });
 
-scenario('layout: se tudo foi fechado, a apresentação volta na próxima visita', DESKTOP, '', async page => {
-  await page.click('#win-readme [data-action="close"]');
+scenario('layout: se tudo foi fechado, a próxima visita começa na apresentação', DESKTOP, '', async page => {
+  await page.click('.task-item[data-task-id="contato"]');
+  await page.click('#win-contato [data-action="close"]');
+  await page.waitForTimeout(400);
   await page.reload();
-  assert.equal(await front(page), 'readme');
+  await onlyHome(page);
+});
+
+/* Outra aba é outra visita: a sessão da primeira não vai junto. */
+scenario('layout: numa visita nova, as janelas voltam minimizadas e a apresentação fica à vista', DESKTOP, '', async page => {
+  await page.click('.task-item[data-task-id="contato"]');
+  await nudge(page, 'contato', 'ArrowRight', 'ArrowDown');
+  const before = await box(page, 'contato');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('davios-layout'))?.rects.contato);
+  const visit = await page.context().newPage();
+  await visit.goto(page.url().split('#')[0]);
+  await visit.waitForFunction(() => document.documentElement.dataset.ready);
+  await settled(visit); // a saída, já transparente e inerte, ainda ocupa 0,34 s
+  assert.equal(await visit.locator('.os-window:visible').count(), 0);
+  assert.equal(await visit.locator('.identity h1').isVisible(), true);
+  await visit.click('.task-item[data-task-id="contato"]');
+  assert.deepEqual(await box(visit, 'contato'), before);
 });
 
 scenario('layout: link direto abre à frente do layout salvo', DESKTOP, '#sobre', async page => {
@@ -71,7 +95,9 @@ for (const value of ['{', 'null', '{"rects":{"contato":{"left":"x"}},"open":[{"i
     await page.waitForFunction(() => localStorage.getItem('davios-layout'));
     await page.context().addInitScript(text => { if (!sessionStorage.done) { sessionStorage.done = 1; localStorage.setItem('davios-layout', text); } }, value);
     await page.reload();
-    assert.equal(await front(page), 'readme');
+    await onlyHome(page);
+    await page.click('.task-item[data-task-id="contato"]');
+    assert.equal(await front(page), 'contato');
   });
 }
 
@@ -98,7 +124,7 @@ scenario('layout: com o armazenamento bloqueado o site funciona', DESKTOP, '', a
     Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('bloqueado', 'SecurityError'); } });
   });
   await page.reload();
-  assert.equal(await front(page), 'readme');
+  await onlyHome(page);
   await page.click('.task-item[data-task-id="contato"]');
   await page.waitForTimeout(400);
   assert.equal(await front(page), 'contato');

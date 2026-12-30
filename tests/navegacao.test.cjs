@@ -35,13 +35,13 @@ scenario('abrir em janela estreita e ampliar não apaga o layout salvo', DESKTOP
   assert.equal(await page.locator('#win-contato').isVisible(), true);
 });
 
-scenario('subir de um estudo leva à pasta, mesmo vindo de outro estudo', DESKTOP, '', async page => {
+scenario('subir de um estudo leva à pasta, mesmo vindo de outro estudo', DESKTOP, '#inicio', async page => {
   await page.click('#win-readme [data-project="weather"]');
   await openFromSearch(page, 'retrosound');
   assert.equal(hash(page), '#projetos/retrosound');
   await page.locator('#win-projetos button', { hasText: /^\W*Projetos$/ }).first().click();
   await page.waitForFunction(() => location.hash === '#projetos');
-  assert.equal(await page.locator('#win-projetos [data-project]').count() >= 3, true);
+  assert.equal(await page.locator('#win-projetos [data-project]').count() >= 4, true);
 });
 
 scenario('celular: fechar depois de um link direto e um estudo sai de uma vez', PHONE, '#projetos', async page => {
@@ -67,14 +67,14 @@ scenario('celular: tour iniciado em link direto fecha para a tela inicial', PHON
   assert.equal(await page.locator('#tour').isVisible(), false);
 });
 
-scenario('navegador sem checkVisibility: menus abrem e janelas fecham', DESKTOP, '', async page => {
+scenario('navegador sem checkVisibility: menus abrem e janelas fecham', DESKTOP, '#contato', async page => {
   await page.addInitScript(() => { delete Element.prototype.checkVisibility; });
   await page.reload();
   await page.click('#startBtn');
   assert.equal(await page.locator('#rebootBtn').isVisible(), true);
   await page.keyboard.press('Escape');
-  await page.click('#win-readme [data-action="close"]');
-  await page.locator('#win-readme').waitFor({ state: 'detached' });
+  await page.click('#win-contato [data-action="close"]');
+  await page.locator('#win-contato').waitFor({ state: 'detached' });
 });
 
 scenario('fechar durante o arraste some com a prévia do encaixe', DESKTOP, '#contato', async page => {

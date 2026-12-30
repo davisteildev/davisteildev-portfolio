@@ -2,6 +2,8 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
+  // Ferramentas locais de quem desenvolve: não fazem parte do site nem do repositório
+  { ignores: ['.agents/'] },
   js.configs.recommended,
   {
     rules: {

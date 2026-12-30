@@ -19,16 +19,20 @@
   position: relative;
 }
 
-/* A linha também liga as paradas do índice */
+/* A linha também liga as paradas do índice: cada parada desenha a sua metade do
+   trecho, sem passar do próprio espaço */
+.map-index li:not(:first-child)::before,
 .map-index li:not(:last-child)::after {
   content: "";
   position: absolute;
   left: 21px;
-  top: 34px;
-  height: 20px;
+  height: 10px;
   width: 2px;
   background: var(--window-border-active);
 }
+
+.map-index li::before { top: 0; }
+.map-index li::after { bottom: 0; }
 
 .map-index button {
   display: flex;
@@ -142,10 +146,17 @@
 
 .route-branch.is-active {
   stroke: var(--lit);
-  stroke-width: 4;
+  stroke-width: 5;
 }
 
-[data-shape="coluna"] .route-branch {
+/* A luz que vai da área escolhida aos projetos dela */
+.route-pulse {
+  stroke: var(--ink);
+  stroke-width: 7;
+  stroke-dasharray: 22 200;
+}
+
+[data-shape="coluna"] :is(.route-branch, .route-pulse) {
   display: none;
 }
 
@@ -158,7 +169,8 @@
 }
 
 /* A cor da área escolhida, clara o bastante para se ler como linha */
-.map-stage { --lit: var(--link); }
+.map-stage { --lit: #9dbdff; }
+[data-theme="claro"] .map-stage { --lit: var(--link); }
 .map-stage[data-domain="frontend"] { --lit: var(--ipe); }
 .map-stage[data-domain="qualidade"] { --lit: var(--ok); }
 .map-stage[data-domain="impacto"] { --lit: #ee7f63; }
@@ -225,9 +237,10 @@
   gap: 2px;
   height: calc(100% - 42px);
   padding: 20px;
-  border-radius: var(--radius-window) var(--radius-window) var(--radius-window) 0;
-  background: radial-gradient(circle at 100% 0, #2d62ec 0 38%, transparent 38.4%), var(--cobalt);
-  color: #fff;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-window);
+  background: var(--window-surface);
+  box-shadow: var(--edge), var(--shadow-card);
   font-size: 0.92rem;
 }
 
@@ -235,10 +248,6 @@
   margin-bottom: auto;
   align-self: flex-start;
   height: 34px;
-}
-
-.map-core .ds-dot {
-  fill: var(--ipe);
 }
 
 .map-core-name {
@@ -254,47 +263,30 @@
   margin-top: 14px;
 }
 
-.map-core .btn {
-  border-color: #fff;
-  background: transparent;
-  color: #fff;
-}
-
-.map-core .btn-primary {
-  border-color: transparent;
-  background: var(--ipe);
-  color: #241a00;
-}
-
-.map-core :focus-visible {
-  outline-color: #fff;
-}
-
-/* Projetos */
+/* Projetos: os dois principais inteiros, com o mesmo peso; os outros, empilhados ao lado */
 .map-projects {
   display: grid;
-  grid-template-columns: 1.9fr 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1.45fr)) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 14px;
   height: calc(100% - 42px);
 }
+
+.map-project:nth-child(-n + 2) { grid-row: 1 / -1; }
 
 .map-project {
   position: relative;
   display: flex;
   flex-direction: column;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--window-border);
   border-radius: var(--radius-window);
   background: var(--window-surface);
   color: var(--ink);
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.24s var(--ease-out), box-shadow 0.24s;
-}
-
-.map-project:hover {
-  transform: translateY(-3px);
+  transition: transform 0.55s var(--ease-spring), box-shadow 0.24s;
 }
 
 .map-project .project-cover {
@@ -303,13 +295,25 @@
   aspect-ratio: auto;
 }
 
-.map-project:not(:first-child) .project-cover {
-  height: 120px;
+.map-project:nth-child(n + 3) .project-cover {
+  height: 64px;
 }
 
+.map-project:nth-child(n + 3) .map-project-text {
+  padding: 6px 12px 8px;
+}
+
+/* O recorte mantém inteiros o nome da cidade, o sol e o título da vitrine */
+.map-project[data-item="weather"] .project-cover { object-position: 45% 0; }
+.map-project[data-item="retrosound"] .project-cover { object-position: 8% 0; }
+
+/* O texto fica acima do brilho: o contraste não muda com o mouse */
 .map-project-text {
+  position: relative;
+  z-index: 1;
   display: block;
   padding: 10px 14px 12px;
+  background: var(--window-surface);
 }
 
 .map-project strong,
@@ -329,6 +333,10 @@
 
 .map-project.is-lit {
   box-shadow: 0 0 0 2px var(--window-bg), 0 0 0 5px var(--lit);
+}
+
+.map-project:nth-child(-n + 2).is-lit {
+  box-shadow: 0 0 0 2px var(--window-bg), 0 0 0 6px var(--lit), 0 14px 34px color-mix(in srgb, var(--lit) 38%, transparent);
 }
 
 /* Áreas */
@@ -500,6 +508,15 @@
   user-select: all;
 }
 
+/* Respiro entre a linha e as bordas da janela. Começa em 876 px para o palco
+   nunca ficar abaixo do limite de coluna única (860 px). */
+@container (min-width: 876px) {
+  .map-stage {
+    margin: 0 8px;
+    padding-inline: 22px;
+  }
+}
+
 /* ---- Uma parada embaixo da outra (o mesmo limite de js/apps/mapa) ---- */
 
 @container (max-width: 859.98px) {
@@ -540,15 +557,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .map-project:first-child {
+  .map-projects {
+    grid-template-rows: none;
+  }
+
+  .map-project:nth-child(-n + 2) {
+    grid-row: auto;
     grid-column: 1 / -1;
   }
 
-  .map-project:first-child .project-cover {
-    min-height: 130px;
+  .map-project:nth-child(-n + 2) .project-cover {
+    min-height: 170px;
   }
 
-  .map-project:not(:first-child) .project-cover {
+  .map-project:nth-child(n + 3) .project-cover {
     height: 84px;
   }
 
@@ -575,12 +597,22 @@
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 
+  .map-index li:not(:first-child)::before,
   .map-index li:not(:last-child)::after {
-    left: calc(50% + 16px);
-    right: calc(-50% + 16px);
     top: 21px;
+    bottom: auto;
     width: auto;
     height: 2px;
+  }
+
+  .map-index li:not(:first-child)::before {
+    left: 0;
+    right: calc(50% + 13px);
+  }
+
+  .map-index li:not(:last-child)::after {
+    left: calc(50% + 13px);
+    right: 0;
   }
 
   .map-index button {
@@ -634,6 +666,7 @@
   height: 4px;
   border-radius: 4px;
   background: var(--window-border-active);
+  transform-origin: 0 50%;
   transition: background 0.3s;
 }
 

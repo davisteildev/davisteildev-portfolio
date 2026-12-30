@@ -2,6 +2,7 @@
    maximizada e posição. A interface acompanha por subscribe(). */
 /** @import { App, AppId, AppView, DesktopState, Layout, Rect, SnapZone } from '../types' */
 import { fitRect, initialRect, moveRect, resizeRect, snapRect, snapZone } from './geometry.js';
+import { play } from './dom.js';
 import { canFocus } from './focus.js';
 import { createFrame } from './window-frame.js';
 
@@ -24,16 +25,18 @@ import { createFrame } from './window-frame.js';
  * - isModal(): em tela cheia, se a janela é a única coisa em uso
  * - requestClose(id): fechar pela interface passa por aqui, por causa do histórico
  * - fallbackFocus(id): elemento que recebe o foco quando a janela some
+ * - dockButton(id): botão da barra para onde a janela vai ao minimizar
  * @param {{
  *   layer: HTMLElement,
  *   compactQuery: MediaQueryList,
  *   mount(app: App, body: HTMLElement, kept?: string): AppView | null,
  *   isModal(): boolean,
  *   requestClose(id: AppId): void,
- *   fallbackFocus(id: AppId, reason: 'minimize' | 'close'): HTMLElement | undefined
+ *   fallbackFocus(id: AppId, reason: 'minimize' | 'close'): HTMLElement | undefined,
+ *   dockButton(id: AppId): HTMLElement | undefined
  * }} options
  */
-export function createWindowManager({ layer, compactQuery, mount, isModal, requestClose, fallbackFocus }) {
+export function createWindowManager({ layer, compactQuery, mount, isModal, requestClose, fallbackFocus, dockButton }) {
   /** @type {Map<AppId, Win>} */
   const windows = new Map();
   /** Posição escolhida pela pessoa, mesmo com a janela fechada. @type {Map<AppId, Rect>} */
@@ -85,6 +88,35 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
       });
     });
     listeners.forEach(listener => listener(getState()));
+  }
+
+  /* Só mede a barra quando uma janela vai minimizar ou voltar. */
+  /** @param {Win} win */
+  function aimAtDock(win) {
+    const button = isCompact() ? undefined : dockButton(win.app.id);
+    if (!button || !win.rect) {
+      win.frame.aim(null);
+      return;
+    }
+    const target = button.getBoundingClientRect();
+    const origin = layer.getBoundingClientRect();
+    const box = win.maximized ? { left: 0, top: 0, ...area() } : fitRect(win.rect, area());
+    win.frame.aim({
+      x: Math.round(target.left + target.width / 2 - origin.left - box.left - box.width / 2),
+      y: Math.round(target.top + target.height / 2 - origin.top - box.top - box.height / 2),
+      scale: Math.max(0.04, Number((target.width / box.width).toFixed(3)))
+    });
+  }
+
+  /** Clarão no lugar do encaixe, que some sozinho. @param {Rect} rect */
+  function flash(rect) {
+    const ring = document.createElement('div');
+    ring.className = 'snap-flash';
+    Object.assign(ring.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+    layer.append(ring);
+    const shown = play(ring, [{ opacity: 0.9, transform: 'scale(0.97)' }, { opacity: 0, transform: 'scale(1.025)' }], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    if (shown) shown.onfinish = shown.oncancel = () => ring.remove();
+    else ring.remove();
   }
 
   /** @param {Win} win */
@@ -142,6 +174,7 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
   function activate(id) {
     const win = windows.get(id);
     if (!win) return;
+    if (win.minimized) aimAtDock(win);
     win.minimized = false;
     hiddenByDesktop = [];
     order = [...order.filter(other => other !== id), id];
@@ -154,6 +187,7 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
     const win = windows.get(id);
     if (!win) return;
     const hadFocus = win.frame.el.contains(document.activeElement);
+    aimAtDock(win);
     win.minimized = true;
     if (focusedId === id) focusedId = topVisible();
     render();
@@ -166,7 +200,9 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
     const targets = visible.length ? visible : hiddenByDesktop;
     targets.forEach(id => {
       const win = windows.get(id);
-      if (win) win.minimized = visible.length > 0;
+      if (!win) return;
+      aimAtDock(win);
+      win.minimized = visible.length > 0;
     });
     hiddenByDesktop = visible;
     focusedId = topVisible();
@@ -317,13 +353,18 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
         suggest(null);
         if (!moved) return;
         win.beforeSnap = null;
+        if (!target || windows.get(id) !== win) return;
+        const dropped = win.rect ?? free;
+        const snapped = target === 'max' ? { left: 0, top: 0, ...area() } : snapRect(target, area());
         if (target === 'max') {
           apply(free);
           toggleMaximize(id);
-        } else if (target) {
-          apply(snapRect(target, area()));
+        } else {
+          apply(snapped);
           win.beforeSnap = free;
         }
+        win.frame.glide(dropped, snapped);
+        flash(snapped);
       },
       cancel: () => suggest(null)
     };

@@ -8,7 +8,7 @@ const card = page => page.locator('#tour');
 const active = page => page.evaluate(() => document.activeElement.dataset.tour ?? document.activeElement.closest('.os-window')?.dataset.appId ?? document.activeElement.className);
 
 scenario('tour: em um clique, percorre as quatro paradas e termina no contato', DESKTOP, '', async page => {
-  await page.click('#win-readme [data-start-tour]');
+  await page.click('.identity [data-start-tour]');
   const dialog = page.getByRole('dialog', { name: /mapa/i }).and(card(page));
   assert.equal(await dialog.isVisible(), true);
   for (const [index, id] of STEPS.entries()) {
@@ -19,9 +19,9 @@ scenario('tour: em um clique, percorre as quatro paradas e termina no contato', 
   }
   assert.match(await page.innerText('#tour [data-tour="next"]'), /Concluir/);
   assert.equal(await page.locator('#tour a[download]').isVisible(), true);
-  // As janelas do tour não se acumulam: ficam o LEIA-ME, que já estava aberto, e a última.
+  // As janelas do tour não se acumulam: fica só a última.
   await settled(page);
-  assert.deepEqual(await page.$$eval('.os-window:not(.is-leaving)', els => els.map(el => el.dataset.appId).sort()), ['contato', 'readme']);
+  assert.deepEqual(await page.$$eval('.os-window:not(.is-leaving)', els => els.map(el => el.dataset.appId).sort()), ['contato']);
   await page.keyboard.press('Enter');
   assert.equal(await card(page).isVisible(), false);
   assert.equal(await active(page), 'contato', 'o foco vai para a janela que ficou');
@@ -40,7 +40,7 @@ scenario('tour: voltar refaz o caminho e some na primeira parada', DESKTOP, '', 
 
 for (const [name, leave] of [['botão', page => page.click('#tour [data-tour="close"]')], ['Esc', page => page.keyboard.press('Escape')]]) {
   scenario(`tour: ${name} sai a qualquer momento e mantém o que estava à mostra`, DESKTOP, '', async page => {
-    await page.click('#win-readme [data-start-tour]');
+    await page.click('.identity [data-start-tour]');
     await page.click('#tour [data-tour="next"]');
     await leave(page);
     assert.equal(await card(page).isVisible(), false);
@@ -50,7 +50,7 @@ for (const [name, leave] of [['botão', page => page.click('#tour [data-tour="cl
 }
 
 scenario('tour: dá para mexer na página e seguir de onde parou', DESKTOP, '', async page => {
-  await page.click('#win-readme [data-start-tour]');
+  await page.click('.identity [data-start-tour]');
   await page.click('#win-mapa [data-domain-pick="impacto"]');
   await page.click('#tour [data-tour="next"]');
   assert.equal(await front(page), 'riseup');
@@ -67,7 +67,7 @@ scenario('tour: começa pela busca e acompanha a troca de idioma', DESKTOP, '', 
 });
 
 scenario('tour: Reiniciar também encerra o tour', DESKTOP, '', async page => {
-  await page.click('#win-readme [data-start-tour]');
+  await page.click('.identity [data-start-tour]');
   await page.click('#startBtn');
   await page.click('#rebootBtn');
   await page.waitForFunction(() => document.getElementById('rebootOverlay').hidden);
@@ -118,7 +118,7 @@ scenario('tour: no celular, o leitor de tela alcança o cartão', PHONE, '', asy
 });
 
 scenario('tour: o painel do relógio abre na frente do cartão', DESKTOP, '', async page => {
-  await page.click('#win-readme [data-start-tour]');
+  await page.click('.identity [data-start-tour]');
   await page.click('button.tray-clock');
   const hidden = await page.$$eval('.tray-popover button', els => els.filter(el => el.checkVisibility()).filter(el => {
     const { left, top, width, height } = el.getBoundingClientRect();

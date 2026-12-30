@@ -1,5 +1,198 @@
 # Registro de validação
 
+## Ciclo 14: correções da auditoria independente (29/12/2026)
+
+### Problemas corrigidos
+
+- **Ações repetidas na abertura:** no computador, o currículo fica só na barra. No celular, currículo e projetos saíram do cartão, porque já estão no topo e nos atalhos de baixo; o Modo leitura virou a ação principal.
+- **Fundo brigando com a janela:** com uma janela à mostra, a apresentação cai para 24% de opacidade. Continua clicável, acende com o foco do teclado e volta inteira quando a janela é minimizada ou fechada.
+- **Estudo do TestBot:** a janela de Projetos passou de 860×580 para 900×640. A 1366×768, o resumo, o diagrama e o Contexto cabem na abertura.
+- **Modo Recrutador:** três provas no topo, até seis tecnologias por projeto, e RiseUp e TestBot com selo e superfície própria.
+- **Marca DS:** ficou menor, no canto de cima, acima das provas. O ponto não aparece mais cortado atrás delas.
+- **`riseup.html`:** navegação à esquerda; links, idioma, currículo e relógio à direita.
+- **Celular:** uma prova por linha e um cartão por linha, com o diagrama completo e a legenda a partir de 360 px de largura.
+- **Mapa:** RiseUp e TestBot têm o mesmo tamanho, e nenhum título de parada aparece cortado na abertura.
+- **Currículos:** resumo impessoal nos dois idiomas, como os tópicos.
+- **Imagem de compartilhamento:** ganhou uma faixa com RiseUp, TestBot, o total de testes dos dois projetos e "Estágio / Júnior". Um teste compara a descrição dela com a contagem atual; a imagem precisa ser refeita à mão quando a contagem mudar.
+
+### Testes
+
+- São 30 a mais, a maioria em `tests/hierarquia.test.cjs`. As correções tiveram um teste visto falhando antes.
+- O contraste passou a medir a abertura sem janela, nos cinco temas. Atrás de uma janela, o texto atenuado fica de propósito abaixo de 4,5:1 e não entra na medição.
+- As capturas ainda mostraram a legenda do diagrama encostando na caixa ao lado, no celular em inglês. Foi corrigida, com teste.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela: 0 falhas e 810 com efeito. No computador, `modo_recrutador` e `relogio_tema_crt` não foram sorteadas.
+
+### Limitações
+
+- Só Chromium, com celulares emulados.
+- A 320 px de largura, o diagrama continua reduzido e sem legenda: o completo ficaria com letra menor que 12 px.
+
+## Ciclo 13: auditoria de recrutador e de líder técnico (29/12/2026)
+
+### Como foi feita
+
+- Antes de editar, capturas em 1366×768, 1024×768, 1440×900 e 390×844, em português e inglês, nos temas Obsidiana, Claro e Meia-noite. Entraram a abertura, os estudos do RiseUp e do TestBot, o Modo Recrutador, o Mapa, Competências, Sobre, os dois currículos e a imagem de compartilhamento.
+- Os números do TestBot foram procurados em todos os ramos do repositório dele, só para leitura. Todos têm registro: `docs/RESULTADOS.md` (v0.4, etapa 3, e v0.6, etapa 2) e `relatorio/memoria_v06.json`, já no ramo `main`.
+- Cada falha com teste automático foi vista falhando antes da correção.
+
+### Problemas corrigidos
+
+- **"Às cegas" era falso.** As 4 explicações do modelo local foram lidas uma vez, por quem desenvolveu, sem segundo avaliador. O texto agora diz isso.
+- **Apoio de IA não declarado.** O repositório do TestBot declara; o site, os currículos e o README não. Agora declaram.
+- **Topo dos estudos de caso:** RiseUp e TestBot respondem na primeira tela o que é, minha fatia, stack, resultado e limite, no computador e no celular em pé. Antes, os limites do TestBot ficavam no fim da página.
+- **RiseUp:** o diagrama do estudo passou a ser o mesmo da abertura. Saíram o cartão que só dizia "MySQL" e frases genéricas.
+- **Visita repetida:** a janela da visita anterior cobria o nome, as provas e os projetos. Numa aba nova, as janelas voltam minimizadas na barra, com posição e tamanho. Recarregar continua devolvendo tudo como estava.
+- **Imagem de compartilhamento:** ainda era a da versão 3, sem o que Davi busca nem um projeto. A nova segue a versão 5 e foi conferida a 400 e a 200 px de largura.
+- **Cargo:** os currículos usavam outra frase. Agora é a mesma do site, nos dois idiomas.
+- **Acabamento:** a grade de números do TestBot deixava quatro células vazias, as colunas de Cursos e idiomas não se alinhavam e a barra de `riseup.html` ocupava duas linhas no celular.
+
+### Testes
+
+- São 12 a mais: resumo do caso na primeira tela (seis cenários), grade sem célula vazia, colunas alinhadas, barra em uma linha, visita nova, apoio de IA declarado e cargo igual em todo lugar.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela: 0 falhas e 810 com efeito.
+
+### Limitações
+
+- Só Chromium. Firefox e WebKit não foram testados.
+- No celular deitado, o resumo do caso não cabe inteiro na primeira tela.
+- Os números do TestBot são da v1.0. As versões seguintes ainda não entraram no site.
+
+## Ciclo 12: abertura, diagramas e TestBot da versão 4.3 (29/12/2026)
+
+### O que entrou
+
+- **Abertura:** nome, função, três provas, RiseUp e TestBot, com atalhos para projetos, currículo, código do site e e-mail. O LEIA-ME não abre mais sozinho, nem depois de Reiniciar ou de um link direto.
+- **Diagramas:** arquitetura do RiseUp e do TestBot em SVG, com as cores do tema e uma versão reduzida para espaços pequenos. Um projeto sem desenho próprio pode listar as etapas em `scheme`.
+- **TestBot:** estudo de caso com números e limites, também no Mapa, em Competências, no Modo Recrutador, no Terminal, na busca e no resumo sem JavaScript.
+- **Currículo:** versão em inglês. Todo link segue o idioma em uso. O curso Full Stack Web passou a concluído.
+- **Visual:** fundos mais calmos, filetes de 1 px, sombras em camadas e IBM Plex Mono nos metadados. A marca DS virou marca d'água.
+
+### Como foi feita
+
+- Capturas da abertura nos cinco temas em 1366×768, 1024×768 e 390×844, parte em português e parte em inglês. Também foram vistos o estudo do TestBot, o Modo Recrutador, o Mapa, o Terminal, o LEIA-ME, `riseup.html` e os dois currículos impressos.
+- O tamanho da letra dos diagramas foi medido na tela em sete tamanhos, de 320×640 a 1920×945: nunca menos de 10 px, e 12 px ou mais a 390 px de largura.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela (computador, celular e celular deitado), com três sementes: 0 falhas e 810 com efeito. Os dois alertas falsos de transbordamento do ciclo anterior sumiram.
+
+### Problemas corrigidos
+
+- A 1024×768, o LEIA-ME cobria a função e o "Busco estágio ou vaga júnior"; a 1366×768, o D do monograma.
+- O brilho dos cartões e a linha do índice do mapa passavam do próprio espaço e contavam como conteúdo cortado.
+- No tema Claro, a linha "Brasília, DF" ficava com 3,95:1 quando a marca DS passava por trás. Em outros três temas também ficava abaixo de 4,5:1.
+- Na primeira rodada, a Cobaia apontou um transbordamento em Projetos, no celular. Também era falso: o Chromium mede o texto de um SVG ampliado em duas escalas. `text-rendering: geometricPrecision` iguala as medidas, e um teste passou a conferir.
+- O realce dos azulejos continuava aceso com o mouse sobre os cartões da abertura.
+- Os dois currículos passavam de uma página com o TestBot. O texto foi cortado: sobram 25 px em cada um.
+
+### Testes
+
+- `tests/inicio.test.cjs` é novo: nada cobre a abertura em quatro telas de computador e no celular, cada destaque abre em um clique e os diagramas ficam legíveis e dentro das caixas.
+- O contraste agora mede a letra dos diagramas e o texto sobre a marca DS.
+- Os testes de dados conferem os números e limites do TestBot, a ausência de telefone, o total de testes citado na abertura e as tecnologias que não podem ser citadas.
+
+### Limitações
+
+- Só Chromium. Firefox e WebKit não estão instalados neste computador e não foram testados.
+- Quem deixa janelas abertas as encontra na visita seguinte, por cima da abertura. Na primeira visita, nada a cobre.
+- Os números do TestBot foram medidos naquele projeto. Os testes daqui só conferem se o site os repete sem mudar.
+
+## Ciclo 11: acabamento da versão 4.2 (29/12/2026)
+
+### O que entrou
+
+- **Assinatura:** a janela em uso leva o quarto de círculo dos azulejos na cor do aplicativo, também em `riseup.html`.
+- **Barra de tarefas:** etiqueta com nome e situação, no mouse e no teclado; ponto, traço curto e traço longo para minimizado, aberto e em uso; botões que respondem ao toque.
+- **Menus:** setas, Home e End no Menu DS e no painel do relógio.
+- **Terminal:** `atalhos` lê a mesma lista de Temas e sistema; `limpar` limpa a tela; `tema` responde com o nome que a interface usa.
+- **Alto contraste:** modo, tema e aplicativo em uso ganham contorno quando o sistema força as cores.
+- **Metadados:** `riseup.html` ganhou cartão grande e tamanho da imagem; as duas páginas têm texto alternativo da imagem.
+
+### Como foi feita
+
+- Uma sonda à parte dos testes percorreu os aplicativos, os menus e a busca nos cinco temas, com todos os controles no estado de mouse em cima, e mediu os alvos de toque em 390×844 e 844×390.
+- Capturas revistas antes e depois: área de trabalho com janelas e menu em 1366×768, tela inicial em 844×390, e a barra de título e a etiqueta de perto nos cinco temas.
+
+### Problemas corrigidos
+
+- Tab saía do Menu DS e do painel do relógio e os deixava abertos por cima da tela.
+- No celular deitado, as barras cortavam os botões da apresentação: "Ver projetos" terminava em 333 px e a barra de atalhos começava em 312 px.
+- Com a barra de tarefas cheia, o botão do meio não fechava a janela.
+- O Menu DS e os atalhos do terminal tinham nome acessível sem papel, que leitores de tela podem ignorar.
+
+### Testes
+
+- `tests/acabamento.test.cjs` é novo. O contraste com o mouse em cima, que os ciclos anteriores não mediam, agora é conferido nos cinco temas: nenhum texto abaixo de 4,5:1.
+- Os metadados das duas páginas são comparados entre si e com o arquivo da imagem.
+- `npm test` abre três arquivos por vez, como já acontecia no GitHub Actions. Em um computador de 12 núcleos, o padrão do Node abria onze, e seis testes estouraram os 30 s de carregamento da página por falta de processador. Isolados, passavam em até 4 s. Nenhum tempo limite mudou.
+
+### Limitações
+
+- Só Chromium, com toque, celulares e alto contraste emulados. Leitores de tela não foram testados.
+- No celular deitado, "Copiar e-mail" e "Modo leitura" ainda pedem uma rolagem curta.
+
+## Ciclo 10: movimento, inicialização e terminal da versão 4.2 (29/12/2026)
+
+### O que entrou
+
+- **Papel de parede:** onda no clique, realce sob o cursor e embaralhamento pelo terminal.
+- **Janelas e ícones:** minimizar e restaurar percorrem o caminho até o botão na barra; o encaixe acende o lugar; ícones respondem com mola.
+- **Mapa e cartões:** luz nos ramais da área escolhida; capas que se inclinam até 5 graus com o mouse.
+- **Inicialização e terminal:** sequência de 1,6 s com o monograma DS., só a pedido; `davifetch`, `azulejos`, `festa` e `reiniciar`.
+- **Acabamento:** tema em círculo, cópia confirmada no botão, avisos com mola, convite e transições do tour.
+
+### Como foi feita
+
+- 90 capturas no Chromium, nos cinco temas: 1366×768, 1024×768 (em inglês), 390×844 e 844×390, com tela inicial, mapa com o ramal aceso, cartões inclinados, `davifetch` e inicialização. Nenhum erro no console, arquivo ausente ou rolagem lateral.
+- Na onda do papel de parede, o quadro mediano ficou em 16,7 ms e o pior em 16,8 ms (1366×768, Chromium sem interface, neste computador).
+
+### Problemas corrigidos no caminho
+
+- No celular, a mola fazia a janela em tela cheia passar alguns décimos de pixel das bordas. Lá a entrada não tem mola.
+- O brilho dos cartões contava como rolagem lateral no celular. Agora só existe com mouse, e com intensidade menor, para o texto da capa do RiseUp continuar legível.
+- Na inicialização, o D aparecia com um dente na quina onde o traço começa.
+
+### Testes
+
+- `tests/movimento.test.cjs` é novo: cada efeito é conferido ligado, terminado sem deixar resto e desligado com movimento reduzido.
+- O contraste da tela de inicialização é medido nos cinco temas.
+- Os testes de tema esperam a troca, que com animação acontece no quadro seguinte ao do clique.
+
+### Limitações
+
+- Só Chromium, com toque e celulares emulados. Safari e Firefox não foram testados.
+- Sem `startViewTransition`, a troca de tema é imediata. Sem `@starting-style`, a janela não faz o caminho de volta da barra: aparece com a animação de abertura.
+- O realce sob o cursor e a inclinação dos cartões não existem no toque.
+
+## Ciclo 9: polimento visual dos 5 temas e README (29/12/2026)
+
+### Como foi feita
+
+- 118 capturas no Chromium, vistas em folhas com os temas lado a lado: 1366×768 em português nos cinco temas, 1024×768 em inglês em Fósforo CRT, Meia-noite e Papel Escuro, e 390×844 nos dois idiomas em Obsidiana, Fósforo CRT e Papel Escuro.
+- Telas: área de trabalho, mapa, tour (paradas 1 e 2), projetos, os três estudos de caso, competências, Laboratório, Modo Recrutador, menu iniciar sobre janelas, painel do relógio, busca e foco do teclado.
+- O contraste entre superfícies e bordas de cada tema também foi calculado. A mesma matriz foi refeita depois das correções.
+
+### Ajustes por tema
+
+- **Meia-noite:** janelas sem foco sumiam no papel de parede. As superfícies ficaram mais claras, os azulejos mais escuros e a borda ativa passou de 2,64:1 para 3,59:1 sobre a janela.
+- **Papel Escuro:** mesmo problema, mais leve. O fundo escureceu, as janelas clarearam e a borda ativa passou de 2,91:1 para 3,39:1.
+- **Fósforo CRT:** bordas e superfícies um pouco mais claras, para separar janelas sobrepostas.
+- **Os três:** no mapa, o ramal aceso e o contorno do RiseUp tinham quase a cor da linha principal. Com Back-end & IA, a área inicial, agora são azuis, como o botão dela.
+- **Todos:** no mapa, a linha corria a 3 px das bordas e agora tem 11 px. As capas do Weather App e do RetroSound cortavam palavras ao meio. O ramal aceso ficou mais grosso. No estudo de caso do RiseUp, o título ganhou distância das etiquetas.
+
+### Mantido
+
+- As cores de Obsidiana e Claro, que já estavam equilibradas.
+- Barra, busca, tour, Laboratório, competências, Modo Recrutador e as telas de celular: nenhum defeito encontrado neles além das cores acima.
+
+### Testes
+
+- Três testes novos: contraste mínimo das bordas nos cinco temas; cor do ramal aceso diferente da cor da linha nos temas escuros; distância da linha até as bordas, com a stack visível na capa do RiseUp. Os três falham com o CSS anterior.
+- O README descrevia a versão 3. Agora descreve a atual.
+
+### Limitações
+
+- Só Chromium, com toque e celulares emulados.
+- A cor do ramal segue a da área. Em cada tema, uma das áreas fica com tom próximo ao da linha principal (por exemplo, Qualidade & Engenharia em Fósforo CRT), e aí só a espessura e o contorno do projeto as distinguem.
+- Seguem pendentes as capturas autorizadas do RiseUp e o currículo em inglês.
+
 ## Ciclo 8: auditoria da versão 4 (28/12/2026)
 
 ### Como foi feita

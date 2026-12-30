@@ -2,7 +2,7 @@
    Só relata intenções; quem decide o estado é window-manager.js. */
 /** @import { App, Rect } from '../types' */
 import { appIcon, icons } from '../data/icons.js';
-import { isVisible, closest, find, findAll, reducedMotion } from './dom.js';
+import { isVisible, closest, find, findAll, play, reducedMotion } from './dom.js';
 import { t } from './i18n.js';
 
 const DIRECTIONS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
@@ -35,6 +35,7 @@ export function createFrame(app, on) {
   el.tabIndex = -1;
   el.innerHTML = `
     <header class="window-titlebar">
+      <span class="window-corner" data-tone="${app.tone}" aria-hidden="true"></span>
       <div class="window-title-group">
         <button type="button" class="win-grip" >${appIcon(app)}</button>
         <h2 class="window-title" id="win-title-${app.id}"></h2>
@@ -138,6 +139,23 @@ export function createFrame(app, on) {
       const next = /** @type {HTMLElement} */ (body.cloneNode(false));
       body.replaceWith(next);
       body = next;
+    },
+    /* De onde a janela sai ao voltar da barra, e para onde vai ao minimizar.
+       O trajeto é de css/windows.css; aberta, a janela não guarda transformação. */
+    /** @param {{ x: number, y: number, scale: number } | null} dock */
+    aim(dock) {
+      for (const [property, value] of [['--dock-x', dock && `${dock.x}px`], ['--dock-y', dock && `${dock.y}px`], ['--dock-scale', dock && String(dock.scale)]]) {
+        if (value) el.style.setProperty(String(property), value);
+        else el.style.removeProperty(String(property));
+      }
+    },
+    /* O encaixe já valeu: aqui a janela só percorre o caminho desde onde foi solta. */
+    /** @type {(from: Rect, to: Rect) => void} */
+    glide(from, to) {
+      play(el, [
+        { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+        { transformOrigin: '0 0', transform: 'none' }
+      ], { duration: 420, easing: 'cubic-bezier(0.3, 1.32, 0.5, 1)' });
     },
     /** @param {{ rect: Rect | null, focused: boolean, minimized: boolean, maximized: boolean, compact: boolean, modal: boolean, zIndex: number }} state */
     update({ rect, focused, minimized, maximized, compact, modal, zIndex }) {

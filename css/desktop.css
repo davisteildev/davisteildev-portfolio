@@ -898,6 +898,11 @@ button.tray-clock:hover {
   scale: 1 1;
 }
 
+/* O inglês ainda está sendo baixado */
+.lang-switch button[aria-busy="true"]::after {
+  scale: 0.4 1;
+}
+
 .bar-cv {
   display: inline-flex;
   align-items: center;

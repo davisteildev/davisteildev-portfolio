@@ -46,19 +46,8 @@ function renderItem(item) {
   `;
 }
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'laboratorio',
-  hash: 'laboratorio',
-  icon: 'laboratorio',
-  tone: 'terra',
-  title: 'Laboratório — Protótipos e impacto',
-  shortTitle: 'Laboratório',
-  description: 'Protótipos, iniciativas e ideias',
-  keywords: 'lab prototipos ideias impacto social educacao access monitoria inclusao pausados',
-  desktopIcon: 'Laboratório',
-  width: 760,
-  height: 580,
   render(container, system) {
     container.innerHTML = `
       <div class="stack">

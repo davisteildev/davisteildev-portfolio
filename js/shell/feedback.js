@@ -1,6 +1,6 @@
-/* Avisos rápidos, cópia do e-mail e confete. */
+/* Avisos rápidos, troca de idioma, cópia do e-mail e confete. */
 import { closest, play, reducedMotion } from '../core/dom.js';
-import { t } from '../core/i18n.js';
+import { setLanguage, t } from '../core/i18n.js';
 import { icons } from '../data/icons.js';
 import { profile } from '../data/profile.js';
 
@@ -26,6 +26,11 @@ export function showToast(message) {
     toast.classList.add('is-leaving');
     setTimeout(() => toast.remove(), 260);
   }, 2800);
+}
+
+/** Troca o idioma e avisa quando não dá. @param {string} language */
+export async function switchLanguage(language) {
+  if (!await setLanguage(language)) showToast(t('O inglês não carregou. Tente de novo.'));
 }
 
 /* Navegadores internos de aplicativos nem sempre oferecem a API de cópia. */

@@ -5,23 +5,8 @@ import { projects } from '../data/projects.js';
 import { connectActions } from './actions.js';
 import { renderCover } from './project-cover.js';
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'readme',
-  hash: 'inicio',
-  icon: 'readme',
-  tone: 'cobalt',
-  title: 'LEIA-ME',
-  shortTitle: 'LEIA-ME',
-  description: 'Resumo em 30 segundos',
-  keywords: 'inicio apresentacao resumo comece',
-  desktopIcon: 'LEIA-ME',
-  width: 680,
-  height: 540,
-  position: (w, h, width, height) => ({
-    left: Math.min(Math.max(216, Math.round((w - width) * 0.3)), Math.max(216, w - 480 - width)),
-    top: Math.round((h - height) * 0.42)
-  }),
   render(container, system) {
     container.innerHTML = `
       <div class="stack readme">

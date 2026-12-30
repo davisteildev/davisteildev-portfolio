@@ -4,7 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+
+/* npm test usa o Chromium; tests/cross-browser.cjs repete o essencial no Firefox e no WebKit. */
+const BROWSER = process.env.DAVIOS_BROWSER || 'chromium';
 
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.webp': 'image/webp' };
@@ -26,7 +29,7 @@ before(async () => {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}/`;
-  browser = await chromium.launch();
+  browser = await playwright[BROWSER].launch();
 });
 
 after(async () => {
@@ -34,12 +37,38 @@ after(async () => {
   server.close();
 });
 
+/* Aplicativos, inglês e busca chegam depois do clique (js/apps/index.js). Como uma pessoa,
+   o teste espera o que pediu aparecer antes do próximo passo. */
+const isIdle = () => {
+  const root = document.documentElement;
+  const started = root.dataset.ready || !root.classList.contains('js'); // sem a classe, vale o resumo estático
+  return !document.querySelector('script[type="module"]') || Boolean(started && !document.querySelector('[aria-busy="true"]'));
+};
+
+function waitAfterActions(page) {
+  const evaluate = page.evaluate.bind(page);
+  // Quase sempre já chegou: só espera de verdade quando falta algo ou a página está mudando.
+  const arrived = async () => { if (!await evaluate(isIdle).catch(() => false)) await page.waitForFunction(isIdle); };
+  for (const [target, names] of [[page, ['goto', 'reload', 'goBack', 'goForward', 'click', 'tap', 'dblclick', 'press', 'evaluate']], [page.keyboard, ['press']], [page.mouse, ['click', 'up']]]) {
+    for (const name of names) {
+      const act = target[name].bind(target);
+      target[name] = async (...args) => {
+        const result = await act(...args);
+        await arrived();
+        return result;
+      };
+    }
+  }
+}
+
 /* Abre a página e falha se houver erro de script ou no console, arquivo ausente, pedido a
    outro site ou violação da política de segurança (CSP). Quem provoca um erro de
-   propósito diz qual em `provoked`, e só ele é aceito. */
+   propósito diz qual em `provoked`, e só ele é aceito. Quem quer ver a espera em si pede
+   `hurried`. */
 const scenarios = [];
-function scenario(name, { provoked, ...options }, url, run) {
+function scenario(name, { provoked, hurried, ...options }, url, run) {
   scenarios.push([name, async () => {
+    if (BROWSER === 'firefox') delete options.isMobile; // o Firefox do Playwright não emula celular; o toque, sim
     const context = await browser.newContext(options);
     context.setDefaultTimeout(10000);
     // Com todos os arquivos de teste rodando juntos, abrir a página pode demorar.
@@ -53,6 +82,7 @@ function scenario(name, { provoked, ...options }, url, run) {
     page.on('pageerror', error => problems.push(error.message));
     page.on('console', message => { if (message.type() === 'error' && !provoked?.test(message.text())) problems.push(message.text()); });
     page.on('response', response => { if (response.status() >= 400) problems.push(response.url()); });
+    if (!hurried && options.javaScriptEnabled !== false) waitAfterActions(page);
     try {
       await page.goto(base + url);
       await run(page);
@@ -63,9 +93,10 @@ function scenario(name, { provoked, ...options }, url, run) {
   }]);
 }
 
-/* Cada cenário tem seu próprio contexto de navegador, então podem rodar juntos. */
+/* Cada cenário tem seu próprio contexto de navegador, então podem rodar juntos. No Firefox,
+   não: as páginas dividem um só ponteiro, e um arrasto atrapalha o da outra. */
 function runScenarios(title) {
-  describe(title, { concurrency: 3 }, () => {
+  describe(title, { concurrency: { chromium: 3, webkit: 2 }[BROWSER] ?? 1 }, () => {
     for (const [name, run] of scenarios) test(name, run);
   });
 }
@@ -91,4 +122,4 @@ const settled = page => page.evaluate(async () => {
 
 const pageUrl = url => base + url;
 
-module.exports = { ROOT, DESKTOP, PHONE, PHONE_LANDSCAPE, scenario, runScenarios, settled, pageUrl };
+module.exports = { ROOT, BROWSER, DESKTOP, PHONE, PHONE_LANDSCAPE, scenario, runScenarios, settled, pageUrl };

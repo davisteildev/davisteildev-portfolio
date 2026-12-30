@@ -188,10 +188,12 @@ export interface System {
   reboot(): void;
   /* Quantos aplicativos o DaviOS tem. */
   countApps(): number;
-  search(text: string): SearchEntry[];
+  /* O índice é baixado no primeiro uso; null quando ele não chega. */
+  search(text: string): Promise<SearchEntry[] | null>;
   openLightbox(src: string, title: string, description: string): void;
 }
 
+/* O que a interface precisa saber antes de abrir. O conteúdo vem de load(). */
 export interface App {
   id: AppId;
   hash: string;
@@ -209,8 +211,12 @@ export interface App {
   flush?: boolean;
   startMaximized?: boolean;
   position?(areaWidth: number, areaHeight: number, width: number, height: number): { left: number; top: number };
-  onFocus?(el: HTMLElement, context: { compact: boolean }): void;
-  /* Monta o conteúdo. kept é o que keep() devolveu antes de montar de novo. */
+  load(): Promise<{ default: AppModule }>;
+}
+
+/* O conteúdo de um aplicativo, no arquivo dele. */
+export interface AppModule {
+  /* kept é o que keep() devolveu antes de montar de novo. */
   render(container: HTMLElement, system: System, kept?: string): void | AppView;
 }
 
@@ -219,6 +225,8 @@ export interface AppView {
   show?(param: string): void;
   /* Uma escolha de quem visita que deve sobreviver à troca de idioma. */
   keep?(): string;
+  /* A janela recebeu o foco: leva-o ao controle principal. */
+  focus?(context: { compact: boolean }): void;
 }
 
 export interface Route { app: App; param: string }

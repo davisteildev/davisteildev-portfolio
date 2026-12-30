@@ -1,21 +1,12 @@
-/** @import { Project, Proof } from '../types' */
+/** @import { Project } from '../types' */
 import { closest } from '../core/dom.js';
 import { esc, externalLink } from '../core/html.js';
 import { t, tName } from '../core/i18n.js';
 import { resume } from '../core/resume.js';
-import { experiences, profile, proofs, skills } from '../data/profile.js';
+import { experiences, profile, skills } from '../data/profile.js';
 import { projects } from '../data/projects.js';
 import { connectActions } from './actions.js';
-
-/** @param {Proof} proof */
-function renderProof({ value, label, open, project, href }) {
-  const text = `<strong>${esc(t(value))}</strong><span>${esc(t(label))}</span>`;
-  if (href) return `<li><a class="home-proof" href="${esc(href)}" target="_blank" rel="noreferrer">${text}</a></li>`;
-  return `<li><button type="button" class="home-proof" ${project ? `data-project="${esc(project)}"` : `data-open="${open}"`}>${text}</button></li>`;
-}
-
-/** As três provas, aqui e na abertura (js/shell/home.js). */
-export const renderProofs = () => `<ul class="home-proofs" aria-label="${t('Provas rápidas')}">${proofs.map(renderProof).join('')}</ul>`;
+import { renderProofs } from './proofs.js';
 
 /* Os principais, com `highlight`, têm selo e superfície própria: não ter link público
    não os deixa parecer menores que os outros. */
@@ -38,19 +29,8 @@ const renderProject = project => `
   </article>
 `;
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'recrutador',
-  hash: 'lista',
-  icon: 'lista',
-  tone: 'ipe',
-  title: 'Modo Recrutador',
-  shortTitle: 'Modo Recrutador',
-  description: 'Tudo em uma página, para leitura rápida',
-  keywords: 'resumo lista rh recrutamento',
-  width: 820,
-  height: 580,
-  startMaximized: true,
   render(container, system) {
     container.innerHTML = `
       <div class="recruiter">

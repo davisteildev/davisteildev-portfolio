@@ -5,7 +5,7 @@ import { closest, find } from '../core/dom.js';
 import { esc } from '../core/html.js';
 import { onLanguageChange, t } from '../core/i18n.js';
 import { renderCover } from '../apps/project-cover.js';
-import { renderProofs } from '../apps/recrutador.js';
+import { renderProofs } from '../apps/proofs.js';
 import { projects } from '../data/projects.js';
 
 /* O botão cobre o cartão inteiro (css/desktop.css) e leva o nome do projeto: um clique

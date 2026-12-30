@@ -140,6 +140,12 @@ export function createFrame(app, on) {
       body.replaceWith(next);
       body = next;
     },
+    /* O conteúdo ainda está sendo baixado. */
+    /** @param {boolean} busy */
+    setBusy(busy) {
+      if (busy) body.setAttribute('aria-busy', 'true');
+      else body.removeAttribute('aria-busy');
+    },
     /* De onde a janela sai ao voltar da barra, e para onde vai ao minimizar.
        O trajeto é de css/windows.css; aberta, a janela não guarda transformação. */
     /** @param {{ x: number, y: number, scale: number } | null} dock */

@@ -1,18 +1,204 @@
-/* Aplicativos do DaviOS, na ordem dos ícones. O contrato está em js/types.d.ts
-   (App). Para criar um, exporte o objeto em um arquivo e inclua-o aqui: ícone,
-   Menu Iniciar, busca e endereço são criados a partir dele. */
-import readme from './readme.js';
-import mapa from './mapa/index.js';
-import projetos from './projetos.js';
-import riseup from './riseup.js';
-import sobre from './sobre.js';
-import competencias from './competencias.js';
-import curriculo from './curriculo.js';
-import contato from './contato.js';
-import terminal from './terminal/index.js';
-import laboratorio from './laboratorio.js';
-import lixeira from './lixeira.js';
-import sistema from './sistema.js';
-import recrutador from './recrutador.js';
-
-export const apps = [readme, mapa, projetos, riseup, sobre, competencias, curriculo, contato, terminal, laboratorio, lixeira, sistema, recrutador];
+/* Aplicativos do DaviOS, na ordem dos ícones. O contrato está em js/types.d.ts (App).
+   Aqui fica só o que ícone, Menu Iniciar, busca e endereço precisam; o conteúdo é
+   baixado por load() quando a janela abre. Para criar um, exporte { render } em um
+   arquivo e descreva-o aqui. */
+/** @type {import('../types').App[]} */
+export const apps = [
+  {
+    id: 'readme',
+    hash: 'inicio',
+    icon: 'readme',
+    tone: 'cobalt',
+    title: 'LEIA-ME',
+    shortTitle: 'LEIA-ME',
+    description: 'Resumo em 30 segundos',
+    keywords: 'inicio apresentacao resumo comece',
+    desktopIcon: 'LEIA-ME',
+    width: 680,
+    height: 540,
+    position: (w, h, width, height) => ({
+      left: Math.min(Math.max(216, Math.round((w - width) * 0.3)), Math.max(216, w - 480 - width)),
+      top: Math.round((h - height) * 0.42)
+    }),
+    load: () => import('./readme.js')
+  },
+  {
+    id: 'mapa',
+    hash: 'mapa',
+    icon: 'mapa',
+    tone: 'cobalt',
+    title: 'Mapa do Sistema',
+    shortTitle: 'Mapa',
+    description: 'Perfil, projetos e áreas em uma linha só',
+    keywords: 'visao geral mapa ecossistema inicio areas dominios navegar',
+    desktopIcon: 'Mapa',
+    pinned: true,
+    width: 1180,
+    height: 720,
+    flush: true,
+    load: () => import('./mapa/index.js')
+  },
+  {
+    id: 'projetos',
+    hash: 'projetos',
+    icon: 'projetos',
+    tone: 'ipe',
+    title: 'Projetos',
+    shortTitle: 'Projetos',
+    description: 'RiseUp, TestBot, Weather App e RetroSound',
+    keywords: 'pasta portfolio trabalhos cases estudos demo codigo',
+    desktopIcon: 'Projetos',
+    pinned: true,
+    width: 900,
+    height: 640,
+    flush: true,
+    load: () => import('./projetos.js')
+  },
+  {
+    id: 'riseup',
+    hash: 'riseup',
+    icon: 'riseup',
+    tone: 'mata',
+    title: 'RiseUp — Estudo de caso',
+    shortTitle: 'RiseUp',
+    description: 'Estudo de caso da Padaria Dona Cuca',
+    keywords: 'padaria dona cuca python fastapi mysql gemini residencia',
+    desktopIcon: 'RiseUp',
+    width: 840,
+    height: 580,
+    flush: true,
+    load: () => import('./riseup.js')
+  },
+  {
+    id: 'sobre',
+    hash: 'sobre',
+    icon: 'sobre',
+    tone: 'terra',
+    title: 'Sobre mim',
+    shortTitle: 'Sobre',
+    description: 'Formação, experiências e cursos',
+    keywords: 'quem sou bio ucb faculdade universidade residencia access monitoria ingles',
+    desktopIcon: 'Sobre mim',
+    pinned: true,
+    width: 760,
+    height: 560,
+    load: () => import('./sobre.js')
+  },
+  {
+    id: 'competencias',
+    hash: 'competencias',
+    icon: 'competencias',
+    tone: 'mata',
+    title: 'Competências',
+    shortTitle: 'Competências',
+    description: 'Tecnologias e onde usei cada uma',
+    keywords: 'skills habilidades stack tecnologias linguagens ferramentas',
+    desktopIcon: 'Competências',
+    pinned: true,
+    width: 760,
+    height: 560,
+    load: () => import('./competencias.js')
+  },
+  {
+    id: 'curriculo',
+    hash: 'curriculo',
+    icon: 'curriculo',
+    tone: 'cobalt',
+    title: 'Curriculo_Davi_Steil.pdf',
+    shortTitle: 'Currículo',
+    description: 'PDF de uma página',
+    keywords: 'cv resume curriculum baixar download',
+    desktopIcon: 'Curriculo.pdf',
+    width: 640,
+    height: 540,
+    load: () => import('./curriculo.js')
+  },
+  {
+    id: 'contato',
+    hash: 'contato',
+    icon: 'contato',
+    tone: 'ceu',
+    title: 'Contato',
+    shortTitle: 'Contato',
+    description: 'E-mail, LinkedIn e GitHub',
+    keywords: 'falar mensagem recrutador vaga estagio junior email mail',
+    desktopIcon: 'Contato',
+    pinned: true,
+    width: 580,
+    height: 500,
+    load: () => import('./contato.js')
+  },
+  {
+    id: 'terminal',
+    hash: 'terminal',
+    icon: 'terminal',
+    tone: 'grafite',
+    title: 'Terminal — davi@os:~',
+    shortTitle: 'Terminal',
+    description: 'Navegue por comandos',
+    keywords: 'console shell comandos linha',
+    desktopIcon: 'Terminal',
+    pinned: true,
+    width: 560,
+    height: 400,
+    flush: true,
+    load: () => import('./terminal/index.js')
+  },
+  {
+    id: 'laboratorio',
+    hash: 'laboratorio',
+    icon: 'laboratorio',
+    tone: 'terra',
+    title: 'Laboratório — Protótipos e impacto',
+    shortTitle: 'Laboratório',
+    description: 'Protótipos, iniciativas e ideias',
+    keywords: 'lab prototipos ideias impacto social educacao access monitoria inclusao pausados',
+    desktopIcon: 'Laboratório',
+    width: 760,
+    height: 580,
+    load: () => import('./laboratorio.js')
+  },
+  {
+    id: 'lixeira',
+    hash: 'lixeira',
+    icon: 'lixeira',
+    tone: 'grafite',
+    title: 'Lixeira — Experimentos e aprendizados',
+    shortTitle: 'Lixeira',
+    description: 'Experimentos e aprendizados',
+    keywords: 'erros bugs historico versoes antigas',
+    desktopIcon: 'Lixeira',
+    width: 640,
+    height: 520,
+    flush: true,
+    load: () => import('./lixeira.js')
+  },
+  {
+    id: 'sistema',
+    hash: 'sistema',
+    icon: 'sistema',
+    tone: 'grafite',
+    title: 'Temas e sistema',
+    shortTitle: 'Sistema',
+    description: 'Temas, janelas e atalhos',
+    keywords: 'configuracoes preferencias aparencia atalhos teclado sobre este computador',
+    desktopIcon: 'Temas e sistema',
+    width: 540,
+    height: 580,
+    load: () => import('./sistema.js')
+  },
+  {
+    id: 'recrutador',
+    hash: 'lista',
+    icon: 'lista',
+    tone: 'ipe',
+    title: 'Modo Recrutador',
+    shortTitle: 'Modo Recrutador',
+    description: 'Tudo em uma página, para leitura rápida',
+    keywords: 'resumo lista rh recrutamento',
+    width: 820,
+    height: 580,
+    startMaximized: true,
+    load: () => import('./recrutador.js')
+  }
+];

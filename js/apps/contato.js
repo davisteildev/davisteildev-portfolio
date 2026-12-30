@@ -14,20 +14,8 @@ const SUBJECTS = [
 /** @type {(subject: string, body: string) => string} */
 const mailto = (subject, body) => `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'contato',
-  hash: 'contato',
-  icon: 'contato',
-  tone: 'ceu',
-  title: 'Contato',
-  shortTitle: 'Contato',
-  description: 'E-mail, LinkedIn e GitHub',
-  keywords: 'falar mensagem recrutador vaga estagio junior email mail',
-  desktopIcon: 'Contato',
-  pinned: true,
-  width: 580,
-  height: 500,
   render(container, system) {
     container.innerHTML = `
       <div class="stack">

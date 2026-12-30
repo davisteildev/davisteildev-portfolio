@@ -2,9 +2,9 @@
    computador, o celular e a página do RiseUp (elementos com data-quick-links). */
 import { closest, findAll } from '../core/dom.js';
 import { esc } from '../core/html.js';
-import { setLanguage } from '../core/i18n.js';
 import { icons } from '../data/icons.js';
 import { profile } from '../data/profile.js';
+import { switchLanguage } from './feedback.js';
 
 const NETWORKS = [
   { icon: 'github', name: 'GitHub', label: 'GitHub (nova aba)', url: profile.github },
@@ -28,7 +28,7 @@ export function mountQuickLinks() {
     `;
     root.addEventListener('click', event => {
       const language = closest(event, '[data-lang]')?.dataset.lang;
-      if (language) setLanguage(language);
+      if (language) switchLanguage(language);
     });
   }
 }

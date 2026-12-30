@@ -6,19 +6,8 @@ import { OS_VERSION } from '../data/profile.js';
 import { shortcuts } from '../data/shortcuts.js';
 import { connectActions } from './actions.js';
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'sistema',
-  hash: 'sistema',
-  icon: 'sistema',
-  tone: 'grafite',
-  title: 'Temas e sistema',
-  shortTitle: 'Sistema',
-  description: 'Temas, janelas e atalhos',
-  keywords: 'configuracoes preferencias aparencia atalhos teclado sobre este computador',
-  desktopIcon: 'Temas e sistema',
-  width: 540,
-  height: 580,
   render(container, system) {
     container.innerHTML = `
       <div class="stack">

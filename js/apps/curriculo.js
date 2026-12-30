@@ -4,19 +4,8 @@ import { resume } from '../core/resume.js';
 import { profile } from '../data/profile.js';
 import { connectActions } from './actions.js';
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'curriculo',
-  hash: 'curriculo',
-  icon: 'curriculo',
-  tone: 'cobalt',
-  title: 'Curriculo_Davi_Steil.pdf',
-  shortTitle: 'Currículo',
-  description: 'PDF de uma página',
-  keywords: 'cv resume curriculum baixar download',
-  desktopIcon: 'Curriculo.pdf',
-  width: 640,
-  height: 540,
   render(container, system) {
     const { page, pdf } = resume();
     container.innerHTML = `

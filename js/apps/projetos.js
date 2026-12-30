@@ -101,21 +101,8 @@ const renderStudy = project => `
   </div>
 `;
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'projetos',
-  hash: 'projetos',
-  icon: 'projetos',
-  tone: 'ipe',
-  title: 'Projetos',
-  shortTitle: 'Projetos',
-  description: 'RiseUp, TestBot, Weather App e RetroSound',
-  keywords: 'pasta portfolio trabalhos cases estudos demo codigo',
-  desktopIcon: 'Projetos',
-  pinned: true,
-  width: 900,
-  height: 640,
-  flush: true,
   render(container, system, kept = '') {
     let tag = kept;
 

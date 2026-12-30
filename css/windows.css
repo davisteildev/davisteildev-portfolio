@@ -332,6 +332,26 @@
   scrollbar-color: var(--window-border-active) transparent;
 }
 
+/* Conteúdo a caminho: um filete corre no topo, só se a espera for perceptível. */
+.window-body[aria-busy="true"]::before,
+.cmd-list[aria-busy="true"]:empty::before {
+  content: "";
+  display: block;
+  width: 96px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: busyIn 0.2s 0.25s backwards, busyRun 1s ease-in-out infinite alternate;
+}
+
+@keyframes busyIn {
+  from { opacity: 0; }
+}
+
+@keyframes busyRun {
+  to { transform: translateX(120px); }
+}
+
 .window-body--flush {
   display: flex;
   flex-direction: column;

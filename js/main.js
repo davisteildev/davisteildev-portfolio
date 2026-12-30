@@ -1,18 +1,17 @@
 /* Monta o DaviOS: liga aplicativos, janelas, endereços e interface. */
-/** @import { App, AppId, AppView, System } from './types' */
+/** @import { App, AppId, AppModule, AppView, SearchEntry, System } from './types' */
 import { renderAppError } from './apps/app-error.js';
 import { apps } from './apps/index.js';
 import { closest, find, findAll } from './core/dom.js';
-import { onLanguageChange, setLanguage, startLanguage, t } from './core/i18n.js';
+import { loadEnglish, onLanguageChange, startLanguage, t } from './core/i18n.js';
 import { applyTheme, getTheme, isNewVisit, loadLayout, saveLayout, setTheme } from './core/preferences.js';
 import { createRouter } from './core/router.js';
-import { createSearch } from './core/search.js';
 import { connectResumeLinks } from './core/resume.js';
 import { createWindowManager } from './core/window-manager.js';
 import { findProject } from './data/projects.js';
 import { startClock } from './shell/clock.js';
 import { createDesktop } from './shell/desktop.js';
-import { celebrate, copyEmail, showToast } from './shell/feedback.js';
+import { celebrate, copyEmail, showToast, switchLanguage } from './shell/feedback.js';
 import { createHome } from './shell/home.js';
 import { createLightbox } from './shell/lightbox.js';
 import { createMenus } from './shell/menus.js';
@@ -20,10 +19,10 @@ import { createModeSwitch } from './shell/mode-switch.js';
 import { createPalette } from './shell/palette.js';
 import { mountQuickLinks } from './shell/quick-links.js';
 import { playReboot } from './shell/reboot.js';
-import { buildSearchIndex } from './shell/search-index.js';
 import { createTaskbar } from './shell/taskbar.js';
 import { createTour } from './shell/tour.js';
 import { connectWallpaper, paintWallpaper, shuffleWallpaper } from './shell/wallpaper.js';
+import { connectWarmUp } from './shell/warm-up.js';
 
 const appById = /** @param {AppId} id */ id => {
   const app = apps.find(item => item.id === id);
@@ -35,7 +34,7 @@ applyTheme(getTheme()); // troca um valor salvo inválido e ajusta a cor do nave
 paintWallpaper(find('.wallpaper'));
 connectWallpaper(find('#desktop'));
 mountQuickLinks();
-startLanguage();
+await startLanguage();
 connectResumeLinks();
 startClock();
 
@@ -44,23 +43,59 @@ const lightbox = createLightbox();
 /* O que cada aplicativo pode pedir ao sistema. */
 /** @type {System} */
 const system = {
-  openApp, closeApp, openProject, goUp, copyEmail, celebrate, startTour, setLanguage, resetLayout,
+  openApp, closeApp, openProject, goUp, copyEmail, celebrate, startTour, resetLayout, search,
+  setLanguage: switchLanguage,
   setTheme: id => setTheme(id),
   shuffleWallpaper: () => shuffleWallpaper(),
   reboot,
   countApps: () => apps.length,
-  search: text => search(text),
   openLightbox: lightbox.open
 };
 
-/* Um aplicativo com defeito mostra um aviso na própria janela, sem afetar os outros. */
+/** Conteúdos que já chegaram. @type {Map<AppId, AppModule>} */
+const contents = new Map();
+
+/** @param {App} app */
+function load(app) {
+  if (contents.has(app.id)) return null;
+  return app.load().then(
+    ({ default: content }) => { contents.set(app.id, content); },
+    error => console.error(`Falha ao abrir ${app.id}`, error)
+  );
+}
+
+/* Um aplicativo que não chegou ou tem defeito mostra um aviso na própria janela, sem afetar os outros. */
 /** @type {(app: App, body: HTMLElement, kept?: string) => AppView | null} */
 function mount(app, body, kept) {
   try {
-    return app.render(body, system, kept) || null;
+    const content = contents.get(app.id);
+    if (content) return content.render(body, system, kept) || null;
   } catch (error) {
     console.error(`Falha ao abrir ${app.id}`, error);
-    renderAppError(body, system);
+  }
+  renderAppError(body, system);
+  return null;
+}
+
+/* O índice reúne todo o site nos dois idiomas. Só é baixado e montado no primeiro uso. */
+/** @type {Promise<(text: string) => SearchEntry[]> | null} */
+let index = null;
+
+async function createIndex() {
+  const [{ createSearch }, { buildSearchIndex }] = await Promise.all([
+    import('./core/search.js'), import('./shell/search-index.js'),
+    loadEnglish().catch(() => {}) // sem ele, a busca vale só em português
+  ]);
+  return createSearch(buildSearchIndex({ apps, openApp, openProject, startTour }));
+}
+
+/** @param {string} text */
+async function search(text) {
+  try {
+    return (await (index ??= createIndex()))(text);
+  } catch (error) {
+    console.error('Falha ao abrir a busca', error);
+    index = null;
     return null;
   }
 }
@@ -72,6 +107,7 @@ const compactQuery = matchMedia('(max-width: 767px), (max-height: 480px)');
 const windowManager = createWindowManager({
   layer: find('#windowLayer'),
   compactQuery,
+  load,
   mount,
   isModal: () => !tour.isOpen(), // o cartão do tour fica fora da janela
   requestClose: closeApp,
@@ -91,9 +127,8 @@ const desktop = createDesktop({ apps, windowManager, openApp });
 const taskbar = createTaskbar({ apps, windowManager, openApp, closeApp });
 createModeSwitch({ windowManager, openApp, closeApp });
 const menus = createMenus({ apps, openApp, reboot });
-const createIndex = () => createSearch(buildSearchIndex({ apps, openApp, openProject, startTour }));
-let search = createIndex();
-const palette = createPalette({ search: text => search(text), onOpen: menus.closeAll });
+connectWarmUp(apps);
+const palette = createPalette({ search, onOpen: menus.closeAll });
 
 const tour = createTour({ visit: visitOnTour, onClose: windowManager.refresh, returnFocus: windowManager.focusCurrent });
 /** Janela que só está aberta por causa do tour. @type {AppId | null} */
@@ -211,7 +246,7 @@ compactQuery.addEventListener('change', () => {
 });
 
 onLanguageChange(() => {
-  search = createIndex();
+  index = null;
   windowManager.remount();
 });
 

@@ -1,7 +1,7 @@
 /* Mapa do Sistema: uma linha liga perfil, projetos, áreas, trajetória,
    competências, laboratório e contato. Escolher uma área acende tudo o que
    pertence a ela. O conteúdo vem de js/data; aqui só há a ligação entre eles. */
-/** @import { App, Domain, Project } from '../../types' */
+/** @import { AppModule, Domain, Project } from '../../types' */
 import { closest, connectTilt, find, findAll, play } from '../../core/dom.js';
 import { esc, externalLink } from '../../core/html.js';
 import { t, tName } from '../../core/i18n.js';
@@ -202,21 +202,8 @@ function pulseRoutes(stage) {
   });
 }
 
-/** @type {App} */
+/** @type {AppModule} */
 export default {
-  id: 'mapa',
-  hash: 'mapa',
-  icon: 'mapa',
-  tone: 'cobalt',
-  title: 'Mapa do Sistema',
-  shortTitle: 'Mapa',
-  description: 'Perfil, projetos e áreas em uma linha só',
-  keywords: 'visao geral mapa ecossistema inicio areas dominios navegar',
-  desktopIcon: 'Mapa',
-  pinned: true,
-  width: 1180,
-  height: 720,
-  flush: true,
   render(container, system, kept = domains[0].id) {
     container.innerHTML = `
       <div class="map-layout">

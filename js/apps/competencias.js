@@ -14,20 +14,8 @@ const renderEvidence = ({ name, note }) => {
     : `<span class="proof-note">${note ? esc(t(note)) : ''}</span>`;
 };
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'competencias',
-  hash: 'competencias',
-  icon: 'competencias',
-  tone: 'mata',
-  title: 'Competências',
-  shortTitle: 'Competências',
-  description: 'Tecnologias e onde usei cada uma',
-  keywords: 'skills habilidades stack tecnologias linguagens ferramentas',
-  desktopIcon: 'Competências',
-  pinned: true,
-  width: 760,
-  height: 560,
   render(container, system) {
     container.innerHTML = `
       <div class="stack">

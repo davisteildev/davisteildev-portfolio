@@ -1,18 +1,27 @@
 /* Português e inglês. O texto em português é a própria chave da tradução, em
    data/en.js: quem lê o código lê o que aparece na tela, e uma chave sem
    tradução mostra o português em vez de quebrar. tests/idioma.test.cjs acusa
-   a falta. */
+   a falta. O dicionário só é baixado por quem pede inglês ou usa a busca. */
 /** @import { Language } from '../types' */
-import { en } from '../data/en.js';
 import { findAll } from './dom.js';
 import { write } from './preferences.js';
 
 const LANGUAGE_KEY = 'davios-lang'; // também lida por theme-boot.js
 /** @type {Record<string, string>} */
-const translations = en;
+let translations = {};
+/** @type {Promise<void> | undefined} */
+let loading;
+
+/** Baixa o dicionário, uma vez só. Depois de uma falha, tenta de novo. */
+export const loadEnglish = () => loading ??= import('../data/en.js').then(({ en }) => { translations = en; }).catch(error => {
+  loading = undefined;
+  throw error;
+});
 
 /** @type {Language} */
 let language = 'pt';
+/** O último idioma pedido, enquanto o dicionário não chega. @type {Language} */
+let wanted = 'pt';
 /** @type {Set<(language: Language) => void>} */
 const listeners = new Set();
 
@@ -68,22 +77,46 @@ function translatePage() {
 
 /* ---- Troca ---- */
 
-/** @param {string} next */
+/** @param {Language} next */
 function apply(next) {
-  language = next === 'en' ? 'en' : 'pt';
+  language = next;
+  wanted = next;
   document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
   translatePage();
 }
 
-/** Idioma da visita, já escolhido por theme-boot.js. Chame com o HTML fixo pronto. */
-export const startLanguage = () => apply(document.documentElement.lang);
+/** Idioma da visita, já escolhido por theme-boot.js. Chame com o HTML fixo pronto.
+    Sem o dicionário, a visita segue em português. */
+export async function startLanguage() {
+  const next = document.documentElement.lang === 'en' && await loadEnglish().then(() => true, () => false);
+  apply(next ? 'en' : 'pt');
+}
 
-/** @param {string} next */
-export function setLanguage(next) {
-  if (next === language) return;
-  apply(next);
+/**
+ * Troca o idioma. Se outro for pedido antes de o dicionário chegar, vale o último.
+ * Devolve false quando o dicionário não chegou, e nada muda.
+ * @param {string} next
+ */
+export async function setLanguage(next) {
+  const target = next === 'en' ? 'en' : 'pt';
+  wanted = target;
+  if (target === 'en' && language !== 'en') {
+    const buttons = findAll('[data-lang="en"]');
+    buttons.forEach(button => button.setAttribute('aria-busy', 'true'));
+    try {
+      await loadEnglish();
+    } catch {
+      if (wanted === target) wanted = language;
+      return false;
+    } finally {
+      buttons.forEach(button => button.removeAttribute('aria-busy'));
+    }
+  }
+  if (wanted !== target || language === target) return true;
+  apply(target);
   write(LANGUAGE_KEY, language);
   listeners.forEach(listener => listener(language));
+  return true;
 }
 
 /** Avisa quem monta textos por conta própria. @param {(language: Language) => void} listener */

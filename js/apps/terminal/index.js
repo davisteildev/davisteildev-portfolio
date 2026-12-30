@@ -8,25 +8,8 @@ const CHIPS = {
   en: ['help', 'davifetch', 'projects', 'tiles', 'sudo hire']
 };
 
-/** @type {import('../../types').App} */
+/** @type {import('../../types').AppModule} */
 export default {
-  id: 'terminal',
-  hash: 'terminal',
-  icon: 'terminal',
-  tone: 'grafite',
-  title: 'Terminal — davi@os:~',
-  shortTitle: 'Terminal',
-  description: 'Navegue por comandos',
-  keywords: 'console shell comandos linha',
-  desktopIcon: 'Terminal',
-  pinned: true,
-  width: 560,
-  height: 400,
-  flush: true,
-  // No celular, focar o campo abriria o teclado virtual sem pedido.
-  onFocus(el, { compact }) {
-    if (!compact) find('.terminal-input', el).focus();
-  },
   render(container, system) {
     container.innerHTML = `
       <div class="terminal-wrap">
@@ -109,5 +92,8 @@ export default {
       const command = closest(event, '[data-cmd]')?.dataset.cmd;
       if (command) run(command);
     });
+
+    // No celular, focar o campo abriria o teclado virtual sem pedido.
+    return { focus: ({ compact }) => { if (!compact) input.focus(); } };
   }
 };

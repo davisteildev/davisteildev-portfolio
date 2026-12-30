@@ -12,7 +12,7 @@ export function createRouter(apps, onNavigate) {
   /** @returns {Route | null} */
   function current() {
     const [hash, param = ''] = location.hash.slice(1).toLowerCase().split('/');
-    const app = apps.find(item => item.hash === hash);
+    const app = apps.find(item => item.hash === hash || item.alias === hash);
     return app ? { app, param } : null;
   }
 
@@ -46,12 +46,12 @@ export function createRouter(apps, onNavigate) {
      */
     record({ app, param }, { replace = false } = {}) {
       const target = `#${app.hash}${param ? `/${param}` : ''}`;
-      if (location.hash === target) return;
+      const before = current();
+      if (before?.app === app && before.param === param) return; // também pelo outro endereço dele (alias)
       if (replace) {
         history.replaceState({ app: app.id, depth: 1, landed: isLanded() }, '', target);
         return;
       }
-      const before = current();
       const depth = depthOf(app.id);
       history.pushState({
         app: app.id,

@@ -4,19 +4,8 @@ import { resume } from '../core/resume.js';
 import { profile } from '../data/profile.js';
 import { connectActions } from './actions.js';
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'curriculo',
-  hash: 'curriculo',
-  icon: 'curriculo',
-  tone: 'cobalt',
-  title: 'Curriculo_Davi_Steil.pdf',
-  shortTitle: 'Currículo',
-  description: 'PDF de uma página',
-  keywords: 'cv resume curriculum baixar download',
-  desktopIcon: 'Curriculo.pdf',
-  width: 640,
-  height: 540,
   render(container, system) {
     const { page, pdf } = resume();
     container.innerHTML = `
@@ -33,7 +22,7 @@ export default {
         <section>
           <h3 class="heading">${t('O que está nele')}</h3>
           <ul class="rows">
-            <li><strong>${t('Objetivo')}</strong><span>${t('Estágio ou vaga júnior, com foco em back-end (Python, FastAPI, MySQL e integração com IA).')}</span></li>
+            <li><strong>${t('Objetivo')}</strong><span>${t('Vaga de Desenvolvedor Back-end Júnior (Python, FastAPI, MySQL e integração com IA).')}</span></li>
             <li><strong>${t('Destaque')}</strong><span>${esc(t(profile.award))}.</span></li>
             <li><strong>${t('Testes')}</strong><span>${t('RiseUp com 8 testes aprovados, checagem de tipos e build limpo em ambiente local.')}</span></li>
             <li><strong>${t('Formação')}</strong><span>${esc(t(profile.education))}.</span></li>

@@ -13,7 +13,14 @@
   } catch { /* armazenamento bloqueado */ }
   root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'obsidian');
 
-  if (language === 'en') root.lang = 'en';
+  // Quem já escolheu inglês recebe o dicionário junto com o resto, e não depois.
+  if (language === 'en') {
+    root.lang = 'en';
+    const english = document.createElement('link');
+    english.rel = 'modulepreload';
+    english.href = 'js/data/en.js';
+    document.head.append(english);
+  }
 
   root.classList.add('js');
   // Erro de rede em qualquer módulo chega ao <script>; erro de execução chega à janela.

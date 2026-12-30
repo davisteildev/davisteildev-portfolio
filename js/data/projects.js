@@ -1,5 +1,5 @@
 /* Projetos do portfólio. Para adicionar um, inclua um item aqui: a pasta de
-   Projetos, a busca, o terminal, as competências e o Modo Recrutador leem esta
+   Projetos, a busca, o terminal, as competências e o Modo leitura leem esta
    lista. O contrato está em js/types.d.ts e é conferido por tests/dados.test.cjs.
    Só descreva o que o código ou o estudo de caso comprovam. */
 

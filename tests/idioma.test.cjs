@@ -16,8 +16,8 @@ const missing = page => page.evaluate(async () => {
 
 /* Texto visível e nomes acessíveis que ainda parecem português. */
 const portuguese = page => page.evaluate(() => {
-  const NAMES = /Brasília|Português|\S+@gmail\.com/g;
-  const WORDS = /[ãõçâêô]|\b(?:não|você|para|com|abrir|projeto|projetos|vaga|estágio|sobre|uma|dos|das|fechar|buscar|voltar|código)\b/i;
+  const NAMES = /Brasília|Português|\S+@gmail\.com|(?:linkedin|github)\.com\/\S+/g;
+  const WORDS = /[ãõçâêô]|\b(?:não|você|para|com|abrir|projeto|projetos|vaga|vagas|sobre|uma|dos|das|fechar|buscar|voltar|código)\b/i;
   const found = [];
   const check = text => { if (WORDS.test(text.replace(NAMES, ''))) found.push(text.trim().slice(0, 80)); };
   for (const el of document.querySelectorAll('body *')) {
@@ -52,7 +52,7 @@ scenario('idioma: a escolha vale após recarregar e na página do RiseUp', DESKT
   await toEnglish(page);
   await page.reload();
   assert.equal(await lang(page), 'en');
-  assert.equal(await page.innerText('.identity-goal strong'), 'Looking for an internship or junior role.');
+  assert.equal(await page.innerText('.identity-goal strong'), 'Open to Junior Back-end roles.');
   await page.goto(pageUrl('riseup.html'));
   assert.equal(await lang(page), 'en');
   assert.match(await page.innerText('.case-content'), /What I built and reviewed/);
@@ -76,7 +76,7 @@ scenario('idioma: a tela interna aberta continua aberta', DESKTOP, '#projetos/we
 });
 
 for (const [code, terms] of [['pt', [['vinil', /RetroSound/], ['vinyl', /RetroSound/], ['weather', /Weather/], ['currículo', /Currículo/], ['skills', /Competências/]]],
-  ['en', [['vinyl', /RetroSound/], ['vinil', /RetroSound/], ['clima', /Weather/], ['resume', /résumé/i], ['competencias', /Skills/], ['light theme', /Light theme/], ['internship', /Contact/]]]]) {
+  ['en', [['vinyl', /RetroSound/], ['vinil', /RetroSound/], ['clima', /Weather/], ['resume', /résumé/i], ['competencias', /Skills/], ['light theme', /Light theme/], ['junior role', /Contact/]]]]) {
   scenario(`idioma: a busca encontra nos dois idiomas (${code})`, DESKTOP, '', async page => {
     await page.click(`.taskbar [data-lang="${code}"]`);
     for (const [text, expected] of terms) {
@@ -105,16 +105,23 @@ scenario('idioma: em inglês não sobra texto em português no computador', DESK
     await page.click('.os-window.is-focused [data-action="min"]');
   }
   await inspect('área de trabalho');
-  await page.click('.identity [data-start-tour]');
+  await page.evaluate(() => { location.hash = 'mapa'; });
   for (const id of ['backend', 'frontend', 'qualidade', 'impacto']) {
     await page.click(`#win-mapa [data-domain-pick="${id}"]`);
     await inspect(`mapa ${id}`);
   }
-  for (let step = 1; step < 4; step += 1) {
-    await page.click('#tour [data-tour="next"]');
-    await inspect(`tour ${step + 1}`);
+  await page.evaluate(() => { location.hash = 'leitura'; });
+  for (const name of ['', 'C', 'Git', 'GitHub', 'Python']) {
+    if (name) await page.click(`#win-recrutador [data-tech="${name}"]`);
+    await inspect(`leitura ${name}`);
   }
-  await page.click('#tour [data-tour="next"]');
+  await page.click('#win-recrutador [data-leave]:visible');
+  await page.click('#win-mapa [data-action="close"]');
+  await page.click('.identity [data-start-tour]');
+  for (let step = 1; step <= 4; step += 1) {
+    await inspect(`tour ${step}`);
+    await page.click('#tour [data-tour="next"]');
+  }
   await page.click('#startBtn');
   await inspect('menu');
   await page.click('#clockBtn');
@@ -150,7 +157,7 @@ scenario('idioma: o terminal troca com o comando idioma', DESKTOP, '#terminal', 
   await page.keyboard.type('idioma en');
   await page.keyboard.press('Enter');
   assert.equal(await lang(page), 'en');
-  assert.match(await page.innerText('.terminal-output'), /Looking for an internship/);
+  assert.match(await page.innerText('.terminal-output'), /Open to Junior Back-end roles/);
   assert.equal(await page.evaluate(() => document.activeElement.matches('.terminal-input')), true, 'dá para continuar digitando');
 });
 

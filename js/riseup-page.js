@@ -13,7 +13,7 @@ import { find } from './core/dom.js';
 applyTheme(getTheme());
 paintWallpaper(find('.wallpaper'));
 mountQuickLinks();
-startLanguage();
+await startLanguage();
 connectResumeLinks();
 startClock();
 

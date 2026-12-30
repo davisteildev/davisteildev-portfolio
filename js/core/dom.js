@@ -43,7 +43,10 @@ export const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)'
  */
 export const play = (el, keyframes, options) => (reducedMotion() ? null : el.animate(keyframes, options));
 
-const TILT = 5; // graus, no máximo
+/** A mesma curva de --ease-out, em css/tokens.css: chega sem passar do ponto. */
+export const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+const TILT = 2; // graus, no máximo
 
 /**
  * Cartões que se inclinam na direção do mouse, com um brilho que o acompanha.

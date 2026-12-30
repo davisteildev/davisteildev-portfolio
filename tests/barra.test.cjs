@@ -67,11 +67,27 @@ scenario('modos: o botão acompanha a janela aberta por outro caminho', DESKTOP,
   assert.deepEqual(await pressed(page), ['interativo']);
 });
 
-scenario('modos: no computador, o modo leitura fica só na barra', DESKTOP, '', async page => {
-  assert.equal(await page.locator('.identity [data-quick-open="recrutador"]').isVisible(), false);
+/* Até a v5.2, no computador o modo leitura ficava só na barra, e pouca gente o achava. */
+scenario('modos: no computador, a abertura leva ao modo leitura, ao lado de Ver projetos, e a barra acompanha', DESKTOP, '', async page => {
+  assert.deepEqual((await page.locator('.identity .btn:visible').allInnerTexts()).slice(0, 2), ['Ver projetos', 'Modo leitura']);
+  assert.equal(await page.locator('.identity .btn-primary:visible').count(), 1, 'uma só ação principal');
+  await page.click('.identity [data-quick-open="recrutador"]');
+  assert.equal(await front(page), 'recrutador');
+  assert.deepEqual(await pressed(page), ['leitura']);
+  await page.click('.mode-switch [data-mode="interativo"]');
+  assert.equal(await front(page), null);
+  assert.deepEqual(await pressed(page), ['interativo']);
 });
 
-scenario('modos: no celular, o modo leitura abre a partir da tela inicial', PHONE, '', async page => {
+scenario('modos: no celular, o modo leitura é a ação principal da tela inicial', PHONE, '', async page => {
+  assert.equal((await page.locator('.identity .btn:visible').allInnerTexts())[0], 'Modo leitura');
+  const colors = await page.evaluate(() => {
+    const probe = document.createElement('i');
+    probe.style.background = 'var(--accent)';
+    document.body.append(probe);
+    return [getComputedStyle(probe).backgroundColor, getComputedStyle(document.querySelector('.identity [data-quick-open="recrutador"]')).backgroundColor];
+  });
+  assert.equal(colors[0], colors[1]);
   await page.tap('.identity [data-quick-open="recrutador"]');
   assert.equal(await front(page), 'recrutador');
 });

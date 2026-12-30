@@ -4,20 +4,8 @@ import { monogram } from '../data/icons.js';
 import { courses, experiences, profile } from '../data/profile.js';
 import { connectActions } from './actions.js';
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'sobre',
-  hash: 'sobre',
-  icon: 'sobre',
-  tone: 'terra',
-  title: 'Sobre mim',
-  shortTitle: 'Sobre',
-  description: 'Formação, experiências e cursos',
-  keywords: 'quem sou bio ucb faculdade universidade residencia access monitoria ingles',
-  desktopIcon: 'Sobre mim',
-  pinned: true,
-  width: 760,
-  height: 560,
   render(container, system) {
     container.innerHTML = `
       <div class="about">
@@ -29,7 +17,7 @@ export default {
             <div><dt>${t('Curso')}</dt><dd>${t('Ciência da Computação, UCB')}</dd></div>
             <div><dt>${t('Cidade')}</dt><dd>${esc(profile.location)}</dd></div>
             <div><dt>${t('Idioma')}</dt><dd>${esc(t(profile.english))}</dd></div>
-            <div><dt>${t('Busco')}</dt><dd>${t('Estágio ou vaga júnior')}</dd></div>
+            <div><dt>${t('Busco')}</dt><dd>${t('Vaga de Back-end Júnior')}</dd></div>
           </dl>
         </aside>
 

@@ -2,7 +2,7 @@
    Só relata intenções; quem decide o estado é window-manager.js. */
 /** @import { App, Rect } from '../types' */
 import { appIcon, icons } from '../data/icons.js';
-import { isVisible, closest, find, findAll, play, reducedMotion } from './dom.js';
+import { isVisible, closest, EASE_OUT, find, findAll, play, reducedMotion } from './dom.js';
 import { t } from './i18n.js';
 
 const DIRECTIONS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
@@ -140,6 +140,12 @@ export function createFrame(app, on) {
       body.replaceWith(next);
       body = next;
     },
+    /* O conteúdo ainda está sendo baixado. */
+    /** @param {boolean} busy */
+    setBusy(busy) {
+      if (busy) body.setAttribute('aria-busy', 'true');
+      else body.removeAttribute('aria-busy');
+    },
     /* De onde a janela sai ao voltar da barra, e para onde vai ao minimizar.
        O trajeto é de css/windows.css; aberta, a janela não guarda transformação. */
     /** @param {{ x: number, y: number, scale: number } | null} dock */
@@ -155,7 +161,7 @@ export function createFrame(app, on) {
       play(el, [
         { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
         { transformOrigin: '0 0', transform: 'none' }
-      ], { duration: 420, easing: 'cubic-bezier(0.3, 1.32, 0.5, 1)' });
+      ], { duration: 200, easing: EASE_OUT });
     },
     /** @param {{ rect: Rect | null, focused: boolean, minimized: boolean, maximized: boolean, compact: boolean, modal: boolean, zIndex: number }} state */
     update({ rect, focused, minimized, maximized, compact, modal, zIndex }) {

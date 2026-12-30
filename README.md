@@ -2,7 +2,7 @@
 
 Portfólio pessoal em formato de **computador interativo** (`DaviOS`), construído com **HTML semântico, CSS e JavaScript puro** (sem frameworks pesados nem build obrigatório).
 
-Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busco uma oportunidade de **estágio ou vaga júnior**.
+Sou **Desenvolvedor Back-end Júnior** (Python, FastAPI & IA) e estudante de Ciência da Computação na UCB. Estou aberto a vagas de **Back-end Júnior**.
 
 ## Acessar
 
@@ -15,11 +15,12 @@ Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busc
 
 ## Recursos do DaviOS
 
-- **Abertura:** nome, foco, três provas e os diagramas do RiseUp e do TestBot, com atalhos para projetos, currículo, código do site e e-mail. Nenhuma janela abre sozinha por cima.
-- **Papel de parede:** azulejos próprios, com quartos de círculo que formam o monograma DS ao fundo. Um clique na área livre gira os azulejos em onda.
+- **Abertura:** nome, foco, três provas e os diagramas do RiseUp e do TestBot, com atalhos para projetos, modo leitura e e-mail. A prova do DaviOS leva ao código. Nenhuma janela abre sozinha por cima.
+- **Área de trabalho:** seis ícones em uma coluna: Projetos, Mapa, Competências, Sobre mim, Terminal e Contato. Os outros aplicativos abrem pelo Menu DS, também no celular, e pela busca.
+- **Papel de parede:** azulejos próprios, com quartos de círculo que formam o monograma DS ao fundo. Fica parado. Quem quiser liga o papel de parede interativo em Temas e sistema, e o clique passa a girar os azulejos em onda; o comando `azulejos` faz isso a qualquer momento.
 - **Barra fixa:** GitHub, LinkedIn, download do currículo no idioma em uso, `PT | EN` e a troca entre `Interativo | Leitura`. Cada ícone mostra nome e situação com o mouse ou o foco do teclado.
 - **Mapa do Sistema:** uma linha liga perfil, projetos, áreas, trajetória, competências, laboratório e contato. Escolher uma área acende o que pertence a ela, e uma luz percorre os ramais até os projetos.
-- **Tour guiado:** quatro paradas (mapa, RiseUp, competências e contato), no ritmo de quem lê.
+- **Tour guiado:** quatro paradas (RiseUp, TestBot, competências e contato), no ritmo de quem lê. O cartão nunca cobre a janela da parada.
 - **Laboratório:** protótipos e iniciativas, com o que foi feito e onde isso serve hoje.
 - **Português e inglês:** a troca é imediata e vale para todo o site, a busca e o terminal. O site abre em português.
 - **Cinco temas:** Obsidiana, Claro, Fósforo CRT, Meia-noite e Papel Escuro, todos com contraste mínimo de 4,5:1 no texto. O tema novo se abre em círculo a partir do clique.
@@ -28,8 +29,8 @@ Sou estudante de Ciência da Computação na UCB com foco em **Back-end** e busc
 - **Competências:** cada tecnologia leva aos projetos que a usam.
 - **Busca (`Ctrl/Cmd+K`):** encontra projetos, tecnologias, cursos e ações, com ou sem acento.
 - **Terminal:** `help` lista os comandos. Tem histórico (↑ ↓) e autocomplete (Tab), e `atalhos` mostra as teclas do sistema. Para se divertir: `davifetch`, `azulejos`, `festa` e `reiniciar` (em inglês, `davifetch`, `tiles`, `party` e `reboot`).
-- **Movimento com limite:** com "reduzir movimento" ligado no sistema, nada anima e tudo responde na hora. A sequência de inicialização só roda a pedido, e Esc pula.
-- **Modo Recrutador:** tudo em uma página, para leitura rápida. É o que a opção `Leitura` da barra abre.
+- **Movimento com limite:** botões, menus e janelas respondem em até 220 ms, e nada na tela se repete sozinho. Com "reduzir movimento" ligado no sistema, nada anima e tudo responde na hora. A sequência de inicialização só roda a pedido, e Esc pula.
+- **Modo leitura:** tudo em uma folha só, com as tecnologias ligadas aos projetos que as provam. Abre pelo botão da apresentação, pela opção `Leitura` da barra ou por `#leitura`.
 - **Celular:** um aplicativo por vez, em tela cheia, e o botão Voltar funciona como se espera.
 - **Teclado:** F6 alterna janelas, Esc fecha, e as setas movem a janela com o foco no ícone da barra de título. Nos menus, setas, Home e End andam pelos itens.
 
@@ -89,7 +90,18 @@ npm test
 
 `npm run check` roda também o lint e a checagem de tipos. O site em si não tem dependências nem etapa de build: os pacotes servem só para verificar o código.
 
-São 361 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+São 463 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+
+`tests/personas.test.cjs` olha o site como cinco pessoas: adolescentes, devs sêniores, designers, recrutadores e idosos. O resultado, comparado com a versão anterior, está em [`docs/personas-relatorio.md`](docs/personas-relatorio.md).
+
+Firefox e WebKit têm uma bateria separada, fora do `npm run check`:
+
+```bash
+npx playwright install firefox webkit   # só na primeira vez
+node tests/cross-browser.cjs            # os dois; ou: node tests/cross-browser.cjs firefox
+```
+
+O conteúdo de cada aplicativo, o inglês e a busca só são baixados quando alguém os pede.
 
 ## Adicionar um projeto
 
@@ -99,7 +111,7 @@ São 361 testes. Eles abrem o site em um Chromium real e conferem a abertura, os
 4. Traduza os textos novos em `js/data/en.js`.
 5. Rode `npm run check`: os testes apontam campo vazio, link ausente, texto sem tradução e resumo desatualizado.
 
-Mapa, pasta, busca, terminal, competências e Modo Recrutador leem essa lista. As decisões de arquitetura estão em [`docs/arquitetura.md`](docs/arquitetura.md).
+Mapa, pasta, busca, terminal, competências e Modo leitura leem essa lista. As decisões de arquitetura estão em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 ## Currículo
 
@@ -112,3 +124,5 @@ Edite `curriculo/Curriculo_Davi_Steil.html` e a versão em inglês, `Curriculo_D
 ## Publicação
 
 Cada push em `main` roda lint, tipos e testes no GitHub Actions. O site só é publicado se tudo passar, e só com os arquivos do site: `docs/`, `tests/` e `scripts/` ficam de fora. Pull requests rodam os testes sem publicar.
+
+O plano para usar `davisteildev.github.io` na raiz, sem quebrar os links atuais, está em [`docs/publicacao-raiz.md`](docs/publicacao-raiz.md). Testes manuais com um agente no navegador, opcionais e fora do projeto, em [`docs/testes-exploratorios.md`](docs/testes-exploratorios.md).

@@ -32,13 +32,12 @@
   display: block;
   overflow: hidden;
   border-radius: var(--radius);
-  transition: transform 0.55s var(--ease-spring);
+  transition: transform 0.2s var(--ease-out);
 }
 
 .tilt.is-tilting {
-  transform: perspective(760px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015);
-  transition-duration: 0.12s;
-  transition-timing-function: ease-out;
+  transform: perspective(760px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition-duration: 0.14s;
 }
 
 /* Brilho do verniz do azulejo, na cor clara da marca em cada tema. Só com mouse:
@@ -52,7 +51,7 @@
     background: radial-gradient(circle 110px at var(--glow-x, 50%) var(--glow-y, 50%), color-mix(in srgb, var(--mark-3) 20%, transparent), transparent);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s;
+    transition: opacity 0.2s;
   }
 
   .tilt.is-tilting::after {
@@ -74,7 +73,7 @@
   position: relative;
   container-type: size;
   forced-color-adjust: none; /* no alto contraste, o desenho mantém o próprio fundo */
-  background: radial-gradient(circle, rgb(var(--tint) / 0.07) 1px, transparent 1.4px) 0 0 / 16px 16px, var(--window-bg);
+  background: var(--window-bg);
   overflow: hidden;
 }
 
@@ -388,7 +387,7 @@
 .metrics dd {
   margin-top: 2px;
   color: var(--ink-secondary);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -632,13 +631,67 @@
   user-select: all;
 }
 
-/* ---- Modo Recrutador ---- */
+/* ---- Modo leitura ---- */
+
+.window-body:has(> .recruiter) {
+  padding-top: 0; /* a barra da folha encosta no topo */
+  scroll-behavior: smooth;
+}
 
 .recruiter {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   max-width: 1040px;
   margin: 0 auto;
+}
+
+/* A saída e as partes da folha, sempre à mão */
+.sheet-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-bottom: -10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--window-border);
+  background: var(--window-bg);
+}
+
+.sheet-jumps {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.sheet-jumps button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sheet-jumps button:hover {
+  background: var(--window-surface-hover);
+  color: var(--ink);
+}
+
+.recruiter :is(h3, .lead) {
+  scroll-margin-top: 72px;
+}
+
+/* O foco vem de um clique na barra: o anel só aparece para quem usa o teclado */
+.recruiter h3:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .recruiter > header {
@@ -651,6 +704,11 @@
 
 .recruiter > .btn {
   justify-self: start;
+}
+
+/* Na folha de leitura, o texto de apoio tem ao menos 14 px */
+.recruiter :is(.meta, .home-proof span) {
+  font-size: 0.875rem;
 }
 
 .recruiter-projects {
@@ -715,25 +773,108 @@
   padding-top: 8px;
 }
 
-.recruiter-columns {
+.tech-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
-  gap: 28px 40px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 20px 28px;
 }
 
-.stack-list {
-  display: grid;
-  gap: 12px;
+.tech-group h4 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--window-border);
+  font-size: 0.95rem;
 }
 
-.stack-list dt {
-  font-size: 0.9rem;
+.tech {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tech-marker {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  transition: transform 0.16s var(--ease-out);
+}
+
+.tech:hover {
+  background: var(--window-surface);
+}
+
+.tech[aria-pressed="true"] {
+  background: var(--window-surface-hover);
   font-weight: 650;
 }
 
-.stack-list dd {
+@media (hover: hover) and (pointer: fine) {
+  .tech:hover .tech-marker {
+    transform: translateX(3px);
+  }
+}
+
+/* A resposta tem lugar reservado: escolher não empurra a página */
+.tech-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 56px;
+  margin-top: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--window-border);
+  background: var(--window-bg);
   color: var(--ink-secondary);
+  font-size: 0.95rem;
+}
+
+.tech-result strong {
+  color: var(--ink);
+}
+
+.recruiter .proof {
+  min-height: 40px;
+  padding: 2px 14px;
+  font-size: 0.875rem;
+}
+
+.recruiter .proof-note {
   font-size: 0.9rem;
+  text-align: left;
+}
+
+.sheet-contact {
+  display: grid;
+  gap: 2px;
+}
+
+.sheet-contact > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+}
+
+.sheet-contact dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.sheet-contact .text-link {
+  min-height: 40px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 /* ---- Laboratório ---- */
@@ -904,7 +1045,7 @@
   min-height: 0;
   background: var(--terminal-bg);
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
 }
 
 .terminal-output {

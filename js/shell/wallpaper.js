@@ -1,18 +1,20 @@
 /* Papel de parede: um painel de azulejos com quartos de círculo, na tradição dos
    painéis modulares de Brasília. Dentro da marca DS, os mesmos azulejos trocam
    de cor. As cores vêm do tema, em css/desktop.css.
-   O painel é vivo: um clique na área livre gira os azulejos em onda, e os que
-   estão perto do cursor se inclinam. Com movimento reduzido, fica parado. */
+   O painel nasce quieto. Quem liga "Papel de parede interativo", em Temas e
+   sistema, vê os azulejos girarem em onda no clique e se levantarem sob o
+   cursor. Com movimento reduzido, ele fica parado de qualquer jeito. */
 import { closest, finePointer, play, reducedMotion } from '../core/dom.js';
+import { isWallpaperLive } from '../core/preferences.js';
 import { DS_PATHS } from '../data/icons.js';
 
 const TILE = 80;
 const COLUMNS = 20;
 const ROWS = 12;
 /* Onde a marca aparece: só esses azulejos precisam de uma segunda cópia. */
-const MARK = { left: 15, right: 19, top: 0, bottom: 2 };
-/* No canto de cima, acima das provas da abertura: nada aparece cortado por trás delas. */
-const MARK_AT = { x: 1240, y: 32, scale: 0.5 };
+const MARK = { left: 16, right: 19, top: 0, bottom: 1 };
+/* No canto de cima, à direita da apresentação: nenhum texto passa por cima dela. */
+const MARK_AT = { x: 1296, y: 32, scale: 0.42 };
 const WAVE_RADIUS = 6.5; // em azulejos
 const WAVE_STEP = 48; // ms por azulejo de distância
 
@@ -136,11 +138,11 @@ export function shuffleWallpaper(origin = middle()) {
   }
 }
 
-/** Liga o painel ao clique e ao cursor na área livre. O painel em si nunca recebe eventos. @param {HTMLElement} desktop */
+/** Com o interruptor ligado, o painel responde ao clique e ao cursor na área livre. Ele nunca recebe eventos. @param {HTMLElement} desktop */
 export function connectWallpaper(desktop) {
   // Ícones, janelas e textos ficam em outros elementos: só o vão entre eles conta.
   desktop.addEventListener('click', event => {
-    if (event.target !== desktop || !getSelection()?.isCollapsed) return;
+    if (!isWallpaperLive() || event.target !== desktop || !getSelection()?.isCollapsed) return;
     rippleWallpaper({ x: event.clientX, y: event.clientY });
   });
 
@@ -171,6 +173,10 @@ export function connectWallpaper(desktop) {
     frame = requestAnimationFrame(() => highlight(point));
   }
   desktop.addEventListener('pointermove', event => {
+    if (!isWallpaperLive()) {
+      if (near.length) follow(null);
+      return;
+    }
     if (event.pointerType !== 'mouse' || !finePointer() || reducedMotion()) return;
     follow(closest(event, '.os-window, .home-proofs, .home-card') ? null : { x: event.clientX, y: event.clientY });
   }, { passive: true });

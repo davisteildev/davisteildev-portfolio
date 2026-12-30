@@ -1,14 +1,14 @@
 /* Tudo o que a busca encontra, montado a partir dos dados do site.
    Aparece no idioma atual, mas os termos valem nos dois. */
 /** @import { App, AppId, SearchEntry } from '../types' */
-import { getLanguage, inBothLanguages, setLanguage, t, tName } from '../core/i18n.js';
+import { getLanguage, inBothLanguages, t, tName } from '../core/i18n.js';
 import { setTheme } from '../core/preferences.js';
 import { resume } from '../core/resume.js';
 import { lab } from '../data/lab.js';
 import { courses, experiences, profile, skills } from '../data/profile.js';
 import { projects, projectsWith } from '../data/projects.js';
 import { themes } from '../data/themes.js';
-import { copyEmail, showToast } from './feedback.js';
+import { copyEmail, showToast, switchLanguage } from './feedback.js';
 
 /** @param {string[]} texts */
 const both = (...texts) => texts.map(inBothLanguages).join(' ');
@@ -72,8 +72,8 @@ export function buildSearchIndex({ apps, openApp, openProject, startTour }) {
       { label: 'Código do DaviOS', detail: t('Repositório deste site, em nova aba'), keywords: 'github repositorio source code portfolio', icon: 'github', run: () => visit(profile.sourceUrl) },
       { label: 'Abrir GitHub', detail: t('Repositórios em nova aba'), keywords: 'codigo code', icon: 'github', run: () => visit(profile.github) },
       getLanguage() === 'en'
-        ? { label: 'Ver em português', detail: 'Português', keywords: 'idioma lingua language portuguese', icon: 'idioma', run: () => setLanguage('pt') }
-        : { label: 'Ver em inglês', detail: 'English', keywords: 'idioma lingua language ingles english', icon: 'idioma', run: () => setLanguage('en') }
+        ? { label: 'Ver em português', detail: 'Português', keywords: 'idioma lingua language portuguese', icon: 'idioma', run: () => switchLanguage('pt') }
+        : { label: 'Ver em inglês', detail: 'English', keywords: 'idioma lingua language ingles english', icon: 'idioma', run: () => switchLanguage('en') }
     ].map(item => /** @type {SearchEntry} */ ({ ...item, label: t(item.label), alt: both(item.label), group: 'Ações', tone: 'grafite' })),
     ...themes.map(({ id, label }) => /** @type {SearchEntry} */ ({
       group: 'Temas',

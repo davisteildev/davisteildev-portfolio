@@ -1,5 +1,140 @@
 # Registro de validação
 
+## Ciclo 17: menos coisas na tela e um objetivo só (30/12/2026)
+
+Ramo `feat/davios-v5.4-editorial-junior`, criado a partir de `feat/davios-v5.3-reading-tour-personas` (`66b7f4e`).
+
+### O que mudou
+
+- **Área de trabalho:** de 12 ícones em duas colunas para 6 em uma. Saíram LEIA-ME, RiseUp, Currículo, Laboratório, Lixeira e Temas e sistema, que abrem pelo Menu DS e pela busca. No celular, a marca da barra do topo virou o botão do Menu DS.
+- **Apresentação:** as provas perderam a caixa, os cartões ficaram com uma borda só, e o botão "Código do DaviOS" saiu, porque a terceira prova já leva ao código. Na barra, o ícone só ganha cor com a janela aberta.
+- **Objetivo:** Desenvolvedor Back-end Júnior, no site, nos dois currículos, nos metadados e na imagem social. Um teste em `tests/dados.test.cjs` impede a volta do texto anterior.
+- **Papel de parede:** parado por padrão, com um interruptor em Temas e sistema. O comando `azulejos` continua.
+- **Movimento:** respostas de até 220 ms, sem mola. Saíram o pulso do botão do tour e a luz contínua do Mapa.
+
+### Problemas encontrados
+
+- **O nome descia 8 px quando a fonte chegava.** Já acontecia antes, mas o nome maior levou o CLS a 0,0005 em 1366×768, acima da meta de 0,0004. A fonte de reserva agora tem as medidas da Archivo.
+- **Em 320 px, a marca sumia do botão do Menu DS.** O botão encolhia para os atalhos caberem. O teste do menu agora mede a marca.
+- **Três cenários do Firefox e do WebKit falhavam** porque ainda procuravam o texto antigo, e um deles exigia a fonte mono no celular deitado, onde nada mais a usa. Os testes foram corrigidos.
+
+| Tela, em 4G lento | v5.3 | v5.4 |
+| --- | --- | --- |
+| 1366×768, português (máximo de 5) | 0,0004 | 0,0002 |
+| 1366×768, inglês (máximo de 3) | 0,0005 | 0,0000 |
+| 1024×768, português (máximo de 5) | 0,0004 | 0,0001 |
+
+### Testes
+
+- São 14 a mais, 463 no total.
+- `node tests/cross-browser.cjs`: 44 cenários em cada navegador, 0 falhas no Firefox e no WebKit.
+- A Cobaia v1.1 (`e385588`) fez 1.620 ações reais contra esta versão: 0 falhas e 1.620 com efeito. Foram 810 a partir da abertura e 810 abrindo em `#leitura`, 270 por tamanho de tela em cada rodada. A ponte era uma cópia temporária, com os ícones e o Menu DS atuais. Nenhuma rodada sorteou o interruptor do papel de parede nem `tema_obsidian`; os dois têm teste próprio.
+- As cinco personas estão em [`personas-relatorio.md`](personas-relatorio.md).
+
+## Ciclo 16: modo leitura, tour sem cobertura e cinco personas (30/12/2026)
+
+Ramo `feat/davios-v5.3-reading-tour-personas`, criado a partir de `perf/davios-v5.2-speed-crossbrowser`.
+
+### Pré-auditoria da v5.2
+
+**`js/theme-boot.js`.** Uma mudança: quem já escolheu inglês recebe um `modulepreload` de `js/data/en.js`. O inglês passou a ser baixado sob demanda, e sem isso só seria pedido depois dos outros módulos. A linha vem depois de o tema ser aplicado, e a CSP aceita, porque o arquivo é do próprio site.
+
+**`js/riseup-page.js`.** Uma mudança: `startLanguage()` ganhou `await`, porque o dicionário agora chega depois. A página só é montada com o idioma certo.
+
+As duas páginas, em português e inglês, foram abertas em quatro situações na `main`, na v5.2 e nesta versão:
+
+| Situação | `main` | v5.2 e v5.3 |
+| --- | --- | --- |
+| Normal, com o tema Claro salvo | Tema certo antes da primeira pintura | Igual |
+| Sem JavaScript | Aparece o resumo (`#staticProfile`) | Igual |
+| O módulo principal não chega | Aparece o resumo | Igual |
+| Só `en.js` não chega | A página inteira cai para o resumo, até em português | O site funciona, em português |
+
+Nenhuma violação de CSP em nenhuma delas.
+
+**Testes que só passam no Chromium.** O ciclo 15 dizia que eram seis. Está errado. Com os 379 testes da v5.2 em cada navegador, falham 9 no Firefox e 14 no WebKit, 16 no total sem repetir:
+
+| Teste | Onde falha | Motivo |
+| --- | --- | --- |
+| tablet: arrastar com o dedo move a janela | Os dois | `newCDPSession` só existe no Chromium |
+| contraste no tema obsidian, claro, crt, midnight e paper-dark: controles sob o mouse (5) | Os dois | O mesmo |
+| e-mail: o botão clicado confirma sem mudar de tamanho e volta ao normal | Os dois | O Playwright não tem a permissão da área de transferência: `clipboard-read` no Firefox, `clipboard-write` no WebKit |
+| currículo (pt-BR) e currículo (en): a impressão cabe em uma página, com folga (2) | Firefox | Sobram 12,97 px, e o teste pede 15. Cabe em uma página; quem gera o PDF é o Chromium |
+| idioma: começa em português e troca na hora, sem recarregar nem perder as janelas | WebKit | O WebKit não dá foco a um botão clicado com o mouse, e o teste confere o foco |
+| trocar o idioma no fim do mapa não move a página | WebKit | 489 em vez de 490: arredondamento de 1 px |
+| contraste nos 5 temas: aplicativos, menus e busca (5) | WebKit | **Defeito do site:** o cartão do tour cobria um botão do Mapa. Corrigido neste ciclo |
+
+**CLS no computador em 4G lento.** `PerformanceObserver` com `sources` apontou `div.taskbar-right`, que andava 263 px. `.quick-links` nascia vazio e só ganhava largura quando o JavaScript desenhava os atalhos. Na v5.2, `#taskbarApps` passou a se mover 3 px no mesmo quadro, por causa da troca da fonte, e isso dobrou a área contada. Agora a largura fica reservada no CSS.
+
+| Tela, em 4G lento | `main` | v5.2 | v5.3 |
+| --- | --- | --- | --- |
+| 1366×768, português | 0,0058 | 0,0102 | 0,0004 |
+| 1366×768, inglês | — | 0,0005 | 0,0005 |
+| 1024×768, português | — | 0,0078 | 0,0004 |
+
+### O que mudou
+
+- **Modo leitura:** botão na abertura, `#leitura` como segundo endereço de `#lista`, âncoras, saída à vista e tecnologias que mostram onde foram usadas. O nome é um só no botão, na janela e na busca; antes, a janela se chamava Modo Recrutador.
+- **Tour:** RiseUp, TestBot, Competências e Contato, com o Mapa oferecido no fim. O cartão tem lugar próprio e não cobre mais nada.
+- **Tamanhos:** ações principais com 40×40 px no computador e 44×44 px no celular; frases com 14 px ou mais no computador.
+
+### Problemas encontrados pelos testes novos
+
+- **A área de trabalho saía do lugar.** O papel de parede é mais largo que a tela, e `overflow: hidden` ainda deixa o navegador rolar por conta própria. Em 1024 px, a janela aparecia 212 px fora do lugar em 56 de 105 aberturas do tour na v5.2, com a máquina ocupada. Com `overflow: clip`, 0 de 104. Aparecia como falha intermitente, e não era do teste.
+- **Reiniciar no computador deixava o `#` no endereço,** e o mesmo link não abria de novo.
+- **No celular, a resposta das tecnologias cobria o título da seção** antes de haver uma escolha.
+
+### Testes
+
+- São 70 a mais, 449 no total: 27 em `tests/personas.test.cjs`, 23 em `tests/leitura.test.cjs` e o restante no tour, na barra, no carregamento e na área de trabalho.
+- A suíte das personas também rodou contra a v5.2. A comparação está em [`personas-relatorio.md`](personas-relatorio.md).
+- `node tests/cross-browser.cjs`: 44 cenários em cada navegador, 0 falhas no Firefox e no WebKit. O novo é `#leitura`.
+- A Cobaia v1.1 (`e385588`) fez 1.620 ações reais contra esta versão: 0 falhas e 1.620 com efeito. Foram 810 com a ponte original e 810 abrindo em `#leitura`, 270 por tamanho de tela em cada rodada.
+- A ponte original procura o botão do Modo Recrutador, que não existe mais, e por isso nunca o clica no computador. A rodada de `#leitura` usou uma cópia temporária dela, com os botões atuais da leitura e do tour. No computador, essa rodada não sorteou `tour_leitura`, `tema_obsidian` nem `relogio_tema_crt`; os três têm teste próprio.
+
+### Limitações
+
+- O WebKit do Playwright no Windows não é o Safari. Falta conferir em aparelhos reais.
+- As personas são critérios medidos, e não pessoas. Nenhum adolescente, recrutador ou idoso usou esta versão.
+- O leitor de tela não foi testado: foram conferidos nomes, papéis e ordem no código da página.
+- As medições são de laboratório, em uma máquina.
+
+## Ciclo 15: carregamento sob demanda, Firefox e WebKit (30/12/2026)
+
+### Medição
+
+Antes é o ramo `main` (`b4406c1`). As duas versões foram abertas de forma alternada, na mesma máquina, com HTTP/2 e gzip. Mediana de 7 aberturas; 4G lento é 1,6 Mbps, 150 ms de latência e CPU 4× mais lenta. Os tempos estão em ms.
+
+| Tela e rede | Pedidos | KB | LCP | DOMContentLoaded | Load | CLS |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1366×768, normal | 72 → 49 | 239 → 192 | 80 → 84 | 127 → 117 | 142 → 133 | 0,0055 → 0,0055 |
+| 1366×768, 4G lento | 72 → 49 | 239 → 192 | 1176 → 1168 | 2138 → 1679 | 2304 → 1943 | 0,0058 → 0,0102 |
+| 390×844, normal | 72 → 49 | 239 → 192 | 64 → 64 | 101 → 86 | 115 → 98 | 0 → 0 |
+| 390×844, 4G lento | 72 → 49 | 239 → 192 | 1192 → 1180 | 2127 → 1694 | 2261 → 1896 | 0,0005 → 0,0004 |
+
+- O LCP não mudou: a primeira tela já vinha pronta no HTML. O ganho está em quando a interface responde.
+- Os "4,2 s" citados antes eram o tempo até a interface ficar pronta, em HTTP/1.1 sem compressão, e não o LCP.
+- `modulepreload` dos módulos e `preload` da IBM Plex Mono foram medidos e descartados: o primeiro piorou o LCP de 1,2 s para 2,0 s, e o segundo não mudou nada.
+
+### Problemas corrigidos
+
+- **Tudo era baixado na abertura:** os 13 aplicativos, o inglês e a busca agora chegam no primeiro uso, ou quando o ponteiro ou o foco passa pelo botão. Se o arquivo não chegar, só aquela parte avisa, e dá para tentar de novo.
+- **Mapa no WebKit:** desenhar as linhas dentro do aviso de tamanho gerava o erro `ResizeObserver loop completed with undelivered notifications`. O desenho passou para o quadro seguinte.
+- **Rolagem do Mapa, em todos os navegadores:** trocar o idioma no fim da página voltava 12 px, porque a rolagem era devolvida antes de a altura final existir.
+
+### Testes
+
+- São 18 a mais: 17 em `tests/carregamento.test.cjs` e um da rolagem do Mapa. Um deles limita a abertura a 40 arquivos JavaScript; eram 62.
+- `node tests/cross-browser.cjs` roda 43 cenários em cada navegador.
+- A suíte principal também rodou uma vez no Firefox e no WebKit para procurar outros defeitos. Seis testes dependem do protocolo do Chromium. As outras falhas eram do teste: leitura antes da hora, arredondamento e páginas do mesmo Firefox disputando o ponteiro. **Correção do ciclo 16:** a contagem estava incompleta, e cinco dessas falhas eram do site.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela: 0 falhas e 810 com efeito. No computador, `modo_recrutador` e `relogio_tema_crt` não foram sorteadas.
+
+### Limitações
+
+- O WebKit do Playwright no Windows não é o Safari. Ele aplica o peso e a largura da Archivo ao espaçamento, mas não ao desenho das letras, e os títulos saem mais finos. Falta conferir em um Safari real.
+- Firefox e WebKit não rodam na publicação, que instala só o Chromium.
+- As medições são de laboratório, em uma máquina, e não de visitantes.
+
 ## Ciclo 14: correções da auditoria independente (29/12/2026)
 
 ### Problemas corrigidos

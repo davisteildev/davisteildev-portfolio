@@ -6,28 +6,15 @@ import { connectActions } from './actions.js';
 
 /* Assuntos prontos: abrem o e-mail de quem visita com a mensagem iniciada. */
 const SUBJECTS = [
-  { label: 'Vaga de estágio', subject: 'Vaga de estágio', body: 'Olá, Davi! Vi seu portfólio e gostaria de falar sobre uma vaga de estágio em ' },
-  { label: 'Vaga júnior', subject: 'Vaga júnior', body: 'Olá, Davi! Vi seu portfólio e gostaria de falar sobre uma vaga júnior em ' },
+  { label: 'Vaga Back-end Júnior', subject: 'Vaga Back-end Júnior', body: 'Olá, Davi! Vi seu portfólio e gostaria de falar sobre uma vaga de Back-end Júnior em ' },
   { label: 'Conversar sobre um projeto', subject: 'Seu portfólio', body: 'Olá, Davi! Vi seu portfólio e gostaria de saber mais sobre o projeto ' }
 ];
 
 /** @type {(subject: string, body: string) => string} */
 const mailto = (subject, body) => `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'contato',
-  hash: 'contato',
-  icon: 'contato',
-  tone: 'ceu',
-  title: 'Contato',
-  shortTitle: 'Contato',
-  description: 'E-mail, LinkedIn e GitHub',
-  keywords: 'falar mensagem recrutador vaga estagio junior email mail',
-  desktopIcon: 'Contato',
-  pinned: true,
-  width: 580,
-  height: 500,
   render(container, system) {
     container.innerHTML = `
       <div class="stack">

@@ -88,10 +88,10 @@ scenario('barra: a etiqueta acompanha o foco do teclado, e Esc a esconde sem fec
   await page.focus('.taskbar-search');
   await page.keyboard.press('Tab');
   await settled(page);
-  assert.equal(await tip(page), 'Mapa');
+  assert.equal(await tip(page), 'Projetos');
   await page.keyboard.press('Tab');
   await settled(page);
-  assert.equal(await tip(page), 'Projetos');
+  assert.equal(await tip(page), 'Mapa');
   await page.keyboard.press('Escape');
   await settled(page);
   assert.equal(await tip(page), null);
@@ -138,11 +138,11 @@ scenario('menu DS: setas, Home e End andam pelos itens como aparecem na tela', D
     await page.keyboard.press(key);
     visited.push(await focused(page));
   }
-  assert.deepEqual(visited, ['readme', 'mapa', 'riseup', 'projetos', 'readme', 'readme']);
+  assert.deepEqual(visited, ['projetos', 'mapa', 'sobre', 'competencias', 'projetos', 'projetos']);
   await page.keyboard.press('End');
   assert.equal(await focused(page), 'rebootBtn');
   await page.keyboard.press('Home');
-  assert.equal(await focused(page), 'readme');
+  assert.equal(await focused(page), 'projetos');
   // Descendo, chega ao rodapé: nenhum item fica sem saída.
   for (let i = 0; i < 9; i += 1) await page.keyboard.press('ArrowDown');
   assert.match(await focused(page), /btn/);

@@ -58,10 +58,14 @@ scenario('celular: subir de um estudo aberto por link direto continua no site', 
   assert.equal(await front(page), 'projetos');
 });
 
-scenario('celular: tour iniciado em link direto fecha para a tela inicial', PHONE, '#mapa', async page => {
+scenario('celular: tour iniciado em link direto fecha para onde a pessoa estava, e daí para a tela inicial', PHONE, '#mapa', async page => {
   await page.tap('#win-mapa [data-start-tour]');
   await page.tap('#tour [data-tour="next"]');
-  await page.tap('#win-riseup [data-action="close"]');
+  await page.tap('#win-projetos [data-action="close"]');
+  await page.waitForFunction(() => location.hash === '#mapa');
+  assert.equal(await front(page), 'mapa');
+  assert.equal(await page.locator('#tour').isVisible(), false);
+  await page.tap('#win-mapa [data-action="close"]');
   await page.waitForFunction(() => document.querySelector('.identity') && !document.querySelector('.os-window:not(.is-leaving)'));
   assert.equal(hash(page), '');
   assert.equal(await page.locator('#tour').isVisible(), false);
@@ -96,9 +100,21 @@ scenario('fechar durante o arraste some com a prévia do encaixe', DESKTOP, '#co
 scenario('trocar o idioma mantém a área e a rolagem do mapa', DESKTOP, '#mapa', async page => {
   await page.click('#win-mapa [data-domain-pick="impacto"]');
   await page.$eval('#win-mapa .map-scroll', el => el.scrollTo({ top: 200, behavior: 'instant' }));
+  await settled(page); // o WebKit ainda ajusta a rolagem depois de a área mudar
+  const before = await page.$eval('#win-mapa .map-scroll', el => Math.round(el.scrollTop));
+  assert.ok(before > 100, String(before));
   await page.click('.taskbar [data-lang="en"]');
   assert.equal(await page.getAttribute('#win-mapa [data-domain-pick="impacto"]', 'aria-pressed'), 'true');
-  assert.equal(await page.$eval('#win-mapa .map-scroll', el => Math.round(el.scrollTop)), 200);
+  assert.equal(await page.$eval('#win-mapa .map-scroll', el => Math.round(el.scrollTop)), before);
+});
+
+scenario('trocar o idioma no fim do mapa não move a página', DESKTOP, '#mapa', async page => {
+  await page.click('.taskbar [data-lang="en"]');
+  await page.click('.taskbar [data-lang="pt"]');
+  await settled(page);
+  const end = await page.$eval('#win-mapa .map-scroll', el => { el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }); return el.scrollTop; });
+  await page.click('.taskbar [data-lang="en"]');
+  assert.equal(await page.$eval('#win-mapa .map-scroll', el => el.scrollTop), end);
 });
 
 scenario('trocar o idioma mantém o filtro dos projetos', DESKTOP, '#projetos', async page => {

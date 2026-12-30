@@ -4,20 +4,8 @@ import { experiments } from '../data/experiments.js';
 
 const REPO = 'https://github.com/davisteildev/davisteildev-portfolio';
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'lixeira',
-  hash: 'lixeira',
-  icon: 'lixeira',
-  tone: 'grafite',
-  title: 'Lixeira — Experimentos e aprendizados',
-  shortTitle: 'Lixeira',
-  description: 'Experimentos e aprendizados',
-  keywords: 'erros bugs historico versoes antigas',
-  desktopIcon: 'Lixeira',
-  width: 640,
-  height: 520,
-  flush: true,
   render(container) {
     container.innerHTML = `
       <div class="toolbar">

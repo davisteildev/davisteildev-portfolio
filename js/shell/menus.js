@@ -46,15 +46,20 @@ export function createMenus({ apps, openApp, reboot }) {
   renderList();
 
   const menus = [
-    { button: find('#startBtn'), panel: find('#startMenu') },
-    { button: find('#clockBtn'), panel: find('#trayPopover') }
+    // Na barra de tarefas e, no celular, na barra do topo.
+    { buttons: findAll('[aria-controls="startMenu"]'), panel: find('#startMenu') },
+    { buttons: [find('#clockBtn')], panel: find('#trayPopover') }
   ];
 
   /** @type {(menu: typeof menus[number], open: boolean) => void} */
   function setOpen(menu, open) {
     menu.panel.hidden = !open;
-    menu.button.setAttribute('aria-expanded', String(open));
+    menu.buttons.forEach(button => button.setAttribute('aria-expanded', String(open)));
   }
+  /** Devolve o foco ao botão que está na tela. @param {typeof menus[number]} menu */
+  const focusOpener = menu => menu.buttons.find(isVisible)?.focus();
+  /** @type {(menu: typeof menus[number], node: Node) => boolean} */
+  const holds = ({ buttons, panel }, node) => [...buttons, panel].some(el => el.contains(node));
   const closeAll = () => menus.forEach(menu => setOpen(menu, false));
 
   /* Setas, Home e End andam pelo menu. Tab na ponta sai dele pelo botão que o
@@ -71,27 +76,27 @@ export function createMenus({ apps, openApp, reboot }) {
       next?.focus();
     } else if (event.key === 'Tab' && current === buttons.at(event.shiftKey ? 0 : -1)) {
       if (event.shiftKey) event.preventDefault();
-      menu.button.focus();
+      focusOpener(menu);
       setOpen(menu, false);
     }
   }
 
   for (const menu of menus) {
-    menu.button.addEventListener('click', () => {
+    menu.buttons.forEach(button => button.addEventListener('click', () => {
       const willOpen = !isVisible(menu.panel);
       closeAll();
       setOpen(menu, willOpen);
       if (willOpen) find('button', menu.panel).focus();
-    });
+    }));
     menu.panel.addEventListener('keydown', event => onKey(event, menu));
     // O foco foi para outro lugar (F6, por exemplo): o menu não fica aberto para trás.
     menu.panel.addEventListener('focusout', ({ relatedTarget }) => {
-      if (relatedTarget instanceof Node && !menu.panel.contains(relatedTarget) && !menu.button.contains(relatedTarget)) setOpen(menu, false);
+      if (relatedTarget instanceof Node && !holds(menu, relatedTarget)) setOpen(menu, false);
     });
   }
   document.addEventListener('click', event => {
     const { target } = event;
-    if (target instanceof Node && !menus.some(({ button, panel }) => button.contains(target) || panel.contains(target))) closeAll();
+    if (target instanceof Node && !menus.some(menu => holds(menu, target))) closeAll();
   });
 
   list.addEventListener('click', event => {
@@ -115,7 +120,7 @@ export function createMenus({ apps, openApp, reboot }) {
       const open = menus.find(menu => !menu.panel.hidden);
       if (!open) return false;
       closeAll();
-      open.button.focus();
+      focusOpener(open);
       return true;
     }
   };

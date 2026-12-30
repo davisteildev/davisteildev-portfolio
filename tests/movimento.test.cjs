@@ -1,4 +1,4 @@
-/* Papel de parede vivo, trajeto das janelas, cartões, luz do mapa,
+/* Papel de parede (quieto, a menos que alguém o ligue), trajeto das janelas, cartões, luz do mapa,
    inicialização, comandos novos e troca de tema. Cada efeito é conferido ligado,
    terminado (sem deixar resto) e desligado com movimento reduzido. */
 const assert = require('node:assert/strict');
@@ -22,8 +22,56 @@ async function type(page, command) {
 
 /* ---- Papel de parede ---- */
 
-scenario('papel de parede: clicar na área livre gira os azulejos em onda, sem mexer no resto', DESKTOP, '', async page => {
+/* Liga o interruptor de Temas e sistema e volta à área de trabalho livre. */
+async function liveWallpaper(page) {
+  await page.evaluate(() => { location.hash = 'sistema'; });
+  await page.getByRole('switch', { name: 'Papel de parede interativo' }).check();
+  await page.click('#win-sistema [data-action="close"]');
+  await page.locator('#win-sistema').waitFor({ state: 'detached' });
   await settled(page);
+}
+
+scenario('papel de parede: nasce quieto, e nem clique nem cursor mexem nos azulejos', DESKTOP, '', async page => {
+  await settled(page);
+  const before = await page.locator('.wallpaper').innerHTML();
+  assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y).id, FREE), 'desktop');
+  for (let step = 0; step < 12; step += 1) await page.mouse.move(FREE.x + step * 40, FREE.y - 40 + step * 8);
+  await page.mouse.click(FREE.x, FREE.y);
+  await page.mouse.dblclick(FREE.x + 200, FREE.y);
+  await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+  assert.equal(await moving(page), 0);
+  assert.equal(await page.locator('.wallpaper').innerHTML(), before);
+});
+
+scenario('papel de parede: o interruptor de Temas e sistema nasce desligado, vale na hora e fica salvo', DESKTOP, '#sistema', async page => {
+  const live = page.getByRole('switch', { name: 'Papel de parede interativo' });
+  assert.equal(await live.isChecked(), false);
+  assert.match(await live.evaluate(el => document.getElementById(el.getAttribute('aria-describedby')).textContent), /movimento reduzido/);
+  await live.focus();
+  await page.keyboard.press('Space');
+  assert.equal(await live.isChecked(), true);
+  await page.reload();
+  assert.equal(await live.isChecked(), true, 'vale na próxima visita');
+  await toEnglish(page);
+  assert.equal(await page.getByRole('switch', { name: 'Interactive wallpaper' }).isChecked(), true, 'e na troca de idioma');
+  await page.click('.taskbar [data-lang="pt"]');
+  await page.click('#win-sistema [data-action="min"]');
+  await settled(page);
+  await page.mouse.click(FREE.x, FREE.y);
+  assert.ok(await turned(page) > 40);
+  await settled(page);
+  await page.click('.task-item[data-task-id="sistema"]');
+  await live.uncheck();
+  await page.click('#win-sistema [data-action="min"]');
+  await settled(page);
+  const count = await turned(page);
+  await page.mouse.click(FREE.x + 300, FREE.y);
+  await page.mouse.move(FREE.x + 340, FREE.y);
+  assert.deepEqual([await turned(page), await moving(page), await page.locator('.is-near').count()], [count, 0, 0], 'desligado, volta a ficar quieto');
+});
+
+scenario('papel de parede ligado: clicar na área livre gira os azulejos em onda, sem mexer no resto', DESKTOP, '', async page => {
+  await liveWallpaper(page);
   const before = [await openWindows(page), page.url()];
   await page.mouse.click(FREE.x, FREE.y);
   const count = await turned(page);
@@ -40,15 +88,15 @@ scenario('papel de parede: clicar na área livre gira os azulejos em onda, sem m
   assert.deepEqual(await page.$$eval('.tile', els => [...new Set(els.map(el => el.style.rotate))].sort()), ['', '90deg']);
 });
 
-scenario('papel de parede: ícones, textos e janelas não disparam a onda, e ele não recebe foco', DESKTOP, '', async page => {
-  await settled(page);
+scenario('papel de parede ligado: ícones, textos e janelas não disparam a onda, e ele não recebe foco', DESKTOP, '', async page => {
+  await liveWallpaper(page);
   for (const selector of ['.identity h1', '.identity-meta', '.desktop-icon[data-app-id="contato"]', '#win-contato .window-title', '#clockBtn']) await page.click(selector);
   assert.equal(await turned(page), 0);
   assert.deepEqual(await page.$eval('.wallpaper', el => [el.getAttribute('aria-hidden'), getComputedStyle(el).pointerEvents, el.querySelectorAll('[tabindex], a, button').length]), ['true', 'none', 0]);
 });
 
-scenario('papel de parede: os azulejos sob o cursor se destacam e voltam', DESKTOP, '', async page => {
-  await settled(page);
+scenario('papel de parede ligado: os azulejos sob o cursor se destacam e voltam', DESKTOP, '', async page => {
+  await liveWallpaper(page);
   const near = () => page.locator('.tiles:not(.tiles--mark) .tile.is-near').count();
   await page.mouse.move(FREE.x - 5, FREE.y);
   await page.mouse.move(FREE.x, FREE.y);
@@ -56,6 +104,75 @@ scenario('papel de parede: os azulejos sob o cursor se destacam e voltam', DESKT
   assert.equal(await near(), 5);
   await page.hover('.home-card >> nth=0');
   await page.waitForFunction(() => !document.querySelector('.tile.is-near'));
+});
+
+scenario('papel de parede: com o armazenamento bloqueado, o interruptor vale para a visita', DESKTOP, '', async page => {
+  await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('bloqueado', 'SecurityError'); } }); });
+  await page.reload();
+  await liveWallpaper(page);
+  await page.mouse.click(FREE.x, FREE.y);
+  assert.ok(await turned(page) > 40);
+});
+
+/* ---- Microinterações ---- */
+
+/* Resposta curta (até 220 ms), sem mola, e nada que se repita sozinho. Os azulejos ficam de
+   fora: só se mexem a pedido. */
+for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
+  scenario(`microinterações (${name}): até 220 ms, sem passar do ponto, e nada se mexe sem parar`, options, '', async page => {
+    const found = {};
+    const inspect = async where => {
+      const problems = await page.evaluate(() => {
+        const list = text => text.split(/,\s*(?![^(]*\))/);
+        const parts = [...document.querySelectorAll('body *')].filter(el => el.checkVisibility() && !el.closest('.wallpaper'))
+          .flatMap(el => ['', '::before', '::after'].map(pseudo => [el, pseudo, getComputedStyle(el, pseudo || null)]))
+          .filter(([, pseudo, style]) => !pseudo || style.content !== 'none');
+        const slow = parts.flatMap(([el, pseudo, style]) => {
+          const part = `${el.getAttribute('class') || el.tagName}${pseudo}`;
+          const curves = [...list(style.transitionTimingFunction), ...list(style.animationTimingFunction)];
+          const times = [...list(style.transitionDuration), ...(style.animationName === 'none' ? [] : list(style.animationDuration))];
+          const over = curves.some(curve => { const [, y1, , y2] = curve.match(/cubic-bezier\((.+)\)/)?.[1].split(',').map(Number) ?? []; return y1 > 1 || y2 > 1; });
+          return [...times.some(time => parseFloat(time) > 0.221) ? [`${part}: ${times.join()}`] : [], ...over ? [`${part}: passa do ponto`] : []];
+        });
+        const endless = document.getAnimations().filter(item => item.effect.getComputedTiming().iterations === Infinity).map(item => `sem fim: ${item.animationName}`);
+        return [...new Set([...slow, ...endless])];
+      });
+      if (problems.length) found[where] = problems;
+    };
+    await inspect('abertura');
+    for (const hash of ['inicio', 'mapa', 'projetos', 'projetos/testbot', 'riseup', 'sobre', 'competencias', 'curriculo', 'terminal', 'contato', 'laboratorio', 'lixeira', 'sistema', 'leitura']) {
+      await page.evaluate(value => { location.hash = value; }, hash);
+      await inspect(hash);
+    }
+    assert.deepEqual(found, {});
+  });
+}
+
+scenario('microinterações: o que o JavaScript anima também cabe em 220 ms', { ...DESKTOP, permissions: ['clipboard-read', 'clipboard-write'] }, '#mapa', async page => {
+  await page.evaluate(() => {
+    window.played = [];
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function record(frames, options) {
+      window.played.push([this.getAttribute('class') || this.id || this.tagName, options.duration + (options.delay ?? 0)]);
+      return animate.call(this, frames, options);
+    };
+  });
+  await page.click('#win-mapa [data-domain-pick="qualidade"]');
+  await page.click('#win-mapa [data-start-tour]');
+  await page.click('[data-tour="next"]');
+  await page.click('[data-tour="close"]');
+  await page.evaluate(() => { location.hash = 'contato'; });
+  await settled(page);
+  await page.click('#win-contato [data-copy-email]');
+  const { x, y } = await box(page, '#win-contato');
+  await page.mouse.move(x + 200, y + 20);
+  await page.mouse.down();
+  await page.mouse.move(400, 300, { steps: 3 });
+  await page.mouse.move(2, 300, { steps: 4 });
+  await page.mouse.up();
+  const played = await page.evaluate(() => window.played);
+  for (const name of ['route-pulse', 'tourTitle', 'snap-flash']) assert.ok(played.some(([who]) => who === name), `${name}: ${played.map(([who]) => who)}`);
+  assert.deepEqual(played.filter(([, time]) => time > 220), []);
 });
 
 /* ---- Janelas ---- */
@@ -128,10 +245,17 @@ scenario('cartões: no toque, não inclinam', PHONE, '#inicio', async page => {
 scenario('mapa: escolher uma área solta uma luz em cada ramal dela, que some ao chegar', DESKTOP, '#mapa', async page => {
   await settled(page);
   assert.equal(await page.locator('.route-pulse').count(), 0, 'nada ao abrir');
+  // A luz dura menos que o teste para olhar: cada uma é anotada quando nasce.
+  await page.evaluate(() => {
+    window.born = 0;
+    new MutationObserver(records => { for (const { addedNodes } of records) for (const node of addedNodes) if (node.matches?.('.route-pulse')) window.born += 1; })
+      .observe(document.querySelector('#win-mapa'), { childList: true, subtree: true });
+  });
   for (const id of ['frontend', 'qualidade', 'backend']) {
+    await page.evaluate(() => { window.born = 0; });
     await page.click(`#win-mapa [data-domain-pick="${id}"]`);
     const { lights, branches, lit, from } = await page.evaluate(() => ({
-      lights: document.querySelectorAll('.route-pulse').length,
+      lights: window.born,
       branches: document.querySelectorAll('.route-branch.is-active').length,
       from: [...document.querySelectorAll('.route-branch.is-active')].map(el => el.dataset.from).sort(),
       lit: [...document.querySelectorAll('.map-project.is-lit')].map(el => el.dataset.item).sort()
@@ -284,11 +408,11 @@ scenario('e-mail: o botão clicado confirma sem mudar de tamanho e volta ao norm
   assert.equal(await page.innerText(button), 'Copiar e-mail');
 });
 
-scenario('tour: o convite do botão para no primeiro gesto', DESKTOP, '', async page => {
-  const inviting = () => page.evaluate(() => document.getAnimations().filter(item => item.animationName === 'invite').length);
-  assert.equal(await inviting(), 1);
-  await page.keyboard.press('Shift');
-  assert.equal(await inviting(), 0);
+scenario('abertura: depois da chegada, a tela para de vez', DESKTOP, '', async page => {
+  await settled(page);
+  assert.equal(await moving(page), 0, 'nem o botão do tour pulsa');
+  await page.waitForTimeout(1600);
+  assert.equal(await moving(page), 0);
 });
 
 /* ---- Movimento reduzido e tamanhos de tela ---- */
@@ -296,10 +420,12 @@ scenario('tour: o convite do botão para no primeiro gesto', DESKTOP, '', async 
 scenario('movimento reduzido: nenhum efeito anima, e tudo funciona na hora', REDUCED, '#terminal', async page => {
   const still = async name => assert.equal(await moving(page), 0, name);
   await still('chegada');
+  await page.evaluate(() => localStorage.setItem('davios-wallpaper', 'on'));
+  await page.reload();
   assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y).id, FREE), 'desktop');
   await page.mouse.click(FREE.x, FREE.y);
   await page.mouse.move(FREE.x + 60, FREE.y);
-  assert.equal(await turned(page), 0, 'sem onda');
+  assert.equal(await turned(page), 0, 'sem onda, mesmo com o papel de parede ligado');
   assert.equal(await page.locator('.is-near').count(), 0);
   await type(page, 'azulejos');
   assert.equal(await turned(page), 240, 'embaralha de uma vez');

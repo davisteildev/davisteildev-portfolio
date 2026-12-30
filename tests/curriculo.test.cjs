@@ -10,10 +10,10 @@ test('currículo: o resumo é impessoal nos dois idiomas, como os tópicos', () 
   const summary = file => fs.readFileSync(file, 'utf8').match(/<h2>(?:Resumo Profissional|Summary)<\/h2>\s*<p>([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, '');
   const [pt, en] = RESUMES.map(({ html }) => summary(html));
   assert.doesNotMatch(pt, /\b(criei|criou|busco|busca|atuei|atuou|integrei|integrou|participou|desenvolveu)\b/i);
-  assert.match(pt, /Objetivo: estágio ou vaga júnior\./);
+  assert.match(pt, /Objetivo: vaga de Back-end Júnior\./);
   assert.match(pt, /TestBot[^.]*com apoio de IA/);
   assert.doesNotMatch(en, /\b(I|my|he|his|took|looking)\b/i);
-  assert.match(en, /Goal: an internship or junior role\./);
+  assert.match(en, /Goal: a Junior Back-end role\./);
   assert.match(en, /TestBot[^.]*with AI assistance/);
 });
 
@@ -62,7 +62,7 @@ scenario('currículo: o aplicativo oferece o PDF e a versão web', DESKTOP, '#cu
 });
 
 /* Todo link para o currículo segue o idioma: barra, abertura, tour, aplicativo,
-   Modo Recrutador e busca, nos dois tamanhos de tela e na página do RiseUp. */
+   Modo leitura e busca, nos dois tamanhos de tela e na página do RiseUp. */
 for (const [code, name] of [['pt', 'Curriculo_Davi_Steil'], ['en', 'Curriculo_Davi_Steil_EN']]) {
   for (const [size, options, bar] of [['computador', DESKTOP, '.taskbar'], ['celular', PHONE, '.mobile-statusbar']]) {
     scenario(`currículo (${code}, ${size}): todo link leva ao arquivo do idioma em uso`, options, '', async page => {

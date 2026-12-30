@@ -11,7 +11,10 @@ const LIMIT = 9;
 /* Sem texto, a busca sugere o que interessa a quem acabou de chegar. */
 const SUGGESTED = ['Projetos', 'Ações'];
 
-/** @param {{ search(text: string): SearchEntry[], onOpen(): void }} options */
+/**
+ * search devolve null quando o índice não chega.
+ * @param {{ search(text: string): Promise<SearchEntry[] | null>, onOpen(): void }} options
+ */
 export function createPalette({ search, onOpen }) {
   const backdrop = find('#cmdBackdrop');
   const input = /** @type {HTMLInputElement} */ (find('#cmdInput'));
@@ -21,6 +24,8 @@ export function createPalette({ search, onOpen }) {
   /** @type {SearchEntry[]} */
   let matches = [];
   let selected = 0;
+  /** Cada busca é um pedido; só o último aparece. */
+  let asked = 0;
 
   /** @param {number} index */
   function select(index) {
@@ -40,9 +45,20 @@ export function createPalette({ search, onOpen }) {
     entry.run();
   }
 
-  function render() {
+  /** A resposta só demora na primeira vez, enquanto o índice é baixado. */
+  async function render() {
     const text = input.value.trim();
-    const found = text ? search(text).slice(0, LIMIT) : search('').filter(entry => SUGGESTED.includes(entry.group));
+    const turn = asked += 1;
+    list.setAttribute('aria-busy', 'true');
+    const entries = await search(text);
+    if (turn !== asked) return;
+    list.removeAttribute('aria-busy');
+    show(text, entries);
+  }
+
+  /** @type {(text: string, entries: SearchEntry[] | null) => void} */
+  function show(text, entries) {
+    const found = !entries ? [] : text ? entries.slice(0, LIMIT) : entries.filter(entry => SUGGESTED.includes(entry.group));
     // Reúne por grupo, na ordem em que o melhor resultado de cada grupo aparece.
     const groups = [...new Set(found.map(entry => entry.group))];
     matches = groups.flatMap(group => found.filter(entry => entry.group === group));
@@ -56,7 +72,7 @@ export function createPalette({ search, onOpen }) {
           </div>`)).join('')}
       </div>
     `).join('');
-    status.textContent = matches.length
+    status.textContent = !entries ? t('A busca não carregou. Tente de novo.') : matches.length
       ? t(matches.length === 1 ? '{n} resultado' : '{n} resultados', { n: matches.length })
       : t('Nada encontrado para "{text}". Tente uma tecnologia, como Python, ou o nome de um projeto.', { text });
     status.classList.toggle('is-empty', !matches.length);

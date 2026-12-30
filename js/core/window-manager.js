@@ -1,8 +1,8 @@
 /* Fonte única do estado das janelas: abertas, ordem, foco, minimizada,
    maximizada e posição. A interface acompanha por subscribe(). */
 /** @import { App, AppId, AppView, DesktopState, Layout, Rect, SnapZone } from '../types' */
-import { fitRect, initialRect, moveRect, resizeRect, snapRect, snapZone } from './geometry.js';
-import { play } from './dom.js';
+import { fitRect, initialRect, insideRect, moveRect, resizeRect, snapRect, snapZone } from './geometry.js';
+import { EASE_OUT, play } from './dom.js';
 import { canFocus } from './focus.js';
 import { createFrame } from './window-frame.js';
 
@@ -13,6 +13,7 @@ import { createFrame } from './window-frame.js';
  *   opener: Element | null,
  *   view: AppView | null,
  *   param: string,
+ *   loading: boolean,
  *   rect: Rect | null,
  *   beforeSnap: Rect | null,
  *   minimized: boolean,
@@ -21,22 +22,25 @@ import { createFrame } from './window-frame.js';
  */
 
 /**
- * - mount(app, body): monta o conteúdo do aplicativo
- * - isModal(): em tela cheia, se a janela é a única coisa em uso
+ * - load(app): baixa o conteúdo do aplicativo, ou null se ele já chegou. Nunca falha
+ * - mount(app, body): monta o que chegou, ou o aviso de que não chegou
+ * - isGuided(): há um cartão ao lado das janelas (o tour): elas ficam inteiras na área que
+ *   sobra, sem perder a posição escolhida, e nenhuma é modal
  * - requestClose(id): fechar pela interface passa por aqui, por causa do histórico
  * - fallbackFocus(id): elemento que recebe o foco quando a janela some
  * - dockButton(id): botão da barra para onde a janela vai ao minimizar
  * @param {{
  *   layer: HTMLElement,
  *   compactQuery: MediaQueryList,
+ *   load(app: App): Promise<void> | null,
  *   mount(app: App, body: HTMLElement, kept?: string): AppView | null,
- *   isModal(): boolean,
+ *   isGuided(): boolean,
  *   requestClose(id: AppId): void,
  *   fallbackFocus(id: AppId, reason: 'minimize' | 'close'): HTMLElement | undefined,
  *   dockButton(id: AppId): HTMLElement | undefined
  * }} options
  */
-export function createWindowManager({ layer, compactQuery, mount, isModal, requestClose, fallbackFocus, dockButton }) {
+export function createWindowManager({ layer, compactQuery, load, mount, isGuided, requestClose, fallbackFocus, dockButton }) {
   /** @type {Map<AppId, Win>} */
   const windows = new Map();
   /** Posição escolhida pela pessoa, mesmo com a janela fechada. @type {Map<AppId, Rect>} */
@@ -74,16 +78,17 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
 
   function render() {
     const compact = isCompact();
+    const fit = isGuided() ? insideRect : fitRect;
     windows.forEach((win, id) => {
       if (!compact) win.rect ??= rects.get(id) ?? initialRect(win.app, area(), openCount);
       win.frame.update({
         // O tamanho escolhido é guardado; só a exibição se ajusta a telas menores.
-        rect: compact || !win.rect ? null : fitRect(win.rect, area()),
+        rect: compact || !win.rect ? null : fit(win.rect, area()),
         focused: id === focusedId,
         minimized: win.minimized,
         maximized: win.maximized,
         compact,
-        modal: compact && isModal(),
+        modal: compact && !isGuided(),
         zIndex: 10 + order.indexOf(id)
       });
     });
@@ -114,15 +119,41 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
     ring.className = 'snap-flash';
     Object.assign(ring.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
     layer.append(ring);
-    const shown = play(ring, [{ opacity: 0.9, transform: 'scale(0.97)' }, { opacity: 0, transform: 'scale(1.025)' }], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    const shown = play(ring, [{ opacity: 0.9 }, { opacity: 0 }], { duration: 200, easing: EASE_OUT });
     if (shown) shown.onfinish = shown.oncancel = () => ring.remove();
     else ring.remove();
   }
 
   /** @param {Win} win */
-  function focusInside({ app, frame }) {
+  function focusInside({ view, frame }) {
     frame.el.focus({ preventScroll: true });
-    app.onFocus?.(frame.el, { compact: isCompact() });
+    view?.focus?.({ compact: isCompact() });
+  }
+
+  /**
+   * Monta o conteúdo: na hora, se já foi baixado, ou quando ele chegar. Até lá a janela
+   * já pode ser movida, fechada e trocar de idioma, e guarda a tela interna pedida.
+   * @param {Win} win
+   */
+  function fill(win) {
+    const pending = load(win.app);
+    if (!pending) {
+      win.view = mount(win.app, win.frame.body);
+      return;
+    }
+    win.loading = true;
+    win.frame.setBusy(true);
+    pending.then(() => {
+      if (windows.get(win.app.id) !== win) return; // fechada enquanto carregava
+      win.loading = false;
+      win.frame.setBusy(false);
+      win.view = mount(win.app, win.frame.body);
+      const { param } = win;
+      win.param = '';
+      if (param) showInside(win.app.id, param);
+      // O foco só entra no conteúdo se continua onde a abertura o deixou.
+      if (document.activeElement === win.frame.el) focusInside(win);
+    });
   }
 
   /**
@@ -145,8 +176,9 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
         app,
         frame,
         opener: document.activeElement,
-        view: mount(app, frame.body),
+        view: null,
         param: '',
+        loading: false,
         rect: null,
         beforeSnap: null,
         minimized: false,
@@ -154,6 +186,7 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
       };
       windows.set(app.id, win);
       layer.append(frame.el);
+      fill(win);
     }
     if (param !== undefined) showInside(app.id, param);
     activate(app.id);
@@ -165,8 +198,8 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
   /** Muda a tela interna de uma janela aberta, sem trazê-la para a frente. @type {(id: AppId, param: string) => void} */
   function showInside(id, param) {
     const win = windows.get(id);
-    if (!win?.view?.show) return;
-    win.view.show(param);
+    if (!win || !(win.loading || win.view?.show)) return;
+    win.view?.show?.(param);
     win.param = param;
   }
 
@@ -280,6 +313,7 @@ export function createWindowManager({ layer, compactQuery, mount, isModal, reque
       const hadFocus = win.frame.body.contains(document.activeElement);
       const { scrollTop } = scroller(win);
       win.frame.renew();
+      if (win.loading) return; // chega já no idioma novo
       win.view = mount(win.app, win.frame.body, win.view?.keep?.());
       win.view?.show?.(win.param);
       scroller(win).scrollTo({ top: scrollTop, behavior: 'instant' });

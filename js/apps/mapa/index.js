@@ -1,7 +1,7 @@
 /* Mapa do Sistema: uma linha liga perfil, projetos, áreas, trajetória,
    competências, laboratório e contato. Escolher uma área acende tudo o que
    pertence a ela. O conteúdo vem de js/data; aqui só há a ligação entre eles. */
-/** @import { App, Domain, Project } from '../../types' */
+/** @import { AppModule, Domain, Project } from '../../types' */
 import { closest, connectTilt, find, findAll, play } from '../../core/dom.js';
 import { esc, externalLink } from '../../core/html.js';
 import { t, tName } from '../../core/i18n.js';
@@ -37,7 +37,7 @@ function renderCore() {
       ${monogram}
       <p class="map-core-name">${esc(profile.name)}</p>
       <p>${esc(t(profile.role))}</p>
-      <p>${t('Busco estágio ou vaga júnior.')}</p>
+      <p>${t('Aberto a vagas.')}</p>
       <div class="actions">
         <button type="button" class="btn btn-sm btn-primary" data-start-tour>${t('Tour rápido')}</button>
         <button type="button" class="btn btn-sm" data-open="sobre">${t('Sobre mim')}</button>
@@ -160,7 +160,7 @@ function drawRoutes(stage) {
 
   const stops = findAll('.stop', stage).map(el => placeOf(el, stage));
   const line = mainRoute(stops, { left: 3, right: stage.clientWidth - 3 }, CURVE);
-  findAll('.route-line, .route-packets', svg).forEach(path => path.setAttribute('d', line));
+  find('.route-line', svg).setAttribute('d', line);
 
   if (column) return;
   // Cada ramal atravessa em uma altura própria, para não correr sobre outro.
@@ -172,51 +172,28 @@ function drawRoutes(stage) {
   });
 }
 
-/* Uma luz sai da área e percorre cada ramal aceso; ao chegar, o projeto responde.
-   Em coluna não há ramais: os projetos respondem na hora. */
+/* Uma luz sai da área e percorre cada ramal aceso, até os projetos dela. Em coluna
+   não há ramais: a cor do projeto já responde. */
 /** @param {HTMLElement} stage */
 function pulseRoutes(stage) {
   const svg = find('.map-routes', stage);
   findAll('.route-pulse', svg).forEach(path => path.remove());
-  const travel = stage.dataset.shape === 'grade' ? 760 : 0;
-
-  findAll('.route-branch.is-active', svg).forEach((branch, index) => {
-    const delay = index * 130;
-    if (travel) {
-      const light = /** @type {SVGPathElement} */ (/** @type {unknown} */ (branch.cloneNode()));
-      light.setAttribute('class', 'route-pulse');
-      light.setAttribute('pathLength', '100');
-      // O ramal é desenhado do projeto para a área: a luz corre no sentido contrário.
-      const run = play(light, [{ strokeDashoffset: -100 }, { strokeDashoffset: 22 }], { duration: travel, delay, easing: 'cubic-bezier(0.45, 0, 0.3, 1)', fill: 'backwards' });
-      if (run) {
-        svg.append(light);
-        run.onfinish = () => light.remove();
-      }
+  if (stage.dataset.shape !== 'grade') return;
+  for (const branch of findAll('.route-branch.is-active', svg)) {
+    const light = /** @type {SVGPathElement} */ (/** @type {unknown} */ (branch.cloneNode()));
+    light.setAttribute('class', 'route-pulse');
+    light.setAttribute('pathLength', '100');
+    // O ramal é desenhado do projeto para a área: a luz corre no sentido contrário.
+    const run = play(light, [{ strokeDashoffset: -100 }, { strokeDashoffset: 22 }], { duration: 220, easing: 'ease-out' });
+    if (run) {
+      svg.append(light);
+      run.onfinish = () => light.remove();
     }
-    const project = find(`.map-project[data-item="${branch.dataset.from}"]`, stage);
-    const peak = projects.find(({ id }) => id === branch.dataset.from)?.highlight ? 1.05 : 1.035; // os principais respondem mais
-    play(project, [{ scale: 1 }, { scale: peak, offset: 0.35 }, { scale: 0.99, offset: 0.7 }, { scale: 1 }], { duration: 560, delay: delay + travel * 0.72, easing: 'ease-out' });
-  });
-  findAll('li.is-lit', stage).forEach((item, index) => {
-    play(item, [{ transform: 'none' }, { transform: 'translateX(7px)', offset: 0.4 }, { transform: 'none' }], { duration: 460, delay: travel + index * 45, easing: 'ease-out' });
-  });
+  }
 }
 
-/** @type {App} */
+/** @type {AppModule} */
 export default {
-  id: 'mapa',
-  hash: 'mapa',
-  icon: 'mapa',
-  tone: 'cobalt',
-  title: 'Mapa do Sistema',
-  shortTitle: 'Mapa',
-  description: 'Perfil, projetos e áreas em uma linha só',
-  keywords: 'visao geral mapa ecossistema inicio areas dominios navegar',
-  desktopIcon: 'Mapa',
-  pinned: true,
-  width: 1180,
-  height: 720,
-  flush: true,
   render(container, system, kept = domains[0].id) {
     container.innerHTML = `
       <div class="map-layout">
@@ -232,7 +209,6 @@ export default {
             <svg class="map-routes" aria-hidden="true">
               ${projects.flatMap(project => project.domains.map(domain => `<path class="route-branch" data-from="${esc(project.id)}" data-to="${domain}" data-domains="${domain}"/>`)).join('')}
               <path class="route-line" pathLength="100"/>
-              <path class="route-packets" pathLength="100"/>
             </svg>
             ${STATIONS.map(({ id, title, body }, index) => `
               <section class="station" data-station="${id}" aria-labelledby="map-${id}">
@@ -309,7 +285,10 @@ export default {
       find('h3', station).focus({ preventScroll: true });
     });
 
-    new ResizeObserver(() => drawRoutes(stage)).observe(stage);
+    drawRoutes(stage); // já com a altura certa, para a rolagem voltar ao mesmo lugar ao trocar o idioma
+    // No quadro seguinte: desenhar muda a altura do mapa, e o WebKit acusa um laço se isso
+    // acontecer dentro do próprio aviso de tamanho.
+    new ResizeObserver(() => requestAnimationFrame(() => drawRoutes(stage))).observe(stage);
     return { keep: () => stage.dataset.domain ?? '' };
   }
 };

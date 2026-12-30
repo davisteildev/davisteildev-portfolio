@@ -131,12 +131,16 @@ export const commands = [
     usage: '[texto]',
     description: 'procura em projetos, tecnologias e cursos',
     freeArgument: true,
-    run({ print, system, argument }) {
+    async run({ print, system, argument }) {
       if (!argument) {
         printUsage(print, 'buscar', 'python');
         return;
       }
-      const found = system.search(argument).slice(0, 6);
+      const found = (await system.search(argument))?.slice(0, 6);
+      if (!found) {
+        print(t('A busca não carregou. Tente de novo.'), 'term-muted');
+        return;
+      }
       if (!found.length) print(t('Nada encontrado para "{text}".', { text: argument }), 'term-muted');
       for (const { group, label } of found) print(`${t(group)}: ${label}`, 'term-ok');
     }

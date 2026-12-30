@@ -121,27 +121,12 @@
 .route-line {
   stroke: var(--accent);
   stroke-width: 3;
-  stroke-dasharray: 100;
-  animation: drawRoute 1.5s var(--ease-out) backwards;
-}
-
-/* Pedidos em trânsito: pontos que percorrem a linha */
-.route-packets {
-  stroke: var(--ink);
-  stroke-width: 7;
-  stroke-dasharray: 0.01 12.49;
-  animation: runRoute 5s linear infinite;
-}
-
-/* Só a janela em uso gasta energia com animação */
-.os-window:not(.is-focused) .route-packets {
-  animation-play-state: paused;
 }
 
 .route-branch {
   stroke: var(--window-border-active);
   stroke-width: 2;
-  transition: stroke 0.25s, stroke-width 0.25s;
+  transition: stroke 0.2s, stroke-width 0.2s;
 }
 
 .route-branch.is-active {
@@ -158,14 +143,6 @@
 
 [data-shape="coluna"] :is(.route-branch, .route-pulse) {
   display: none;
-}
-
-@keyframes drawRoute {
-  from { stroke-dashoffset: 100; }
-}
-
-@keyframes runRoute {
-  to { stroke-dashoffset: -12.5; }
 }
 
 /* A cor da área escolhida, clara o bastante para se ler como linha */
@@ -223,11 +200,11 @@
 }
 
 .station > h3:focus .stop {
-  animation: arrive 0.5s var(--ease-out);
+  animation: arrive 0.2s var(--ease-out);
 }
 
 @keyframes arrive {
-  40% { transform: scale(1.35); }
+  40% { transform: scale(1.15); }
 }
 
 /* Núcleo */
@@ -286,7 +263,7 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.55s var(--ease-spring), box-shadow 0.24s;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
 }
 
 .map-project .project-cover {
@@ -418,7 +395,7 @@
 
 .station .timeline li::before {
   background: var(--window-border-active);
-  transition: background 0.25s;
+  transition: background 0.2s;
 }
 
 .station .timeline li.is-lit::before {
@@ -465,7 +442,7 @@
   border-radius: 4px;
   background: var(--lit);
   scale: 1 0;
-  transition: scale 0.25s var(--ease-out);
+  transition: scale 0.2s var(--ease-out);
 }
 
 .map-skills .is-lit::before,
@@ -487,7 +464,7 @@
 .map-skills span,
 .map-lab span {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 /* Contato */
@@ -643,7 +620,7 @@
   border-radius: var(--radius-window);
   background: var(--window-bg);
   box-shadow: var(--shadow-window-active);
-  animation: popUp 0.28s var(--ease-out) both;
+  animation: popUp 0.2s var(--ease-out) both;
 }
 
 .tour-head {
@@ -667,7 +644,7 @@
   border-radius: 4px;
   background: var(--window-border-active);
   transform-origin: 0 50%;
-  transition: background 0.3s;
+  transition: background 0.2s;
 }
 
 .tour-track .is-done {
@@ -696,6 +673,79 @@
   margin-left: auto;
 }
 
+.tour .tour-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.tour-more .text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* O cartão tem uma coluna só dele: as janelas ficam na área que sobra */
+.is-touring .window-layer {
+  right: 402px;
+}
+
+/* Enquanto o tour mostra uma janela, o resto recua. Tudo continua clicável, e o mouse ou
+   o foco do teclado acende de novo. */
+.desktop-icons,
+.wallpaper {
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.is-touring .wallpaper,
+.is-touring .desktop-icons:not(:hover, :has(:focus-visible)),
+.is-touring .os-window:not(.is-focused, .is-minimized, .is-leaving, :hover) {
+  opacity: 0.35;
+}
+
+/* Sem largura para duas colunas, o cartão vira uma faixa abaixo da janela */
+@media (max-width: 1239px) and (min-width: 768px) and (min-height: 481px) {
+  .is-touring .window-layer {
+    right: 0;
+    bottom: calc(var(--tour-h) + 20px);
+  }
+
+  .tour {
+    right: 12px;
+    bottom: calc(var(--taskbar-h) + 12px);
+    left: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 24px;
+    width: auto;
+    padding: 6px 18px 8px;
+  }
+
+  .tour-head,
+  .tour .tour-more {
+    grid-column: 1 / -1;
+  }
+
+  .tour h2 {
+    margin-top: 2px;
+  }
+
+  .tour .actions {
+    flex-wrap: nowrap;
+    margin-top: 0;
+  }
+
+  .tour .tour-more {
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 767px), (max-height: 480px) {
   .tour {
     right: 0;
@@ -708,9 +758,17 @@
     border-radius: var(--radius-window) var(--radius-window) 0 0;
   }
 
-  /* O fim do conteúdo continua alcançável atrás do cartão */
-  .is-touring :is(.window-body:not(.window-body--flush), .map-stage) {
-    padding-bottom: 270px;
+  /* A janela termina onde o cartão começa */
+  .is-touring .window-layer {
+    right: 0;
+  }
+
+  .is-touring .os-window {
+    height: calc(100dvh - var(--tour-h)) !important;
+  }
+
+  .tour .tour-more {
+    margin-top: 2px;
   }
 
   .map-core .btn,
@@ -732,8 +790,19 @@
     display: none;
   }
 
-  .tour-head {
-    grid-column: 1 / -1;
+  /* Tudo em duas linhas: o convite para ler fica ao lado do progresso, só com os botões */
+  .tour-head,
+  .tour .tour-more {
+    grid-row: 1;
+  }
+
+  .tour .tour-more {
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  .tour-more span {
+    display: none;
   }
 
   .tour h2 {
@@ -744,15 +813,5 @@
   .tour .actions {
     flex-wrap: nowrap;
     margin: 0;
-  }
-
-  .is-touring :is(.window-body:not(.window-body--flush), .map-stage) {
-    padding-bottom: 180px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .route-packets {
-    display: none;
   }
 }

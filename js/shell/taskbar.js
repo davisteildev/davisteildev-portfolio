@@ -1,5 +1,5 @@
 /** @import { App, AppId } from '../types' */
-import { find, play } from '../core/dom.js';
+import { find } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { appIcon } from '../data/icons.js';
 import { createDockTip } from './dock-tip.js';
@@ -18,19 +18,6 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
   const tip = createDockTip(root);
   /** @type {Map<AppId, HTMLButtonElement>} */
   const buttons = new Map();
-  /** Janelas da última atualização: a diferença diz quem abriu e quem minimizou. @type {Map<AppId, boolean>} */
-  let shown = new Map();
-
-  /** O ícone pula ao abrir a janela e a recebe de volta ao minimizar. @type {(button: HTMLElement, delay: number) => void} */
-  function hop(button, delay) {
-    play(find('.app-icon', button), [
-      { transform: 'none' },
-      { transform: 'scale(1.18, 0.8)', offset: 0.2 },
-      { transform: 'translateY(-9px) scale(0.92, 1.12)', offset: 0.5 },
-      { transform: 'scale(1.1, 0.9)', offset: 0.78 },
-      { transform: 'none' }
-    ], { duration: 520, delay, easing: 'ease-out' });
-  }
 
   /** @param {App} app */
   function createButton(app) {
@@ -75,13 +62,7 @@ export function createTaskbar({ apps, windowManager, openApp, closeApp }) {
       button.classList.toggle('is-active', active);
       button.classList.toggle('is-minimized', Boolean(win?.minimized));
       button.setAttribute('aria-label', title + status);
-      // Na chegada à página, as janelas da última visita não fazem a barra pular.
-      if (!win || !document.documentElement.dataset.ready) continue;
-      const before = shown.get(app.id);
-      if (win.minimized && before === false) hop(button, 240);
-      else if (!win.minimized && before !== false) hop(button, 0);
     }
-    shown = new Map(windows.map(({ id, minimized }) => [id, minimized]));
     if (focusedId) reveal(focusedId);
     tip.refresh();
   });

@@ -156,7 +156,6 @@ scenario('mapa: a linha respira longe das bordas e as capas do RiseUp e do TestB
 scenario('mapa: com movimento reduzido, nada fica em movimento', { ...DESKTOP, reducedMotion: 'reduce' }, '#mapa', async page => {
   await page.waitForFunction(() => document.getAnimations().every(item => item.playState !== 'running'));
   assert.equal(await page.$$eval('#win-mapa *', els => els.filter(el => getComputedStyle(el).transitionProperty !== 'none').length), 0);
-  assert.equal(await page.locator('#win-mapa .route-packets').isVisible(), false);
   assert.equal(await page.locator('#win-mapa .route-line').isVisible(), true);
 });
 

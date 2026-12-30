@@ -6,19 +6,8 @@ import { OS_VERSION } from '../data/profile.js';
 import { shortcuts } from '../data/shortcuts.js';
 import { connectActions } from './actions.js';
 
-/** @type {import('../types').App} */
+/** @type {import('../types').AppModule} */
 export default {
-  id: 'sistema',
-  hash: 'sistema',
-  icon: 'sistema',
-  tone: 'grafite',
-  title: 'Temas e sistema',
-  shortTitle: 'Sistema',
-  description: 'Temas, janelas e atalhos',
-  keywords: 'configuracoes preferencias aparencia atalhos teclado sobre este computador',
-  desktopIcon: 'Temas e sistema',
-  width: 540,
-  height: 580,
   render(container, system) {
     container.innerHTML = `
       <div class="stack">
@@ -32,6 +21,14 @@ export default {
         <section>
           <h3 class="heading">${t('Tema')}</h3>
           <div class="theme-swatches" data-theme-picker></div>
+        </section>
+        <section>
+          <h3 class="heading">${t('Papel de parede')}</h3>
+          <label class="switch">
+            <input type="checkbox" role="switch" data-live-wallpaper aria-describedby="wallpaperHint"${system.isWallpaperLive() ? ' checked' : ''}>
+            <span>${t('Papel de parede interativo')}</span>
+          </label>
+          <p class="hint" id="wallpaperHint">${t('Os azulejos respondem ao clique e ao cursor. Com movimento reduzido, ficam parados.')}</p>
         </section>
         <section class="desktop-only">
           <h3 class="heading">${t('Janelas')}</h3>
@@ -47,6 +44,8 @@ export default {
       </div>
     `;
     mountThemePicker(find('[data-theme-picker]', container));
+    const live = /** @type {HTMLInputElement} */ (find('[data-live-wallpaper]', container));
+    live.addEventListener('change', () => system.setWallpaperLive(live.checked));
     connectActions(container, system);
   }
 };

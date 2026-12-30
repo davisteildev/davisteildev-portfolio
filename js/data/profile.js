@@ -6,8 +6,8 @@ export const OS_VERSION = '4.3';
 export const profile = {
   name: 'Davi Steil',
   fullName: 'Davi Pereira Steil',
-  role: 'Back-end com Python, FastAPI & IA',
-  goal: 'Busco estágio ou vaga júnior em Desenvolvimento de Software.',
+  role: 'Desenvolvedor Back-end Júnior · Python, FastAPI & IA',
+  goal: 'Busco vaga de Desenvolvedor Back-end Júnior (Python, FastAPI & IA).',
   location: 'Brasília – DF',
   email: 'davipsteil@gmail.com',
   linkedin: 'https://www.linkedin.com/in/davi-steil',
@@ -29,7 +29,7 @@ export const profile = {
 export const proofs = [
   { value: '2º lugar', label: 'Access · UCB + Porto Digital', open: 'laboratorio' },
   { value: '402 testes', label: 'TestBot · 0 alarmes falsos', project: 'testbot' },
-  { value: '361 testes', label: 'DaviOS · código público', href: profile.sourceUrl }
+  { value: '463 testes', label: 'DaviOS · código público', href: profile.sourceUrl }
 ];
 
 /** @type {import('../types').SkillGroup[]} */

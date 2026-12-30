@@ -29,7 +29,7 @@ export const profile = {
 export const proofs = [
   { value: '2º lugar', label: 'Access · UCB + Porto Digital', open: 'laboratorio' },
   { value: '402 testes', label: 'TestBot · 0 alarmes falsos', project: 'testbot' },
-  { value: '379 testes', label: 'DaviOS · código público', href: profile.sourceUrl }
+  { value: '449 testes', label: 'DaviOS · código público', href: profile.sourceUrl }
 ];
 
 /** @type {import('../types').SkillGroup[]} */

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `js/data` | Textos, traduções, projetos, áreas, laboratório, temas e ícones | nada |
 | `js/core` | Janelas, geometria, endereços, busca, idioma e preferências | `data` |
-| `js/shell` | Abertura, papel de parede, barra de tarefas, menus, busca, tour e avisos | `core`, `data` e a capa de `apps/project-cover.js` |
+| `js/shell` | Abertura, papel de parede, barra de tarefas, menus, busca, tour e avisos | `core`, `data` e dois desenhos de `apps`: a capa (`project-cover.js`) e as provas (`proofs.js`) |
 | `js/apps` | Conteúdo de cada janela | `core`, `data` |
 | `js/main.js` | Liga tudo | todas |
 
@@ -32,7 +32,13 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 
 **O mapa não guarda conteúdo.** `apps/mapa` lê projetos, experiências, competências e laboratório. Cada item diz a que áreas pertence (`domains`), e a linha é calculada a partir de onde as paradas ficaram na tela.
 
-**O tour usa os aplicativos reais.** `data/tour.js` lista as paradas e `shell/tour.js` mostra o cartão. Quem abre e fecha janelas é `main.js`.
+**O tour usa os aplicativos reais.** `data/tour.js` lista as paradas e `shell/tour.js` mostra o cartão. Quem abre e fecha janelas é `main.js`. O cartão tem lugar próprio: durante o tour, a área das janelas encolhe (`.is-touring`, em `css/map.css`), e a janela aberta cabe nela sem perder a posição que tinha. O cartão nunca fica por cima, e o que não faz parte da parada só perde cor: continua clicável.
+
+**A leitura é um aplicativo com dois endereços.** `#lista` já estava em links enviados; `#leitura` é o nome que se lê na tela. `alias`, em `apps/index.js`, faz os dois abrirem a mesma folha. A barra, o botão da apresentação e o tour abrem o mesmo aplicativo, então a opção em uso está sempre certa.
+
+**A tecnologia aponta a prova.** `apps/evidence.js` mostra os projetos e registros em que uma tecnologia foi usada, na folha e em Competências, a partir de `data/profile.js`.
+
+**A largura do que chega depois já fica guardada.** Os atalhos da barra são desenhados por JavaScript. `--links-w`, em `css/desktop.css`, reserva o espaço deles por tamanho de tela e idioma; sem isso, a barra andava 263 px. `tests/carregamento.test.cjs` compara a posição antes e depois.
 
 **O movimento nunca é o estado.** Posição, tema e janela aberta mudam na hora; a animação só mostra o caminho. As do CSS são desligadas em `css/tokens.css` com movimento reduzido, e as do JavaScript passam por `play()`, em `core/dom.js`, que não faz nada nesse caso. Assim, interromper ou não ter uma animação nunca deixa a interface pela metade. A exceção é a troca de tema: `startViewTransition` precisa fotografar o tema antigo, e o novo entra no quadro seguinte.
 

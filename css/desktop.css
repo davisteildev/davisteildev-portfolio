@@ -68,7 +68,8 @@ body.os-mode {
   flex: 1 1 auto;
   min-height: 0;
   padding: 20px;
-  overflow: hidden;
+  overflow: hidden; /* onde não há clip */
+  overflow: clip; /* não rola nem a pedido do navegador */
 }
 
 .window-layer {

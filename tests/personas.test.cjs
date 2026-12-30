@@ -69,6 +69,8 @@ function dice(seed) {
 for (const seed of [7, 2026]) {
   scenario(`adolescentes: 90 ações rápidas e fora de ordem não quebram a área de trabalho (semente ${seed})`, { ...DESKTOP, hurried: true }, '', async page => {
     await page.waitForSelector('html[data-ready]');
+    // Um clique ao acaso pode cair em um link para outro site, que está certo em abrir. Aqui ele não sai.
+    await page.evaluate(() => addEventListener('click', event => { if (event.target.closest?.('a[href^="http"], a[href^="mailto:"]')) event.preventDefault(); }, true));
     const roll = dice(seed);
     const pick = list => list[roll(list.length)];
     const spot = () => [40 + roll(1286), 40 + roll(640)];

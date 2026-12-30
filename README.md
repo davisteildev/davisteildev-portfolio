@@ -89,7 +89,9 @@ npm test
 
 `npm run check` roda também o lint e a checagem de tipos. O site em si não tem dependências nem etapa de build: os pacotes servem só para verificar o código.
 
-São 379 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+São 449 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+
+`tests/personas.test.cjs` olha o site como cinco pessoas: adolescentes, devs sêniores, designers, recrutadores e idosos. O resultado, comparado com a versão anterior, está em [`docs/personas-relatorio.md`](docs/personas-relatorio.md).
 
 Firefox e WebKit têm uma bateria separada, fora do `npm run check`:
 
@@ -121,3 +123,5 @@ Edite `curriculo/Curriculo_Davi_Steil.html` e a versão em inglês, `Curriculo_D
 ## Publicação
 
 Cada push em `main` roda lint, tipos e testes no GitHub Actions. O site só é publicado se tudo passar, e só com os arquivos do site: `docs/`, `tests/` e `scripts/` ficam de fora. Pull requests rodam os testes sem publicar.
+
+O plano para usar `davisteildev.github.io` na raiz, sem quebrar os links atuais, está em [`docs/publicacao-raiz.md`](docs/publicacao-raiz.md). Testes manuais com um agente no navegador, opcionais e fora do projeto, em [`docs/testes-exploratorios.md`](docs/testes-exploratorios.md).

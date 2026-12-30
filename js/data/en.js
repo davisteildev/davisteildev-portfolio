@@ -177,7 +177,7 @@ export const en = {
   '2º lugar': '2nd place',
   'Access · UCB + Porto Digital': 'Access · UCB + Porto Digital',
   '402 testes': '402 tests',
-  '379 testes': '379 tests',
+  '449 testes': '449 tests',
   'TestBot · 0 alarmes falsos': 'TestBot · 0 false alarms',
   'DaviOS · código público': 'DaviOS · public code',
   'Repositório deste site, em nova aba': 'Repository of this site, in a new tab',

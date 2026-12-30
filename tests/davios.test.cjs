@@ -35,6 +35,23 @@ for (const [hash, id] of [['mapa', 'mapa'], ['projetos', 'projetos'], ['riseup',
   });
 }
 
+/* O papel de parede é mais largo que a tela. Com overflow: hidden, o navegador ainda podia
+   rolar a área (ao procurar um texto na página, por exemplo) e levava as janelas junto. */
+scenario('desktop: a área de trabalho não sai do lugar, nem quando o navegador tenta rolar', DESKTOP, '#contato', async page => {
+  for (const width of [1366, 1024, 768]) {
+    await page.setViewportSize({ width, height: 768 });
+    const moved = await page.evaluate(() => {
+      const found = [];
+      for (let el = document.querySelector('#windowLayer'); el; el = el.parentElement) {
+        el.scrollTo({ left: 300, top: 300, behavior: 'instant' });
+        if (el.scrollLeft || el.scrollTop) found.push(`${el.className || el.tagName}: ${el.scrollLeft}, ${el.scrollTop}`);
+      }
+      return found;
+    });
+    assert.deepEqual(moved, [], `${width} px`);
+  }
+});
+
 scenario('desktop: abrir leva o foco à janela e fechar devolve ao ícone', DESKTOP, '', async page => {
   await page.focus(icon('contato'));
   await page.keyboard.press('Enter');

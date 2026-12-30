@@ -116,8 +116,9 @@ scenario('adolescentes: papel de parede, temas e brincadeiras do terminal respon
     }
     return [0, 0];
   });
+  const turned = () => page.$$eval('.tiles:not(.tiles--mark) .tile', els => els.filter(el => el.style.rotate).length);
   for (let click = 0; click < 25; click += 1) await page.mouse.click(x, y);
-  assert.ok(await page.$$eval('.tiles:not(.tiles--mark) .tile', els => els.some(el => el.style.rotate)), 'os azulejos giram');
+  assert.equal(await turned(), 0, 'o fundo fica quieto');
   assert.equal(await page.locator('.os-window').count(), 0);
 
   await page.click('#clockBtn');
@@ -134,6 +135,7 @@ scenario('adolescentes: papel de parede, temas e brincadeiras do terminal respon
     await type(command);
     assert.match(await page.innerText('.terminal-output'), answer, command);
   }
+  assert.ok(await turned() > 200, 'no terminal, os azulejos giram');
   for (const command of ['reiniciar', 'reboot']) {
     await goTo(page, 'terminal');
     await type(command);
@@ -220,7 +222,7 @@ scenario('devs: abrir, fechar e trocar de idioma durante o carregamento termina 
   assert.deepEqual(await inconsistencies(page), []);
   assert.deepEqual(await page.$$eval('.taskbar [data-lang][aria-pressed="true"]', els => els.map(el => el.dataset.lang)), ['en']);
   assert.match(await page.innerText('#win-contato .window-title'), /Contact/);
-  assert.match(await page.innerText('.identity'), /Back-end with Python/);
+  assert.match(await page.innerText('.identity'), /Junior Back-end Developer/);
 });
 
 scenario('devs: tudo pelo teclado, com foco sempre à vista', DESKTOP, '', async page => {
@@ -382,7 +384,7 @@ for (const [name, options] of [['1366x768', DESKTOP], ['1024x768', NOTEBOOK]]) {
       assert.deepEqual(await outOfSight(page, ['.identity h1', '.identity-role', '.identity-goal strong', '.identity .home-proof', '.identity .home-card', '.bar-cv', '.bar-link']), []);
       assert.equal(await page.innerText('.identity h1'), 'Davi Steil');
       assert.match(await page.innerText('.identity-role'), /Python, FastAPI & (IA|AI)/);
-      assert.match(await page.innerText('.identity-goal strong'), lang === 'pt' ? /estágio ou vaga júnior/ : /internship or junior/);
+      assert.match(await page.innerText('.identity-goal strong'), lang === 'pt' ? /vagas de Back-end Júnior/ : /Junior Back-end roles/);
       assert.equal(await page.locator('.identity .home-proof').count(), 3);
       const cards = page.locator('.identity .home-card');
       assert.match((await cards.allInnerTexts()).join(' '), /RiseUp[\s\S]*TestBot/);
@@ -431,7 +433,7 @@ const tooSmall = (page, minimum, sentences) => page.evaluate(([size, onlySentenc
 /* Controles sem nome ou desenhos que o leitor de tela anunciaria sem dizer o que são. */
 const unnamed = page => page.evaluate(() => [
   ...[...document.querySelectorAll('a, button, input, select, [role="button"], [role="dialog"]')].filter(el => el.checkVisibility()).filter(el => {
-    const labelled = el.getAttribute('aria-labelledby')?.split(' ').map(id => document.getElementById(id)?.textContent ?? '').join('');
+    const labelled = [...(el.getAttribute('aria-labelledby')?.split(' ').map(id => document.getElementById(id)) ?? []), ...(el.labels ?? [])].map(label => label?.textContent ?? '').join('');
     const visibleText = [...el.childNodes].map(function read(node) {
       if (node.nodeType === 3) return node.data;
       return node.nodeType === 1 && node.getAttribute('aria-hidden') !== 'true' && node.nodeName !== 'svg' ? [...node.childNodes].map(read).join('') : '';
@@ -449,7 +451,7 @@ const tiny = (page, selector, minimum) => page.$$eval(selector, (els, size) => e
   return width < size - 0.5 || height < size - 0.5;
 }).map(el => `${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)} ${el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30)}`), minimum);
 
-const MAIN_ACTIONS = '.identity .btn, .taskbar-search, .start-button, .mode-switch button, .bar-link, .lang-switch button, .bar-cv, .tray-clock, .task-item, .desktop-icon, .window-controls button, .recruiter button, .recruiter a, .tour .btn';
+const MAIN_ACTIONS = '.identity .btn, .switch input, .taskbar-search, .start-button, .mode-switch button, .bar-link, .lang-switch button, .bar-cv, .tray-clock, .task-item, .desktop-icon, .window-controls button, .recruiter button, .recruiter a, .tour .btn';
 
 for (const [name, options, letter, target] of [['computador', DESKTOP, 14, 40], ['celular', PHONE, 12, 44]]) {
   scenario(`idosos (${name}): letra de ${letter} px, alvo de ${target} px e todo botão com nome`, options, '', async page => {

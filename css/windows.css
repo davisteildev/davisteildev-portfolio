@@ -9,11 +9,10 @@
   background: var(--window-bg);
   box-shadow: var(--shadow-window);
   overflow: hidden;
-  animation: windowOpen 0.4s var(--ease-window);
-  /* Minimizar voa até o botão na barra, e voltar faz o caminho inverso. Posição e
-     tamanho têm ritmos diferentes, o que curva o trajeto. allow-discrete mantém a
-     janela pintada até o fim. */
-  transition: opacity 0.3s, translate 0.5s var(--ease-window), scale 0.5s var(--ease-window), border-color 0.18s, box-shadow 0.18s, display 0.34s allow-discrete;
+  animation: windowOpen 0.2s var(--ease-out);
+  /* Minimizar vai até o botão na barra, e voltar faz o caminho inverso. allow-discrete
+     mantém a janela pintada até o fim. */
+  transition: opacity 0.2s, translate 0.22s var(--ease-out), scale 0.22s var(--ease-out), border-color 0.18s, box-shadow 0.18s, display 0.22s allow-discrete;
 }
 
 .os-window:focus-visible {
@@ -37,14 +36,13 @@
   translate: var(--dock-x, 0) var(--dock-y, 70px);
   scale: var(--dock-scale, 0.86);
   pointer-events: none;
-  transition: opacity 0.32s ease-in, translate 0.34s cubic-bezier(0.5, 0, 0.75, 0.4), scale 0.34s cubic-bezier(0.3, 0, 0.3, 1), display 0.34s allow-discrete;
 }
 
 @starting-style {
   .os-window:not(.is-minimized) {
     opacity: 0;
-    translate: var(--dock-x, 0) var(--dock-y, 46px);
-    scale: var(--dock-scale, 0.9);
+    translate: var(--dock-x, 0) var(--dock-y, 12px);
+    scale: var(--dock-scale, 0.97);
   }
 }
 
@@ -63,7 +61,7 @@
 }
 
 .os-window.is-leaving {
-  animation: windowClose 0.16s ease-in forwards;
+  animation: windowClose 0.14s var(--ease-out) forwards;
   pointer-events: none;
 }
 
@@ -71,8 +69,8 @@
 @keyframes windowOpen {
   from {
     opacity: 0;
-    translate: 0 46px;
-    scale: 0.9;
+    translate: 0 12px;
+    scale: 0.97;
   }
 }
 
@@ -93,13 +91,13 @@
     radial-gradient(circle at 0 100%, color-mix(in srgb, var(--accent) 26%, transparent) 0 120px, transparent 121px),
     radial-gradient(circle at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent) 0 120px, transparent 121px),
     color-mix(in srgb, var(--accent) 16%, transparent);
-  animation: snapIn 0.42s var(--ease-spring);
+  animation: snapIn 0.16s var(--ease-out);
 }
 
 @keyframes snapIn {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(0.98);
   }
 }
 
@@ -143,7 +141,7 @@
 }
 
 /* A assinatura dos azulejos em cada janela: um quarto de círculo na cor do
-   aplicativo, que se abre na janela em uso. Fica só sob o ícone, nunca sob o texto. */
+   aplicativo, na janela em uso. Fica só sob o ícone, nunca sob o texto. */
 .window-corner {
   position: absolute;
   top: 0;
@@ -152,15 +150,12 @@
   aspect-ratio: 1;
   border-radius: 0 0 100% 0;
   opacity: 0;
-  transform: scale(0.3);
-  transform-origin: 0 0;
-  transition: opacity 0.2s, transform 0.42s var(--ease-spring);
+  transition: opacity 0.2s;
   pointer-events: none;
 }
 
 :is(.os-window.is-focused, .case-page-window) .window-corner {
   opacity: 0.26;
-  transform: none;
 }
 
 .window-title-group {
@@ -225,12 +220,11 @@
 .win-btn svg {
   width: 18px;
   height: 18px;
-  transition: transform 0.3s var(--ease-spring);
+  transition: transform 0.16s var(--ease-out);
 }
 
 .win-btn:active svg {
-  transform: scale(0.72);
-  transition-duration: 0.08s;
+  transform: scale(0.88);
 }
 
 .win-btn--max svg:last-child,
@@ -478,6 +472,74 @@
   height: 17px;
 }
 
+/* Interruptor: a caixa de seleção do navegador, desenhada como chave */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* O alvo tem 44 px; o trilho e o botão são desenhados dentro dele */
+.switch input {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: var(--radius);
+  appearance: none;
+  cursor: pointer;
+}
+
+.switch input::before,
+.switch input::after {
+  content: "";
+  position: absolute;
+  border-radius: 24px;
+}
+
+.switch input::before {
+  inset: 10px 0;
+  border: 1px solid var(--window-border-active);
+  background: var(--window-surface);
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.switch input::after {
+  top: 14px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  background: var(--muted);
+  transition: transform 0.16s var(--ease-out), background 0.16s;
+}
+
+.switch input:checked::before {
+  border-color: transparent;
+  background: var(--accent);
+}
+
+.switch input:checked::after {
+  background: var(--accent-ink);
+  transform: translateX(20px);
+}
+
+/* No alto contraste, vale a caixa do próprio navegador */
+@media (forced-colors: active) {
+  .switch input {
+    appearance: auto;
+  }
+
+  .switch input::before,
+  .switch input::after {
+    content: none;
+  }
+}
+
 /* E-mail copiado: o botão vira a confirmação por um instante (js/shell/feedback.js) */
 .btn-check {
   position: absolute;
@@ -487,7 +549,7 @@
   border-radius: inherit;
   background: var(--ok);
   color: var(--window-bg);
-  animation: checkIn 0.32s var(--ease-spring);
+  animation: checkIn 0.16s var(--ease-out);
 }
 
 .btn .btn-check svg {
@@ -495,11 +557,11 @@
   height: 22px;
   stroke-width: 2.6;
   stroke-dasharray: 24;
-  animation: drawCheck 0.36s 0.12s var(--ease-out) backwards;
+  animation: drawCheck 0.2s 0.06s var(--ease-out) backwards;
 }
 
 @keyframes checkIn {
-  from { transform: scale(0.6); opacity: 0; }
+  from { opacity: 0; }
 }
 
 @keyframes drawCheck {

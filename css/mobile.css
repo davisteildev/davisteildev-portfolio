@@ -10,13 +10,52 @@
     justify-content: space-between;
     gap: 12px;
     flex: 0 0 54px;
-    padding: 0 10px 0 16px;
+    padding: 0 10px;
     background: var(--taskbar-bg);
     border-bottom: 1px solid var(--window-border);
   }
 
-  .mobile-statusbar-brand {
-    font-size: 17px;
+  /* A marca abre o Menu DS: daqui se chega a todo aplicativo */
+  .mobile-statusbar .start-button {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+
+  .start-menu {
+    top: 62px;
+    right: 8px;
+    bottom: auto;
+    left: 8px;
+    width: auto;
+    max-height: calc(100dvh - 146px);
+    animation-name: dropIn;
+  }
+
+  .start-menu-head {
+    padding: 12px 16px;
+    font-size: 24px;
+  }
+
+  /* Só ícone e nome: a lista inteira cabe na tela */
+  .start-menu-list {
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    padding: 8px;
+  }
+
+  .start-menu-item {
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 8px;
+  }
+
+  .start-menu-item .app-icon {
+    font-size: 30px;
+  }
+
+  .start-menu-item small {
+    display: none;
   }
 
   .bar-link {
@@ -40,12 +79,12 @@
   .desktop {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 16px;
+    gap: 24px;
+    padding: 24px 20px;
     overflow: hidden auto;
   }
 
-  /* A marca fica no cartão; o papel de parede vira só textura */
+  /* A marca fica na barra do topo; o papel de parede vira só textura */
   .tiles--mark,
   .tile-dot {
     display: none;
@@ -53,23 +92,24 @@
 
   .identity {
     position: static;
-    gap: 12px;
+    gap: 20px;
     width: 100%;
     padding: 0;
     overflow: visible;
     flex-shrink: 0;
   }
 
-  .identity-card {
-    padding: 18px 18px 16px;
-    border: 1px solid var(--window-border);
-    border-radius: var(--radius-window);
-    background: var(--window-bg);
-    box-shadow: var(--edge), var(--shadow-card);
+  .identity h1 {
+    font-size: clamp(2.4rem, 12vw, 3.2rem);
   }
 
-  .identity h1 {
-    font-size: clamp(2rem, 10vw, 2.6rem);
+  /* Cargo em uma linha, tecnologias na outra */
+  .identity-dot {
+    display: none;
+  }
+
+  .identity-stack {
+    display: block;
   }
 
   .identity .btn {
@@ -80,6 +120,7 @@
 
   /* Aqui os projetos ficam nos atalhos de baixo, e a leitura é a ação principal */
   .identity [data-quick-open="recrutador"] {
+    flex-basis: 100%;
     border-color: transparent;
     background: var(--accent);
     box-shadow: none;
@@ -100,9 +141,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .home-proofs li + li {
+  .home-proofs li + li,
+  .identity .home-proofs li + li {
     border-top: 1px solid var(--window-border);
     border-left: 0;
+  }
+
+  .identity .home-proofs {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .identity .home-proof {
+    width: 100%;
+    margin: 0;
+    padding: 6px 0;
+    border-radius: 0;
+  }
+
+  .identity .home-proof strong {
+    font-size: 1.1rem;
   }
 
   .home-proof {
@@ -133,25 +191,28 @@
   }
 
   .home-card-text {
-    padding: 8px 12px 10px;
+    padding: 4px 14px 14px;
   }
 
   .home-card p {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
+  }
+
+  /* Uma linha: Projetos e Contato já estão nos atalhos de baixo */
+  .desktop-icon:is([data-app-id="projetos"], [data-app-id="contato"]) {
+    display: none;
   }
 
   .desktop-icons {
-    grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: none;
-    grid-auto-columns: auto;
-    gap: 8px 4px;
+    gap: 8px 0;
     width: 100%;
     height: auto;
   }
 
   .desktop-icon {
-    padding: 8px 2px;
+    padding: 8px 0;
   }
 
   .desktop-icon .app-icon {
@@ -175,9 +236,7 @@
     height: 100dvh !important;
     border: 0;
     border-radius: 0;
-    animation: sheetIn 0.24s var(--ease-out);
-    /* Em tela cheia não há mola: a janela não pode passar das bordas */
-    transition: opacity 0.18s, translate 0.24s var(--ease-out), scale 0.24s var(--ease-out), display 0.24s allow-discrete;
+    animation: sheetIn 0.2s var(--ease-out);
   }
 
   .os-window:not(.is-focused, .is-leaving) {
@@ -345,12 +404,11 @@
 
   .dock-btn .app-icon {
     font-size: 30px;
-    transition: transform 0.4s var(--ease-spring);
+    transition: transform 0.16s var(--ease-out);
   }
 
   .dock-btn:active .app-icon {
-    transform: scale(0.8);
-    transition-duration: 0.09s;
+    transform: scale(0.94);
   }
 
   .dock-btn:active {
@@ -464,12 +522,17 @@
     flex: 0 1 52%;
   }
 
-  .identity-card {
-    padding: 12px 16px 14px;
+  .identity {
+    gap: 12px;
   }
 
   .identity h1 {
     font-size: 2rem;
+  }
+
+  .start-menu {
+    top: 54px;
+    max-height: calc(100dvh - 112px);
   }
 
   .desktop-icons {
@@ -478,6 +541,24 @@
 }
 
 @media (max-width: 380px) {
+  /* Marca, atalhos, idioma e CV inteiros em 320 px */
+  .mobile-statusbar {
+    gap: 4px;
+    padding: 0 6px;
+  }
+
+  .mobile-statusbar .start-button {
+    padding: 0 8px;
+  }
+
+  .mobile-statusbar .quick-links {
+    gap: 0;
+  }
+
+  .desktop {
+    padding-inline: 16px;
+  }
+
   .desktop-icon-label {
     font-size: 0.75rem;
     letter-spacing: -0.01em;
@@ -485,15 +566,14 @@
 }
 
 @media (max-width: 340px) {
-  .desktop-icons {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .desktop-icon-label {
+    font-stretch: 86%;
   }
 }
 
 @keyframes sheetIn {
   from {
     opacity: 0;
-    translate: 0 46px;
-    scale: 0.9;
+    translate: 0 16px;
   }
 }

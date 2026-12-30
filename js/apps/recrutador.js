@@ -62,7 +62,7 @@ export default {
         <header data-part="resumo">
           <div>
             <h3 class="lead" tabindex="-1">${esc(profile.fullName)}</h3>
-            <p class="text"><strong>${esc(t(profile.role))}</strong> · ${t('Estágio ou vaga júnior')}</p>
+            <p class="text"><strong>${esc(t(profile.role))}</strong> · ${t('Aberto a vagas.')}</p>
             <p class="text">${esc(t(profile.education))} · ${esc(profile.location)} · ${esc(t(profile.english))}</p>
           </div>
           <div class="actions">

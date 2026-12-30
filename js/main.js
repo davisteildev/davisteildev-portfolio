@@ -4,7 +4,9 @@ import { renderAppError } from './apps/app-error.js';
 import { apps } from './apps/index.js';
 import { closest, find, findAll, isVisible } from './core/dom.js';
 import { loadEnglish, onLanguageChange, startLanguage, t } from './core/i18n.js';
-import { applyTheme, getTheme, isNewVisit, loadLayout, saveLayout, setTheme } from './core/preferences.js';
+import {
+  applyTheme, getTheme, isNewVisit, isWallpaperLive, loadLayout, saveLayout, setTheme, setWallpaperLive
+} from './core/preferences.js';
 import { createRouter } from './core/router.js';
 import { connectResumeLinks } from './core/resume.js';
 import { createWindowManager } from './core/window-manager.js';
@@ -47,6 +49,7 @@ const system = {
   setLanguage: switchLanguage,
   setTheme: id => setTheme(id),
   shuffleWallpaper: () => shuffleWallpaper(),
+  isWallpaperLive, setWallpaperLive,
   reboot,
   countApps: () => apps.length,
   openLightbox: lightbox.open
@@ -112,7 +115,9 @@ const windowManager = createWindowManager({
   isGuided: () => tour.isOpen(), // o cartão do tour fica fora da janela
   requestClose: closeApp,
   dockButton: id => taskbar.getButton(id),
-  fallbackFocus: (id, reason) => (reason === 'minimize' ? taskbar.getButton(id) : desktop.getIcon(id) ?? taskbar.getButton(id))
+  // Quem não tem ícone na área de trabalho nem lugar fixo na barra devolve o foco ao Menu DS.
+  fallbackFocus: (id, reason) => [reason === 'close' ? desktop.getIcon(id) : undefined, taskbar.getButton(id), ...findAll('[aria-controls="startMenu"]')]
+    .find(el => el && isVisible(el))
 });
 
 const router = createRouter(apps, route => {

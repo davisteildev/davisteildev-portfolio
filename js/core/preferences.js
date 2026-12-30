@@ -1,10 +1,11 @@
-/* Tema e layout salvos neste navegador. O armazenamento pode estar bloqueado
+/* Tema, papel de parede e layout salvos neste navegador. O armazenamento pode estar bloqueado
    ou conter dados antigos: na dúvida, vale o padrão. */
 /** @import { AppId, Layout } from '../types' */
 import { themes } from '../data/themes.js';
 import { find, findAll, reducedMotion } from './dom.js';
 
 const THEME_KEY = 'davios-theme'; // também lida por theme-boot.js
+const WALLPAPER_KEY = 'davios-wallpaper';
 const LAYOUT_KEY = 'davios-layout';
 
 /** @type {(key: string, value: string) => void} */
@@ -49,6 +50,21 @@ export function setTheme(id, origin = { x: innerWidth / 2, y: innerHeight / 2 })
       { duration: 560, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', pseudoElement: '::view-transition-new(root)' }
     );
   }, () => { /* a transição foi pulada (outra troca em seguida, aba oculta): o tema já mudou */ });
+}
+
+/* ---- Papel de parede interativo: desligado, até alguém pedir ---- */
+
+function readLiveWallpaper() {
+  try { return localStorage.getItem(WALLPAPER_KEY) === 'on'; } catch { return false; }
+}
+let liveWallpaper = readLiveWallpaper();
+
+export const isWallpaperLive = () => liveWallpaper;
+
+/** @param {boolean} on */
+export function setWallpaperLive(on) {
+  liveWallpaper = on;
+  write(WALLPAPER_KEY, on ? 'on' : 'off');
 }
 
 /* ---- Layout das janelas ---- */

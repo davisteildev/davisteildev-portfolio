@@ -2,7 +2,7 @@
    maximizada e posição. A interface acompanha por subscribe(). */
 /** @import { App, AppId, AppView, DesktopState, Layout, Rect, SnapZone } from '../types' */
 import { fitRect, initialRect, insideRect, moveRect, resizeRect, snapRect, snapZone } from './geometry.js';
-import { play } from './dom.js';
+import { EASE_OUT, play } from './dom.js';
 import { canFocus } from './focus.js';
 import { createFrame } from './window-frame.js';
 
@@ -119,7 +119,7 @@ export function createWindowManager({ layer, compactQuery, load, mount, isGuided
     ring.className = 'snap-flash';
     Object.assign(ring.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
     layer.append(ring);
-    const shown = play(ring, [{ opacity: 0.9, transform: 'scale(0.97)' }, { opacity: 0, transform: 'scale(1.025)' }], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    const shown = play(ring, [{ opacity: 0.9 }, { opacity: 0 }], { duration: 200, easing: EASE_OUT });
     if (shown) shown.onfinish = shown.oncancel = () => ring.remove();
     else ring.remove();
   }

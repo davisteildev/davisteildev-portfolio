@@ -50,7 +50,7 @@ scenario('início (celular): nome, função e ações à vista; provas e destaqu
 
 scenario('início: diz quem é, o que busca, as provas e os dois destaques', DESKTOP, '', async page => {
   const text = await page.innerText('.identity');
-  for (const expected of [/Davi Steil/, /Back-end com Python, FastAPI & IA/, /Busco estágio ou vaga júnior/, /2º lugar/, /402 testes/, /0 alarmes falsos/, /RiseUp/, /TestBot/, /O dev corrige/]) assert.match(text, expected);
+  for (const expected of [/Davi Steil/, /Desenvolvedor Back-end Júnior · Python, FastAPI & IA/, /Aberto a vagas de Back-end Júnior/, /2º lugar/, /402 testes/, /0 alarmes falsos/, /RiseUp/, /TestBot/, /O dev corrige/]) assert.match(text, expected);
   assert.deepEqual(await page.$$eval('.home-card', els => els.map(el => el.dataset.homeProject)), ['riseup', 'testbot']);
   assert.equal(await page.locator('.home-card img').count(), 0, 'diagrama real, sem captura inventada');
 });
@@ -76,8 +76,9 @@ for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
 }
 
 scenario('início: o código do DaviOS tem link direto na abertura, no Modo leitura e na busca', DESKTOP, '#lista', async page => {
-  for (const root of ['.identity', '#win-recrutador']) {
-    const link = page.locator(`${root} a.btn[href="${SOURCE}"]`);
+  // Na abertura, a própria prova leva ao código: um botão ao lado diria o mesmo duas vezes.
+  for (const root of ['.identity .home-proof', '#win-recrutador a.btn']) {
+    const link = page.locator(`${root}[href="${SOURCE}"]`);
     assert.equal(await link.count(), 1, root);
     assert.equal(await link.getAttribute('target'), '_blank');
     assert.match(await link.getAttribute('rel'), /noreferrer/);
@@ -92,6 +93,76 @@ scenario('início: o botão do destaque tem o nome do projeto, e o diagrama, uma
     const card = page.locator('.home-card', { has: page.getByRole('button', { name, exact: true }) });
     assert.equal(await card.count(), 1, name);
     assert.match(await card.getByRole('img').getAttribute('aria-label'), words);
+  }
+});
+
+/* ---- Ícones: poucos na área de trabalho, todos a um passo ---- */
+
+const ESSENTIAL = ['projetos', 'mapa', 'competencias', 'sobre', 'terminal', 'contato'];
+const icons = page => page.$$eval('.desktop-icon', els => els.filter(el => el.checkVisibility()).map(el => el.dataset.appId));
+
+scenario('ícones: a área de trabalho mostra só os seis essenciais', DESKTOP, '', async page => {
+  assert.deepEqual(await icons(page), ESSENTIAL);
+});
+
+scenario('ícones (celular): em uma linha, só o que os atalhos de baixo não têm', PHONE, '', async page => {
+  assert.deepEqual(await icons(page), ['mapa', 'competencias', 'sobre', 'terminal']);
+  assert.equal(await page.$$eval('.desktop-icon', els => new Set(els.filter(el => el.checkVisibility()).map(el => el.offsetTop)).size), 1);
+  assert.deepEqual(await page.$$eval('.mobile-dock [data-quick-open]', els => els.map(el => el.dataset.quickOpen)), ['projetos', 'curriculo', 'contato']);
+});
+
+scenario('barra: o ícone só ganha cor com a janela aberta', DESKTOP, '', async page => {
+  const colored = () => page.$$eval('.task-item', els => els.filter(el => getComputedStyle(el.querySelector('.app-icon')).backgroundColor !== 'rgba(0, 0, 0, 0)').map(el => el.dataset.taskId));
+  assert.deepEqual(await colored(), []);
+  await page.click('.task-item[data-task-id="sobre"]');
+  assert.deepEqual(await colored(), ['sobre']);
+});
+
+for (const [name, options, menu, search] of [['computador', DESKTOP, '#startBtn', '.taskbar-search'], ['celular', PHONE, '.mobile-statusbar [aria-controls="startMenu"]', '.mobile-dock [data-open-search]']]) {
+  scenario(`aplicativos fora da área de trabalho (${name}): abrem pelo Menu DS e pela busca`, options, '', async page => {
+    const all = await page.evaluate(async () => (await import(new URL('js/apps/index.js', location.href).href)).apps.map(({ id, shortTitle }) => ({ id, shortTitle })));
+    const away = all.filter(({ id }) => !ESSENTIAL.includes(id));
+    assert.deepEqual(away.map(({ id }) => id), ['readme', 'riseup', 'curriculo', 'laboratorio', 'lixeira', 'sistema', 'recrutador']);
+    const close = async id => {
+      assert.equal(await front(page), id);
+      await page.click(`#win-${id} [data-action="close"]`);
+      await page.waitForFunction(() => !document.querySelector('.os-window'));
+      assert.notEqual(await page.evaluate(() => document.activeElement.tagName), 'BODY', `${id}: o foco não se perde`);
+    };
+    for (const { id, shortTitle } of away) {
+      await page.click(menu);
+      assert.deepEqual(await page.$$eval('#startMenu [data-open-app]', els => els.filter(el => el.checkVisibility()).map(el => el.dataset.openApp)), all.map(app => app.id));
+      await page.click(`#startMenu [data-open-app="${id}"]`);
+      await close(id);
+      await page.click(search);
+      await page.fill('#cmdInput', shortTitle);
+      await page.locator('#cmdList .cmd-item', { has: page.getByText(shortTitle, { exact: true }) }).first().click();
+      await close(id);
+    }
+  });
+}
+
+scenario('Menu DS (celular): cabe na tela, com alvos de 44 px, e fecha devolvendo o foco', PHONE, '', async page => {
+  const button = page.locator('.mobile-statusbar').getByRole('button', { name: 'Menu DS' });
+  for (const [width, height] of [[390, 844], [320, 640], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await button.click();
+    assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    await settled(page);
+    const found = await page.evaluate(() => {
+      const { left, right, top, bottom } = document.querySelector('#startMenu').getBoundingClientRect();
+      return {
+        fits: left >= 0 && right <= innerWidth && top >= document.querySelector('.mobile-statusbar').getBoundingClientRect().bottom && bottom <= innerHeight,
+        small: [...document.querySelectorAll('#startMenu button')].filter(el => el.checkVisibility() && el.getBoundingClientRect().height < 44).map(el => el.textContent.trim()),
+        cut: [...document.querySelectorAll('#startMenu strong')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent),
+        mark: document.querySelector('.mobile-statusbar .ds-mark').getBoundingClientRect().width >= 28,
+        overflow: document.documentElement.scrollWidth - innerWidth
+      };
+    });
+    assert.deepEqual(found, { fits: true, small: [], cut: [], mark: true, overflow: 0 }, `${width}x${height}`);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#startMenu').isVisible(), false);
+    assert.equal(await button.evaluate(el => el === document.activeElement), true);
   }
 });
 

@@ -205,8 +205,14 @@ scenario('movimento reduzido: abrir e minimizar são imediatos', { ...DESKTOP, r
 });
 
 scenario('entrada: ícones e apresentação chegam em sequência e não ficam presos à animação', DESKTOP, '', async page => {
-  const entering = await page.evaluate(() => document.getAnimations().filter(item => item.animationName === 'arriveUp').length);
-  assert.ok(entering >= 10, String(entering));
+  // Pelo estilo, e não pelo que está em curso: a chegada inteira dura menos que o teste para olhar.
+  const delays = await page.evaluate(() => ['.desktop-icon', '.identity-card > *, .home-proofs, .home-card'].map(selector => [...document.querySelectorAll(selector)]
+    .map(el => getComputedStyle(el)).filter(style => style.animationName === 'arriveUp').map(style => parseFloat(style.animationDelay))));
+  assert.deepEqual(delays.map(list => list.length), [6, 8]);
+  for (const list of delays) {
+    assert.deepEqual(list, [...list].sort((a, b) => a - b), 'na ordem de leitura');
+    assert.ok(list.at(-1) <= 0.2, `a última peça sai em ${list.at(-1)} s`);
+  }
   await settled(page);
   assert.deepEqual(await page.$$eval('.desktop-icon', els => els.filter(el => getComputedStyle(el).transform !== 'none').length), 0);
 });
@@ -216,11 +222,13 @@ scenario('entrada: com movimento reduzido, tudo já está no lugar', { ...DESKTO
   assert.equal(await page.$$eval('body *', els => els.filter(el => getComputedStyle(el).transitionProperty !== 'none').length), 0);
 });
 
-scenario('enquadramento: em tela baixa, os ícones cabem em duas colunas', DESKTOP, '', async page => {
-  for (const [width, height] of [[1366, 768], [1366, 690], [1366, 650], [1366, 625], [1280, 585]]) {
+scenario('enquadramento: os ícones ficam em uma coluna só, inteiros, até em tela baixa', DESKTOP, '', async page => {
+  for (const [width, height] of [[1024, 768], [1366, 768], [1440, 900], [1366, 690], [1366, 650], [1366, 625], [1280, 585], [1280, 490]]) {
     await page.setViewportSize({ width, height });
     const columns = await page.$$eval('.desktop-icon', els => new Set(els.map(el => el.offsetLeft)).size);
-    assert.equal(columns, 2, `${width}x${height}`);
+    assert.equal(columns, 1, `${width}x${height}`);
+    const air = await page.evaluate(() => document.querySelector('.identity h1').getBoundingClientRect().left - document.querySelector('.desktop-icon').getBoundingClientRect().right);
+    assert.ok(air >= 24, `${width}x${height}: ${air}px até a apresentação`);
     const cut = await page.$$eval('.desktop-icon', els => els.filter(el => el.querySelector('.desktop-icon-label').getBoundingClientRect().bottom > el.getBoundingClientRect().bottom + 1).map(el => el.innerText));
     assert.deepEqual(cut, [], `${width}x${height}`);
   }

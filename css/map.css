@@ -121,27 +121,12 @@
 .route-line {
   stroke: var(--accent);
   stroke-width: 3;
-  stroke-dasharray: 100;
-  animation: drawRoute 1.5s var(--ease-out) backwards;
-}
-
-/* Pedidos em trânsito: pontos que percorrem a linha */
-.route-packets {
-  stroke: var(--ink);
-  stroke-width: 7;
-  stroke-dasharray: 0.01 12.49;
-  animation: runRoute 5s linear infinite;
-}
-
-/* Só a janela em uso gasta energia com animação */
-.os-window:not(.is-focused) .route-packets {
-  animation-play-state: paused;
 }
 
 .route-branch {
   stroke: var(--window-border-active);
   stroke-width: 2;
-  transition: stroke 0.25s, stroke-width 0.25s;
+  transition: stroke 0.2s, stroke-width 0.2s;
 }
 
 .route-branch.is-active {
@@ -158,14 +143,6 @@
 
 [data-shape="coluna"] :is(.route-branch, .route-pulse) {
   display: none;
-}
-
-@keyframes drawRoute {
-  from { stroke-dashoffset: 100; }
-}
-
-@keyframes runRoute {
-  to { stroke-dashoffset: -12.5; }
 }
 
 /* A cor da área escolhida, clara o bastante para se ler como linha */
@@ -223,11 +200,11 @@
 }
 
 .station > h3:focus .stop {
-  animation: arrive 0.5s var(--ease-out);
+  animation: arrive 0.2s var(--ease-out);
 }
 
 @keyframes arrive {
-  40% { transform: scale(1.35); }
+  40% { transform: scale(1.15); }
 }
 
 /* Núcleo */
@@ -286,7 +263,7 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.55s var(--ease-spring), box-shadow 0.24s;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
 }
 
 .map-project .project-cover {
@@ -418,7 +395,7 @@
 
 .station .timeline li::before {
   background: var(--window-border-active);
-  transition: background 0.25s;
+  transition: background 0.2s;
 }
 
 .station .timeline li.is-lit::before {
@@ -465,7 +442,7 @@
   border-radius: 4px;
   background: var(--lit);
   scale: 1 0;
-  transition: scale 0.25s var(--ease-out);
+  transition: scale 0.2s var(--ease-out);
 }
 
 .map-skills .is-lit::before,
@@ -643,7 +620,7 @@
   border-radius: var(--radius-window);
   background: var(--window-bg);
   box-shadow: var(--shadow-window-active);
-  animation: popUp 0.28s var(--ease-out) both;
+  animation: popUp 0.2s var(--ease-out) both;
 }
 
 .tour-head {
@@ -667,7 +644,7 @@
   border-radius: 4px;
   background: var(--window-border-active);
   transform-origin: 0 50%;
-  transition: background 0.3s;
+  transition: background 0.2s;
 }
 
 .tour-track .is-done {
@@ -836,11 +813,5 @@
   .tour .actions {
     flex-wrap: nowrap;
     margin: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .route-packets {
-    display: none;
   }
 }

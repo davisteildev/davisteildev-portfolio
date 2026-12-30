@@ -19,7 +19,7 @@ const focusOwner = page => page.evaluate(() => {
 });
 const icon = id => `.desktop-icon[data-app-id="${id}"]`;
 const task = id => `.task-item[data-task-id="${id}"]`;
-const PINNED = ['mapa', 'projetos', 'sobre', 'competencias', 'contato', 'terminal'];
+const PINNED = ['projetos', 'mapa', 'competencias', 'sobre', 'terminal', 'contato'];
 const control = (id, action) => `#win-${id} [data-action="${action}"]`;
 
 scenario('desktop: a tela inicial é a apresentação, sem nenhuma janela por cima', DESKTOP, '', async page => {
@@ -94,7 +94,8 @@ scenario('desktop: maximizar, restaurar e arrastar', DESKTOP, '#contato', async 
 scenario('barra: aplicativos profissionais e terminal ficam fixos; os demais só enquanto abertos', DESKTOP, '', async page => {
   const listed = () => page.$$eval('.task-item', els => els.map(el => el.dataset.taskId));
   assert.deepEqual(await listed(), PINNED);
-  await page.click(icon('readme'));
+  await page.click('#startBtn');
+  await page.click('#startMenu [data-open-app="readme"]');
   assert.deepEqual(await listed(), [...PINNED, 'readme']);
   await page.click(control('readme', 'close'));
   assert.deepEqual(await listed(), PINNED);

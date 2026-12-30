@@ -6,8 +6,7 @@ import { connectActions } from './actions.js';
 
 /* Assuntos prontos: abrem o e-mail de quem visita com a mensagem iniciada. */
 const SUBJECTS = [
-  { label: 'Vaga de estágio', subject: 'Vaga de estágio', body: 'Olá, Davi! Vi seu portfólio e gostaria de falar sobre uma vaga de estágio em ' },
-  { label: 'Vaga júnior', subject: 'Vaga júnior', body: 'Olá, Davi! Vi seu portfólio e gostaria de falar sobre uma vaga júnior em ' },
+  { label: 'Vaga Back-end Júnior', subject: 'Vaga Back-end Júnior', body: 'Olá, Davi! Vi seu portfólio e gostaria de falar sobre uma vaga de Back-end Júnior em ' },
   { label: 'Conversar sobre um projeto', subject: 'Seu portfólio', body: 'Olá, Davi! Vi seu portfólio e gostaria de saber mais sobre o projeto ' }
 ];
 

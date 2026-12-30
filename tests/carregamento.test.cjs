@@ -225,4 +225,24 @@ for (const [url, lang] of [['', 'pt'], ['', 'en'], ['riseup.html', 'pt'], ['rise
   });
 }
 
+/* Até a Archivo chegar, o texto usa uma fonte do aparelho com as medidas dela (css/tokens.css). */
+scenario('fonte: quando a Archivo chega, o texto da abertura não muda de altura', HURRIED, '', async page => {
+  const tops = () => page.evaluate(() => ['.identity h1', '.identity-role span', '.identity-goal strong', '.identity-meta'].map(selector => {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector(selector));
+    return Math.round(range.getBoundingClientRect().top * 10) / 10;
+  }));
+  const release = await hold(page, 'assets/fonts/archivo.woff2');
+  await page.reload({ waitUntil: 'commit' });
+  await page.waitForFunction(() => document.documentElement.dataset.ready === 'true');
+  assert.equal(await page.evaluate(() => document.fonts.check('750 40px Archivo')), false, 'a fonte ainda não chegou');
+  await page.evaluate(() => { for (const item of document.getAnimations()) if (item.animationName === 'arriveUp') item.finish(); });
+  const before = await tops();
+  release();
+  await page.evaluate(() => document.fonts.load('750 40px Archivo'));
+  await page.waitForFunction(() => document.fonts.check('750 40px Archivo'));
+  const after = await tops();
+  assert.ok(before.every((value, i) => Math.abs(value - after[i]) <= 1), `${before} -> ${after}`);
+});
+
 runScenarios('Carregamento');

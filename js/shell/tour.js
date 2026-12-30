@@ -2,7 +2,7 @@
    de onde parou. Só avança quando a pessoa pede. Ele tem o próprio lugar: a área das
    janelas encolhe para não ficar embaixo dele (css/map.css, com a altura em --tour-h). */
 /** @import { AppId, TourStep } from '../types' */
-import { closest, find, findAll, play } from '../core/dom.js';
+import { closest, EASE_OUT, find, findAll, play } from '../core/dom.js';
 import { onLanguageChange, t } from '../core/i18n.js';
 import { tourSteps } from '../data/tour.js';
 
@@ -21,26 +21,15 @@ export function createTour({ visit, leaveTo, onResize, returnFocus }) {
   find('.tour-track', card).innerHTML = tourSteps.map(() => '<i></i>').join('');
   let step = 0;
 
-  // O convite do botão "Tour rápido" dura até o primeiro gesto de quem visita.
   const page = document.documentElement;
-  const invited = new AbortController();
-  page.classList.add('is-inviting');
-  for (const type of ['pointerdown', 'keydown']) {
-    addEventListener(type, () => {
-      page.classList.remove('is-inviting');
-      invited.abort();
-    }, { capture: true, signal: invited.signal });
-  }
 
   /** O texto entra pelo lado para onde o tour anda. @param {number} side */
   function slide(side) {
-    [find('#tourTitle', card), find('#tourText', card)].forEach((el, index) => {
-      play(el, [{ opacity: 0, transform: `translateX(${side * 28}px)` }, { opacity: 1, transform: 'none' }], {
-        duration: 380, delay: index * 60, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards'
-      });
-    });
-    const mark = findAll('.tour-track i', card)[step];
-    play(mark, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    const timing = { duration: 200, easing: EASE_OUT };
+    for (const id of ['#tourTitle', '#tourText']) {
+      play(find(id, card), [{ opacity: 0, transform: `translateX(${side * 12}px)` }, { opacity: 1, transform: 'none' }], timing);
+    }
+    play(findAll('.tour-track i', card)[step], [{ transform: 'scaleX(0)' }, { transform: 'none' }], timing);
   }
 
   function render() {

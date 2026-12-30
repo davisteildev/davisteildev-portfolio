@@ -1,5 +1,5 @@
 /* Avisos rápidos, troca de idioma, cópia do e-mail e confete. */
-import { closest, play, reducedMotion } from '../core/dom.js';
+import { closest, reducedMotion } from '../core/dom.js';
 import { setLanguage, t } from '../core/i18n.js';
 import { icons } from '../data/icons.js';
 import { profile } from '../data/profile.js';
@@ -60,7 +60,6 @@ function confirmOn(button) {
   check.setAttribute('aria-hidden', 'true'); // quem ouve a tela recebe o aviso
   check.innerHTML = icons.check;
   button.append(check);
-  play(button, [{ scale: 1 }, { scale: 0.94, offset: 0.2 }, { scale: 1.06, offset: 0.55 }, { scale: 1 }], { duration: 480, easing: 'ease-out' });
   setTimeout(() => check.remove(), 1700);
 }
 

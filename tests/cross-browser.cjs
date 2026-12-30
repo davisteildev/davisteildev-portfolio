@@ -41,11 +41,13 @@ function defineScenarios() {
       assert.equal(await page.locator('.identity h1').isVisible(), true);
       assert.equal(await page.locator('#staticProfile').isVisible(), false);
       assert.equal(await page.locator('.home-proof').count(), 3);
-      // As duas fontes do site chegaram e estão em uso.
+      // As fontes em uso chegaram. No celular deitado, os diagramas vão reduzidos e nada pede a mono.
       assert.deepEqual(await page.evaluate(async () => {
         await document.fonts.ready;
-        return [...document.fonts].map(font => `${font.family.replaceAll('"', '')}: ${font.status}`).sort();
-      }), ['Archivo: loaded', 'IBM Plex Mono: loaded']);
+        const used = new Set([...document.querySelectorAll('body *')].filter(el => el.checkVisibility() && [...el.childNodes].some(node => node.nodeType === 3 && node.data.trim()))
+          .map(el => getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"', '')));
+        return [...document.fonts].map(font => [font.family.replaceAll('"', ''), font.status]).filter(([family]) => used.has(family)).map(item => item.join(': ')).sort();
+      }), size === '844x390' ? ['Archivo: loaded'] : ['Archivo: loaded', 'IBM Plex Mono: loaded']);
     });
   }
 
@@ -70,13 +72,19 @@ function defineScenarios() {
     });
   }
 
-  scenario('papel de parede: a marca DS aparece e um clique gira os azulejos em onda', DESKTOP, '', async page => {
+  scenario('papel de parede: a marca DS aparece, o fundo nasce quieto e o interruptor liga a onda do clique', DESKTOP, '', async page => {
     await settled(page);
     const mark = await page.$eval('.tile-dot', el => el.getBoundingClientRect().toJSON());
     assert.ok(mark.width > 4 && mark.right <= 1366 && mark.top >= 0, JSON.stringify(mark));
     const turned = () => page.$$eval('[data-tile]', els => els.filter(el => el.style.rotate === '90deg').length);
     assert.equal(await turned(), 0);
-    await page.mouse.click(700, 690);
+    await page.mouse.click(700, 90);
+    assert.equal(await turned(), 0);
+    await page.evaluate(() => { location.hash = 'sistema'; });
+    await page.getByRole('switch', { name: 'Papel de parede interativo' }).check();
+    await page.click(`${win('sistema')} [data-action="close"]`);
+    await page.locator(win('sistema')).waitFor({ state: 'detached' });
+    await page.mouse.click(700, 90);
     assert.ok(await turned() > 10);
     await settled(page);
   });
@@ -108,15 +116,15 @@ function defineScenarios() {
     scenario(`idioma (${size}): PT | EN troca, fica salvo e volta`, options, '', async page => {
       await page.click(`${bar} [data-lang="en"]`);
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
-      assert.match(await page.innerText('.identity'), /Back-end with Python/);
+      assert.match(await page.innerText('.identity'), /Junior Back-end Developer/);
       await settled(page);
       assert.deepEqual(await overflow(page), [0, 0]);
       await page.goto(pageUrl('riseup.html'));
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
       await page.goto(pageUrl(''));
-      assert.match(await page.innerText('.identity'), /Back-end with Python/);
+      assert.match(await page.innerText('.identity'), /Junior Back-end Developer/);
       await page.click(`${bar} [data-lang="pt"]`);
-      assert.match(await page.innerText('.identity'), /Back-end com Python/);
+      assert.match(await page.innerText('.identity'), /Desenvolvedor Back-end Júnior/);
     });
   }
 

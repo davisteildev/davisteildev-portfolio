@@ -54,7 +54,7 @@ export default {
     print(t('DaviOS {version} — terminal interativo', { version: OS_VERSION }), 'term-prompt');
     print('davi@os:~$ whoami', 'term-line--cmd');
     print('davi-steil · Python · FastAPI · MySQL · Google Gemini', 'term-ok');
-    print(t('Busco estágio/júnior. Clique num atalho abaixo ou digite help.'), 'term-muted');
+    print(t('Aberto a vagas de Back-end Júnior. Clique num atalho abaixo ou digite help.'), 'term-muted');
 
     find('.terminal-form', container).addEventListener('submit', event => {
       event.preventDefault();

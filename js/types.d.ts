@@ -195,6 +195,9 @@ export interface System {
   resetLayout(): void;
   /* Dá uma volta nos azulejos do papel de parede. */
   shuffleWallpaper(): void;
+  /* O papel de parede responde ao clique e ao cursor. Nasce desligado. */
+  isWallpaperLive(): boolean;
+  setWallpaperLive(on: boolean): void;
   /* Sequência de inicialização: fecha tudo e volta à tela inicial. */
   reboot(): void;
   /* Quantos aplicativos o DaviOS tem. */

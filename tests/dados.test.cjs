@@ -106,6 +106,13 @@ test('nenhum telefone aparece no site nem nos currículos', () => {
   assert.deepEqual(written().filter(name => phone.test(read(name))), []);
 });
 
+test('o objetivo é um só, vaga de Back-end Júnior, em tudo o que é publicado', () => {
+  const old = /est[aá]gi|\bintern(?:s|ship|ships)?\b/i;
+  const files = written().filter(name => !name.startsWith('docs') || name.endsWith('publicacao-raiz.md')); // docs/validacao.md guarda a história
+  assert.ok(files.length > 60 && files.some(name => name.endsWith('publicacao-raiz.md')));
+  assert.deepEqual(files.flatMap(name => read(name).split('\n').flatMap((line, index) => (old.test(line) ? [`${name}:${index + 1}`] : []))), []);
+});
+
 test('TestBot: números, limites e tecnologias como medidos, sem prometer demais', async () => {
   const { projects } = await load('data/projects.js');
   const testbot = projects.find(project => project.id === 'testbot');
@@ -176,7 +183,7 @@ test('metadados: cada página tem título, descrição, endereço e imagem de co
     assert.equal(meta('twitter:card'), 'summary_large_image');
     assert.equal(meta('og:image'), `${site}assets/og-preview.png`);
     // A descrição diz o que a imagem mostra, com a contagem atual de testes.
-    for (const signal of ['RiseUp', 'TestBot', `402 + ${proofs.at(-1).value.split(' ')[0]} testes`, 'Estágio / Júnior']) assert.ok(meta('og:image:alt').includes(signal), `${name}: ${signal}`);
+    for (const signal of ['RiseUp', 'TestBot', `402 + ${proofs.at(-1).value.split(' ')[0]} testes`, 'Back-end Júnior']) assert.ok(meta('og:image:alt').includes(signal), `${name}: ${signal}`);
     // Largura e altura no cabeçalho do PNG.
     assert.deepEqual([meta('og:image:width'), meta('og:image:height')], [16, 20].map(at => String(preview.readUInt32BE(at))), name);
   }

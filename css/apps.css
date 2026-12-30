@@ -32,13 +32,12 @@
   display: block;
   overflow: hidden;
   border-radius: var(--radius);
-  transition: transform 0.55s var(--ease-spring);
+  transition: transform 0.2s var(--ease-out);
 }
 
 .tilt.is-tilting {
-  transform: perspective(760px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015);
-  transition-duration: 0.12s;
-  transition-timing-function: ease-out;
+  transform: perspective(760px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition-duration: 0.14s;
 }
 
 /* Brilho do verniz do azulejo, na cor clara da marca em cada tema. Só com mouse:
@@ -52,7 +51,7 @@
     background: radial-gradient(circle 110px at var(--glow-x, 50%) var(--glow-y, 50%), color-mix(in srgb, var(--mark-3) 20%, transparent), transparent);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s;
+    transition: opacity 0.2s;
   }
 
   .tilt.is-tilting::after {
@@ -74,7 +73,7 @@
   position: relative;
   container-type: size;
   forced-color-adjust: none; /* no alto contraste, o desenho mantém o próprio fundo */
-  background: radial-gradient(circle, rgb(var(--tint) / 0.07) 1px, transparent 1.4px) 0 0 / 16px 16px, var(--window-bg);
+  background: var(--window-bg);
   overflow: hidden;
 }
 

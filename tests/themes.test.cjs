@@ -178,8 +178,9 @@ scenario('tema: valor salvo inválido volta ao padrão', DESKTOP, '', async page
   assert.equal(await currentTheme(page), 'obsidian');
 });
 
-scenario('tema: no celular, dá para trocar a partir da tela inicial', PHONE, '', async page => {
-  await page.tap('.desktop-icon[data-app-id="sistema"]');
+scenario('tema: no celular, dá para trocar pelo Menu DS da barra do topo', PHONE, '', async page => {
+  await page.tap('.mobile-statusbar [aria-controls="startMenu"]');
+  await page.tap('#startMenu [data-open-app="sistema"]');
   await page.tap('#win-sistema [data-theme-btn="claro"]');
   await themeBecomes(page, 'claro');
   assert.equal(await page.locator('[data-reset-layout]').isVisible(), false);

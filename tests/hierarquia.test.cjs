@@ -28,7 +28,7 @@ for (const [lang, pdf] of [['pt', 'Curriculo_Davi_Steil.pdf'], ['en', 'Curriculo
     await settled(page);
     assert.equal(await page.locator('a[href$=".pdf"]:visible').count(), 1);
     assert.equal((await visibleControls(page, 'Projetos|projetos|Projects|projects')).length, 1, 'só o atalho de baixo');
-    assert.equal(await page.locator('.identity .btn:visible').count(), 4, 'código, e-mail, tour e leitura');
+    assert.equal(await page.locator('.identity .btn:visible').count(), 3, 'leitura, e-mail e tour');
     const [download] = await Promise.all([page.waitForEvent('download'), page.tap('.mobile-statusbar .bar-cv')]);
     assert.equal(download.suggestedFilename(), pdf);
     await page.tap('.dock-btn[data-quick-open="projetos"]');
@@ -199,8 +199,7 @@ for (const width of [320, 360, 375, 390, 430]) {
             .map(text => parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().a)).filter(px => px < 12)
         };
       });
-      // Em 320 px, a frase mais longa pode usar duas linhas.
-      assert.deepEqual({ ...found, lines: width === 320 ? Math.min(found.lines, 2) : found.lines }, { proofs: true, cards: true, lines: width === 320 ? 2 : 1, short: 0, overflow: 0, legend: [], tall: [], small: [] }, lang);
+      assert.deepEqual(found, { proofs: true, cards: true, lines: 1, short: 0, overflow: 0, legend: [], tall: [], small: [] }, lang);
       if (width >= 360) assert.equal(await page.locator('.home-card .scheme-key:visible').count(), 2, 'diagrama completo, com legenda');
     }
   });

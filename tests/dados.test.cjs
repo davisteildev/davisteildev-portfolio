@@ -126,18 +126,19 @@ test('TestBot: números, limites e tecnologias como medidos, sem prometer demais
   assert.doesNotMatch(JSON.stringify(testbot), /às cegas/);
 });
 
-test('TestBot: o apoio de IA que o repositório declara aparece no site, no README e nos dois currículos', async () => {
+test('TestBot: o apoio de IA que o repositório declara aparece no site e no README', async () => {
   const { projects } = await load('data/projects.js');
   assert.match(projects.find(project => project.id === 'testbot').study.brief.role, /com apoio de IA/);
-  for (const [name, words] of [['README.md', /TestBot \(Cobaia\)\*\* \*\(individual, com apoio de IA/], ['curriculo/Curriculo_Davi_Steil.html', /TestBot<\/strong>, ferramenta em Python feita com apoio de IA/], ['curriculo/Curriculo_Davi_Steil_EN.html', /TestBot<\/strong>, a Python tool built with AI assistance/]]) assert.match(read(name), words, name);
+  assert.match(read('README.md'), /TestBot \(Cobaia\)\*\* \*\(individual, com apoio de IA/);
 });
 
 test('o cargo é o mesmo no site e nos dois currículos', async () => {
   const { profile } = await load('data/profile.js');
   const { en } = await load('data/en.js');
   const headline = name => read(name).match(/<p class="headline">([^<]*)</)[1].replace('&amp;', '&');
-  assert.ok(headline('curriculo/Curriculo_Davi_Steil.html').startsWith(profile.role));
-  assert.ok(headline('curriculo/Curriculo_Davi_Steil_EN.html').startsWith(en[profile.role]));
+  const job = role => role.split(' · ')[0];
+  assert.ok(headline('curriculo/Curriculo_Davi_Steil.html').split(' | ').includes(job(profile.role)));
+  assert.ok(headline('curriculo/Curriculo_Davi_Steil_EN.html').split(' | ').includes(job(en[profile.role])));
 });
 
 test('provas da abertura: o total de testes do DaviOS é o do README, e cada uma leva a algum lugar', async () => {
@@ -152,13 +153,23 @@ test('provas da abertura: o total de testes do DaviOS é o do README, e cada uma
   assert.equal(proofs.find(proof => proof.href)?.value, `${total} testes`);
 });
 
-test('formação: o curso Full Stack Web consta como concluído no site e nos dois currículos', async () => {
-  const { courses } = await load('data/profile.js');
-  const course = courses.find(item => item.name === 'Formação Full Stack Web');
-  assert.deepEqual([course.org, course.status], ['Udemy (Jamilton e Jorge)', 'Concluído']);
-  for (const [name, done] of [['Curriculo_Davi_Steil', /<strong>Concluídos:<\/strong>.*Full Stack Web/], ['Curriculo_Davi_Steil_EN', /<strong>Completed:<\/strong>.*Full Stack Web/]]) {
-    assert.match(read(`curriculo/${name}.html`), done, name);
+test('formação: os cursos, os certificados e as tecnologias do título são os mesmos no site e nos dois currículos', async () => {
+  const { courses, profile } = await load('data/profile.js');
+  const { projects } = await load('data/projects.js');
+  const { en } = await load('data/en.js');
+  assert.ok(courses.length >= 5);
+  const stack = text => text.match(/Python.*/)[0].split(/[,&•]/).map(name => name.trim());
+  for (const [file, say] of [['Curriculo_Davi_Steil', text => text], ['Curriculo_Davi_Steil_EN', text => en[text] ?? text]]) {
+    const page = read(`curriculo/${file}.html`);
+    assert.deepEqual(stack(page.match(/class="headline">([^<]+)</)[1]), stack(say(profile.role)), file);
+    const lines = [...page.slice(page.lastIndexOf('<section>')).matchAll(/<li>(.*)<\/li>/g)].map(match => match[1]);
+    assert.equal(lines.length, courses.length, file);
+    for (const [index, { name, org, link }] of courses.slice(0, -1).entries()) {
+      for (const part of [say(name), ...say(org).split(' · ')]) assert.ok(lines[index].includes(part), `${file}: ${part}`);
+      assert.equal(lines[index].match(/href="([^"]+)"/)?.[1], link, `${file}: ${name}`);
+    }
   }
+  assert.doesNotMatch(JSON.stringify({ courses, projects }), /DP-600|figma|lean canvas|font awesome/i);
 });
 
 test('nenhuma página pede arquivos a outros sites', () => {

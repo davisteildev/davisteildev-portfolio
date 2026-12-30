@@ -28,6 +28,9 @@ const STATIONS = [
   { id: 'contato', title: 'Contato', body: renderContact }
 ];
 
+/* O mapa é um resumo: o que está pausado aparece só no Laboratório. */
+const labItems = lab.filter(item => item.status !== 'pausado');
+
 /** @type {(id: string, label: string) => string} */
 const openButton = (id, label) => `<button type="button" class="text-link" data-open="${id}">${t(label)}</button>`;
 
@@ -78,15 +81,15 @@ function renderDomains() {
    habilidades aplicadas nos itens do Laboratório. */
 /** @param {Domain} domain */
 function renderDomainPanel({ id, summary, skills: own }) {
-  const labItems = inDomain(lab, id);
-  const names = own.length ? own : [...new Set(labItems.flatMap(item => item.skills))];
+  const related = inDomain(labItems, id);
+  const names = own.length ? own : [...new Set(related.flatMap(item => item.skills))];
   return `
     <p>${esc(t(summary))}</p>
     <ul class="tags">${names.map(name => `<li class="tag">${esc(tName(name))}</li>`).join('')}</ul>
     <p class="domain-where">
       <span>${t('Aparece em')}</span>
       ${inDomain(projects, id).map(project => `<button type="button" class="proof" data-project="${esc(project.id)}">${esc(project.shortTitle)}</button>`).join('')}
-      ${labItems.map(item => `<button type="button" class="proof" data-open="laboratorio">${esc(t(item.title))}</button>`).join('')}
+      ${related.map(item => `<button type="button" class="proof" data-open="laboratorio">${esc(t(item.title))}</button>`).join('')}
     </p>
   `;
 }
@@ -120,7 +123,7 @@ function renderSkills() {
 function renderLab() {
   return `
     <ul class="map-lab">
-      ${lab.map(item => `<li data-domains="${item.domains.join(' ')}" data-item="${esc(item.id)}"><strong>${esc(t(item.title))}</strong><span>${esc(t(item.goal))}</span></li>`).join('')}
+      ${labItems.map(item => `<li data-domains="${item.domains.join(' ')}" data-item="${esc(item.id)}"><strong>${esc(t(item.title))}</strong><span>${esc(t(item.goal))}</span></li>`).join('')}
     </ul>
     ${openButton('laboratorio', 'Abrir o Laboratório')}
   `;

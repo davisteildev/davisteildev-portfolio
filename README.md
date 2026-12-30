@@ -2,7 +2,7 @@
 
 Portfólio pessoal em formato de **computador interativo** (`DaviOS`), construído com **HTML semântico, CSS e JavaScript puro** (sem frameworks pesados nem build obrigatório).
 
-Sou **Desenvolvedor Back-end Júnior** (Python, FastAPI & IA) e estudante de Ciência da Computação na UCB. Estou aberto a vagas de **Back-end Júnior**.
+Sou **Desenvolvedor Back-end Júnior** (Python, FastAPI, SQL & APIs REST) e estudante de Ciência da Computação na UCB. Estou aberto a vagas de **Back-end Júnior**.
 
 ## Acessar
 
@@ -39,7 +39,7 @@ Sou **Desenvolvedor Back-end Júnior** (Python, FastAPI & IA) e estudante de Ci�
 - **RiseUp — Padaria Dona Cuca** *(equipe, código privado — Residência Tecnológica UCB + Porto Digital, ago–dez 2026)* — Python, FastAPI, MySQL, Google Gemini, React/TypeScript e Pytest. Minha atuação envolveu integração da IA (Google Gemini) com o back-end, implementação do back-end em equipe e apoio na revisão/segurança do back-end (8 testes aprovados, typecheck e build limpos no ambiente local). Apresentado em estudo de caso; as capturas entram quando forem autorizadas.
 - **TestBot (Cobaia)** *(individual, com apoio de IA, código privado, 2026)* — Python 3.9+ só com a biblioteca padrão, SQLite e uma ponte em Node.js com Playwright; Ollama local é opcional. Testa programas por ações, repete a falha, reduz ao menor caminho que encontrar e entrega essa prova. Não corrige código: isso fica com o dev. Tem 402 testes e 0 alarmes falsos. Os 11 defeitos reproduzidos são plantados, e nenhum bug real em produção foi encontrado até hoje.
 - **The Weather App** *(pessoal, código aberto)* — JavaScript, Open-Meteo API, Geocoding API, Canvas, LocalStorage e debounce. [Demo](https://davisteildev.github.io/The-Weather-App/) · [Código](https://github.com/davisteildev/The-Weather-App)
-- **RetroSound** *(pessoal, código aberto)* — HTML5, CSS3, Bootstrap 5, JavaScript e Font Awesome. [Demo](https://davisteildev.github.io/RetroSound/) · [Código](https://github.com/davisteildev/RetroSound)
+- **RetroSound** *(pessoal, código aberto)* — HTML5, CSS3, Bootstrap 5 e JavaScript. [Demo](https://davisteildev.github.io/RetroSound/) · [Código](https://github.com/davisteildev/RetroSound)
 
 ## Estrutura
 
@@ -116,6 +116,10 @@ Mapa, pasta, busca, terminal, competências e Modo leitura leem essa lista. As d
 ## Currículo
 
 Edite `curriculo/Curriculo_Davi_Steil.html` e a versão em inglês, `Curriculo_Davi_Steil_EN.html`, e rode `npm run curriculo` para atualizar os dois PDFs. Um teste falha se algum ficar desatualizado ou passar de uma página.
+
+## Desenvolvimento e transparência
+
+Uso ferramentas de IA para escrever e revisar código neste repositório, inclusive testes e documentação. A direção é minha: escolho o que entra, reviso as mudanças e respondo pelo resultado. Nada é publicado sem passar por lint, tipos e a suíte automatizada, e os números deste site vêm de execuções registradas em [`docs/validacao.md`](docs/validacao.md). O TestBot também foi feito com apoio de IA, como a página dele informa.
 
 ## Pendências
 

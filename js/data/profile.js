@@ -6,8 +6,8 @@ export const OS_VERSION = '4.3';
 export const profile = {
   name: 'Davi Steil',
   fullName: 'Davi Pereira Steil',
-  role: 'Desenvolvedor Back-end Júnior · Python, FastAPI & IA',
-  goal: 'Busco vaga de Desenvolvedor Back-end Júnior (Python, FastAPI & IA).',
+  role: 'Desenvolvedor Back-end Júnior · Python, FastAPI, SQL & APIs REST',
+  goal: 'Busco vaga de Desenvolvedor Back-end Júnior (Python, FastAPI, SQL & APIs REST).',
   location: 'Brasília – DF',
   email: 'davipsteil@gmail.com',
   linkedin: 'https://www.linkedin.com/in/davi-steil',
@@ -55,7 +55,7 @@ export const skills = [
       { name: 'Testes de integração' },
       { name: 'Revisão de segurança' },
       { name: 'Git', note: 'Versionamento deste portfólio' },
-      { name: 'GitHub', note: 'Curso do TIC em Trilhas / UCB e repositórios públicos' }
+      { name: 'GitHub', note: 'Repositórios públicos' }
     ]
   }
 ];
@@ -82,11 +82,11 @@ export const experiences = [
   }
 ];
 
+/* Os mesmos cursos dos dois currículos, na mesma ordem: tests/dados.test.cjs compara. */
 export const courses = [
-  { name: 'Introdução ao Pentest', org: 'Desec Security', status: 'Concluído' },
-  { name: 'GitHub, Figma e Lean Canvas', org: 'TIC em Trilhas / UCB', status: 'Concluído' },
-  { name: 'IA Skills Fest', org: 'Microsoft', status: 'Concluído' },
-  { name: 'Cambridge English B2', org: 'Certificação', status: 'Intermediário-avançado' },
-  { name: 'Formação Full Stack Web', org: 'Udemy (Jamilton e Jorge)', status: 'Concluído' },
-  { name: 'Preparação DP-600', org: 'Microsoft', status: 'Em andamento' }
+  { name: 'Full Stack Web com Node, JavaScript e TypeScript 2026', org: 'Udemy · 106 h', status: 'Concluído' },
+  { name: '2026.2 - Ciclo GrowUp UCB', org: 'Rocketseat · 42 h · nov/2026', status: 'Concluído', link: 'https://app.rocketseat.com.br/certificates/c38da8bb-a177-4204-b20d-4aba10cc669b' },
+  { name: 'AI Skills Fest 2026', org: 'Microsoft · jun/2026', status: 'Concluído', link: 'https://www.credly.com/badges/21b29f74-d8ea-4b5a-a7e7-f90e62bf6b8b/linked_in_profile' },
+  { name: 'Introdução ao Pentest na Prática', org: 'Desec Security', status: 'Concluído' },
+  { name: 'Cambridge English B2', org: 'Certificação', status: 'Intermediário-avançado' }
 ];

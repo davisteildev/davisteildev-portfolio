@@ -32,6 +32,34 @@ export const lab = [
     application: 'Explicar sem jargão é o que torna uma interface, um erro ou uma documentação fáceis de entender.'
   },
   {
+    id: 'fiscalguard-br',
+    title: 'FiscalGuard BR',
+    kind: 'prototipo',
+    status: 'pausado',
+    period: 'dez 2026',
+    domains: ['backend', 'qualidade'],
+    goal: 'Achar divergências em notas fiscais eletrônicas antes do fechamento, na transição para IBS e CBS.',
+    built: 'Um motor que lê os XMLs em memória e aponta o que revisar, com API e linha de comando. Projeto individual, desenvolvido com apoio de IA; o código é privado.',
+    skills: ['TypeScript', 'Node.js', 'Fastify', 'Vitest', 'Leitura segura de XML'],
+    result: 'Separa um lote de demonstração com 50 arquivos fictícios em 22 sem achados, 24 com achados e 4 rejeitados.',
+    stoppedBecause: 'É um estudo. A interface web não foi feita, a API não tem login e as regras fiscais precisam da revisão de um contador antes de qualquer uso real.',
+    application: 'Conta com dinheiro pede aritmética exata, e arquivo enviado por outra pessoa pede limites e leitura segura.'
+  },
+  {
+    id: 'kit-preparo-exame-demo',
+    title: 'Kit de preparo de exame',
+    kind: 'prototipo',
+    status: 'pausado',
+    period: 'dez 2026',
+    domains: ['frontend', 'qualidade'],
+    goal: 'Dar ao paciente instruções de preparo de exame que funcionem no celular, mesmo sem internet.',
+    built: 'Um checklist que abre sem internet, um PDF para impressão e um conferidor que valida os arquivos no próprio navegador, sem bibliotecas.',
+    skills: ['HTML5', 'CSS3', 'JavaScript', 'Acessibilidade', 'Privacidade'],
+    stoppedBecause: 'É uma demonstração, sem orientação médica real. Os campos clínicos esperam um responsável técnico, e os testes em celular físico não foram feitos.',
+    application: 'Guardar só o necessário no aparelho e avisar o que falta validar vale para qualquer sistema com dado sensível.',
+    links: { demo: 'https://davisteildev.github.io/kit-preparo-exame-demo/', repo: 'https://github.com/davisteildev/kit-preparo-exame-demo' }
+  },
+  {
     id: 'primeiro-site',
     title: 'Primeira versão deste site',
     kind: 'prototipo',

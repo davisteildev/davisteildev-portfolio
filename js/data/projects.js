@@ -119,7 +119,7 @@ export const projects = [
     period: '2026',
     domains: ['frontend'],
     summary: 'Vitrine conceitual de discos de vinil e vitrolas, com identidade inspirada em lojas clássicas e página de detalhe para cada item.',
-    tags: ['JavaScript', 'HTML5', 'CSS3', 'Bootstrap 5', 'Font Awesome'],
+    tags: ['JavaScript', 'HTML5', 'CSS3', 'Bootstrap 5'],
     links: {
       demo: 'https://davisteildev.github.io/RetroSound/',
       repo: 'https://github.com/davisteildev/RetroSound'

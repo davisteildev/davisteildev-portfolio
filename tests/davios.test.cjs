@@ -451,13 +451,14 @@ scenario('terminal: setas percorrem o histórico nos dois sentidos', DESKTOP, '#
 
 scenario('laboratório: cada item mostra objetivo, construção, habilidades e aplicação', DESKTOP, '#laboratorio', async page => {
   const items = page.locator('#win-laboratorio .lab-item');
-  assert.equal(await items.count(), 3);
+  assert.equal(await items.count(), 5);
   for (const item of await items.all()) {
     const labels = await item.locator('dt').allTextContents();
     for (const label of ['Objetivo', 'O que foi construído', 'Habilidades aplicadas', 'Como se aplica']) assert.ok(labels.includes(label), label);
   }
   // Só o que parou explica por que parou.
-  assert.equal(await items.locator('dt', { hasText: 'Por que parou' }).count(), 1);
+  assert.equal(await items.locator('dt', { hasText: 'Por que parou' }).count(), 3);
+  assert.equal(await items.filter({ hasText: 'Pausado' }).count(), 2);
   assert.match(await page.innerText('#win-laboratorio [data-lab="access"]'), /2º lugar/);
   await page.click('#win-laboratorio [data-open="lixeira"]');
   assert.equal(await front(page), 'lixeira');

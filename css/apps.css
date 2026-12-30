@@ -521,7 +521,7 @@
 .badge > p {
   padding: 4px 16px 0;
   color: var(--ink-secondary);
-  font-size: 0.86rem;
+  font-size: 0.875rem;
 }
 
 .badge dl {

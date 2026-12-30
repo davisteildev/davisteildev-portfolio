@@ -843,19 +843,25 @@ button.tray-clock:hover {
 }
 
 /* Os atalhos chegam por JavaScript, depois da primeira pintura: a largura deles já fica
-   guardada, para a barra não andar. Mudou um texto ou ícone, mude aqui:
+   guardada, para a barra não andar. O mesmo texto fica até 2 px mais largo no Linux, então há
+   3 px de folga, e o botão do currículo preenche o que sobrar. Mudou um texto ou ícone, mude aqui:
    tests/carregamento.test.cjs compara o antes e o depois. */
 @media (min-width: 768px) and (min-height: 481px) {
   .taskbar {
-    --links-w: 289px;
+    --links-w: 292px;
   }
 
   [lang="en"] .taskbar {
-    --links-w: 313px;
+    --links-w: 316px;
   }
 
   .taskbar .quick-links {
     min-width: var(--links-w);
+  }
+
+  .taskbar .bar-cv {
+    flex-grow: 1;
+    justify-content: center;
   }
 }
 
@@ -1016,7 +1022,7 @@ button.tray-clock {
   }
 
   .os-shell .taskbar {
-    --links-w: 244px; /* só "CV", igual nos dois idiomas */
+    --links-w: 247px; /* só "CV", igual nos dois idiomas */
   }
 
   .taskbar .taskbar-apps {

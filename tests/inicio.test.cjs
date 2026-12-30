@@ -50,7 +50,7 @@ scenario('início (celular): nome, função e ações à vista; provas e destaqu
 
 scenario('início: diz quem é, o que busca, as provas e os dois destaques', DESKTOP, '', async page => {
   const text = await page.innerText('.identity');
-  for (const expected of [/Davi Steil/, /Desenvolvedor Back-end Júnior · Python, FastAPI & IA/, /Aberto a vagas de Back-end Júnior/, /2º lugar/, /402 testes/, /0 alarmes falsos/, /RiseUp/, /TestBot/, /O dev corrige/]) assert.match(text, expected);
+  for (const expected of [/Davi Steil/, /Desenvolvedor Back-end Júnior · Python, FastAPI, SQL & APIs REST/, /Aberto a vagas de Back-end Júnior/, /2º lugar/, /402 testes/, /0 alarmes falsos/, /RiseUp/, /TestBot/, /O dev corrige/]) assert.match(text, expected);
   assert.deepEqual(await page.$$eval('.home-card', els => els.map(el => el.dataset.homeProject)), ['riseup', 'testbot']);
   assert.equal(await page.locator('.home-card img').count(), 0, 'diagrama real, sem captura inventada');
 });

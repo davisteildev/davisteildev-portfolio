@@ -195,4 +195,33 @@ test('carregamento: os metadados de cada aplicativo ficam só na lista', async (
   }
 });
 
+/* Os atalhos da barra (js/shell/quick-links.js) e a hora chegam por JavaScript, depois da
+   primeira pintura. O lugar deles já está guardado no CSS: nada anda quando chegam. */
+for (const [url, lang] of [['', 'pt'], ['', 'en'], ['riseup.html', 'pt'], ['riseup.html', 'en']]) {
+  scenario(`barra (${url || 'inicial'}, ${lang}): o lugar dos atalhos está guardado antes de eles chegarem`, HURRIED, url, async page => {
+    await page.evaluate(value => localStorage.setItem('davios-lang', value), lang);
+    // Em inglês, a página só aparece traduzida, e o que está antes dos atalhos muda de largura sem ninguém ver.
+    const parts = ['.quick-links', '.tray-clock', ...(lang === 'pt' ? ['.taskbar-right'] : [])];
+    const left = () => page.evaluate(names => names.map(name =>
+      Math.round(document.querySelector(`.taskbar ${name}`).getBoundingClientRect().left)), parts);
+    for (const width of [768, 1024, 1366]) { // uma de cada faixa do CSS
+      await page.setViewportSize({ width, height: 768 });
+      const release = await hold(page, url ? 'js/riseup-page.js' : 'js/main.js');
+      await page.reload({ waitUntil: 'commit' });
+      await page.waitForSelector('.taskbar .tray-clock', { state: 'attached' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => Promise.all(['600 14px Archivo', '12px "IBM Plex Mono"'].map(font => document.fonts.load(font))));
+      assert.equal(await page.locator('.taskbar .bar-link').count(), 0, 'os atalhos ainda não chegaram');
+      const before = await left();
+      release();
+      await page.waitForFunction(() => document.documentElement.dataset.ready === 'true');
+      const after = await left();
+      assert.ok(before.every((value, i) => Math.abs(value - after[i]) <= 1), `${width}px: ${before} -> ${after}`);
+      // Guardar demais deixaria um vão entre o currículo e o relógio.
+      const gap = await page.$eval('.taskbar .quick-links', el => el.getBoundingClientRect().right - el.lastElementChild.getBoundingClientRect().right);
+      assert.ok(gap <= 1.5, `${width}px: sobram ${gap}px`);
+    }
+  });
+}
+
 runScenarios('Carregamento');

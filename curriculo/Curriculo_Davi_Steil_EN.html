@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Resume — Davi Pereira Steil</title>
-  <meta name="description" content="Resume of Davi Pereira Steil — Computer Science student (UCB) focused on back-end (Python, FastAPI, MySQL and AI).">
+  <meta name="description" content="Résumé of Davi Pereira Steil — Junior Back-end Developer (Python, FastAPI, SQL and REST APIs).">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <style>
     @font-face {
@@ -94,11 +94,9 @@
 
     .headline {
       margin: 2px 0 6px;
-      font-size: 10.2pt;
+      font-size: 10pt;
       font-weight: 600;
       color: var(--accent);
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
     }
 
     .contact-line {
@@ -112,6 +110,11 @@
       color: var(--ink);
       text-decoration: none;
       border-bottom: 1px solid #cfd7e2;
+    }
+
+    .item-stack a,
+    .bullets a {
+      color: var(--ink);
     }
 
     section {
@@ -217,8 +220,57 @@
         width: 210mm;
         min-height: 297mm;
         margin: 0;
-        padding: 11mm 15mm;
+        padding: 10mm 15mm;
         box-shadow: none;
+      }
+
+      /* Sete projetos e registros em uma página: menos espaço, a mesma letra. */
+      header {
+        padding-bottom: 7px;
+        margin-bottom: 8px;
+      }
+
+      /* Endereço inteiro na mesma linha, e a data logo depois do título: quem extrai o texto
+         do PDF lê na ordem certa. */
+      .contact-line a {
+        white-space: nowrap;
+      }
+
+      .item-head {
+        display: block;
+      }
+
+      .item-head span {
+        margin-left: 3px;
+      }
+
+      .headline {
+        font-size: 9.5pt;
+        letter-spacing: -0.01em;
+      }
+
+      section {
+        margin-bottom: 9px;
+      }
+
+      /* Letras muito afastadas viram "E D U C AT I O N" na extração do PDF. */
+      h2 {
+        letter-spacing: 0.02em;
+        margin-bottom: 4px;
+        padding-bottom: 2px;
+      }
+
+      .item {
+        margin-bottom: 6px;
+      }
+
+      .item-stack {
+        margin: 0 0 1px;
+      }
+
+      .skills-list,
+      ul.bullets {
+        gap: 1px;
       }
     }
 
@@ -247,7 +299,9 @@
         font-size: 14.5px;
       }
 
-      .contact-line a {
+      .contact-line a,
+      .item-stack a,
+      .bullets a {
         display: inline-block;
         padding: 6px 0;
       }
@@ -264,7 +318,7 @@
     }
 
     .toolbar :focus-visible,
-    .contact-line a:focus-visible {
+    .page a:focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
@@ -288,31 +342,30 @@
   <main class="page">
     <header>
       <h1>Davi Pereira Steil</h1>
-      <p class="headline">Junior Back-end Developer · Python, FastAPI &amp; AI</p>
+      <p class="headline">Computer Science Student | Junior Back-end Developer | Python • FastAPI • REST APIs • SQL</p>
       <p class="contact-line">
         Brasília, Brazil ·
         <a href="mailto:davipsteil@gmail.com">davipsteil@gmail.com</a> ·
         <a href="https://www.linkedin.com/in/davi-steil">linkedin.com/in/davi-steil</a> ·
         <a href="https://github.com/davisteildev">github.com/davisteildev</a> ·
-        <a href="https://davisteildev.github.io/davisteildev-portfolio/">Portfolio</a>
+        <a href="https://davisteildev.github.io/davisteildev-portfolio/">davisteildev.github.io/davisteildev-portfolio</a>
       </p>
     </header>
 
     <section>
       <h2>Summary</h2>
       <p>
-        Computer Science student at Universidade Católica de Brasília (UCB) focused on <strong>back-end</strong>. Experience in academic and team projects with <strong>Python, FastAPI, MySQL, JavaScript and REST APIs</strong>, including AI integration with <strong>Google Gemini</strong>, automated testing and support in security review. Author of <strong>TestBot</strong>, a Python tool built with AI assistance that finds failures and delivers the minimal proof to reproduce them. Goal: a Junior Back-end role.
+        Computer Science student at Universidade Católica de Brasília (UCB) focused on <strong>back-end</strong>. Experience in academic and team projects with <strong>Python, FastAPI, SQL and REST APIs</strong>, including <strong>Google Gemini</strong> integration, automated testing and support in security review. Author of <strong>TestBot</strong>, a Python tool that finds failures and delivers the minimal proof to reproduce them. Goal: a Junior Back-end role.
       </p>
     </section>
 
     <section>
       <h2>Technical Skills</h2>
       <ul class="skills-list">
-        <li><strong>Languages:</strong> Python, JavaScript, SQL, C; project experience with TypeScript.</li>
-        <li><strong>Back-end and AI:</strong> FastAPI, REST APIs, Node.js, Google Gemini integration, local model with Ollama.</li>
-        <li><strong>Databases:</strong> MySQL, SQLite.</li>
-        <li><strong>Web development:</strong> React, HTML5, CSS3, Bootstrap 5, Canvas.</li>
-        <li><strong>Tools and quality:</strong> Git, GitHub, Pytest, unittest, Playwright, integration testing.</li>
+        <li><strong>Languages:</strong> Python, SQL, JavaScript, C; TypeScript in a team project.</li>
+        <li><strong>Back-end and data:</strong> FastAPI, REST APIs, MySQL, SQLite, Google Gemini integration.</li>
+        <li><strong>Quality and tools:</strong> Pytest, unittest, Playwright, integration testing, Git, GitHub.</li>
+        <li><strong>Web:</strong> React, HTML5, CSS3, Bootstrap 5. <strong>Complementary:</strong> Node.js (course and Playwright bridge).</li>
       </ul>
     </section>
 
@@ -321,50 +374,86 @@
 
       <article class="item">
         <div class="item-head">
-          <strong>RiseUp — Web platform for the Dona Cuca bakery</strong>
-          <span>Aug – Dec 2026</span>
+          <strong>RiseUp — Dona Cuca Bakery</strong>
+          <span>Aug – Dec 2026 · team, private code</span>
         </div>
-        <div class="item-stack">Python · FastAPI · MySQL · Google Gemini · React · TypeScript · Pytest</div>
+        <div class="item-stack">Python · FastAPI · MySQL · Google Gemini · React · TypeScript · Pytest · <a href="https://davisteildev.github.io/davisteildev-portfolio/riseup.html">Case study</a></div>
         <ul class="bullets">
-          <li>Integrated Artificial Intelligence features with Google Gemini into the Python and FastAPI back-end.</li>
-          <li>Built the back-end with the team, connecting the API, the MySQL database and the React/TypeScript interface.</li>
-          <li>Supported the back-end security review, bug fixing and local validation (8 passing tests, clean types and build).</li>
+          <li>Integrated Google Gemini into the FastAPI back-end, with a MySQL database and a React/TypeScript interface.</li>
+          <li>Built the back-end with the team and supported its security review; 8 passing Pytest tests.</li>
         </ul>
       </article>
 
       <article class="item">
         <div class="item-head">
-          <strong>TestBot (Cobaia) — A tool that finds failures and proves how to reproduce them</strong>
+          <strong>TestBot (Cobaia)</strong>
           <span>2026 · solo, private code</span>
         </div>
-        <div class="item-stack">Python (standard library) · SQLite · unittest · Node.js · Playwright · Ollama (optional)</div>
+        <div class="item-stack">Python (standard library) · SQLite · unittest · Playwright bridge · <a href="https://davisteildev.github.io/davisteildev-portfolio/#projetos/testbot">Case study</a></div>
         <ul class="bullets">
-          <li>Tests programs through actions, judges each step with pure rules and hands the dev a minimal replay of the failure.</li>
-          <li>402 tests, 0 false alarms and 11 replays of planted defects reproduced in a new process.</li>
-          <li>1,620 real actions against the DaviOS website, with 0 failures. No real production bug has been found to date.</li>
+          <li>Tests programs through actions, judges each step with pure rules and reduces a failure to a minimal replay.</li>
+          <li>402 tests, 0 false alarms and 11 minimal replays of planted defects; 0 real production bugs to date.</li>
+        </ul>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <strong>DaviOS — Interactive Portfolio</strong>
+          <span>2026 · solo</span>
+        </div>
+        <div class="item-stack">JavaScript · HTML5 · CSS3 · Playwright · GitHub Actions · <a href="https://davisteildev.github.io/davisteildev-portfolio/">Portfolio</a> · <a href="https://github.com/davisteildev/davisteildev-portfolio">Code</a></div>
+        <ul class="bullets">
+          <li>Website shaped like an operating system, with no frameworks, in Portuguese and English, usable by keyboard.</li>
+          <li>More than 450 automated tests, required before each release.</li>
         </ul>
       </article>
 
       <article class="item">
         <div class="item-head">
           <strong>The Weather App</strong>
-          <span>2026</span>
+          <span>2026 · solo</span>
         </div>
-        <div class="item-stack">JavaScript · HTML5 · CSS3 · Open-Meteo API · Geocoding API · Canvas</div>
+        <div class="item-stack">JavaScript · Open-Meteo API · Geocoding API · Canvas · <a href="https://davisteildev.github.io/The-Weather-App/">Demo</a> · <a href="https://github.com/davisteildev/The-Weather-App">Code</a></div>
         <ul class="bullets">
-          <li>Weather application with city search, autocomplete, geolocation and real-time weather data.</li>
-          <li>Favorites saved in LocalStorage, debounced search and Canvas animations that follow the weather.</li>
+          <li>Race condition handled by ID: a late response never replaces the latest one. Search with a 260 ms debounce.</li>
+          <li>Forecast and favorites by coordinates; partial API failures do not take down the rest of the screen.</li>
         </ul>
       </article>
 
       <article class="item">
         <div class="item-head">
-          <strong>RetroSound — Online boutique for vinyl records and record players</strong>
+          <strong>RetroSound</strong>
+          <span>2026 · solo</span>
+        </div>
+        <div class="item-stack">JavaScript · HTML5 · CSS3 · Bootstrap 5 · <a href="https://davisteildev.github.io/RetroSound/">Demo</a> · <a href="https://github.com/davisteildev/RetroSound">Code</a></div>
+        <ul class="bullets">
+          <li>Concept storefront for vinyl records and record players, with no checkout; responsive, with a detail page per item.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>Academic Experience and Volunteering</h2>
+
+      <article class="item">
+        <div class="item-head">
+          <strong>Access — UCB + Porto Digital Technology Residency</strong>
           <span>2026</span>
         </div>
-        <div class="item-stack">HTML5 · CSS3 · Bootstrap 5 · JavaScript · Font Awesome</div>
+        <div class="item-stack">2nd place out of 10 finalists · <a href="https://davisteildev.github.io/davisteildev-portfolio/#laboratorio">Record</a></div>
         <ul class="bullets">
-          <li>Responsive interface for a concept record storefront, with a detail page per album and a classic visual identity.</li>
+          <li>Inclusive solution for teaching logic and STEM. Contributed to the user journeys, the prototype and the documentation.</li>
+        </ul>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <strong>Computer tutoring for older adults — UCB</strong>
+          <span>Mar – Jul 2026</span>
+        </div>
+        <div class="item-stack">Group initiative for digital inclusion · <a href="https://davisteildev.github.io/davisteildev-portfolio/#laboratorio">Record</a></div>
+        <ul class="bullets">
+          <li>Supported basic technology classes, explaining digital tools clearly.</li>
         </ul>
       </article>
     </section>
@@ -378,35 +467,13 @@
     </section>
 
     <section>
-      <h2>Academic Experience and Volunteering</h2>
-
-      <article class="item">
-        <div class="item-head">
-          <strong>Access — UCB and Porto Digital Technology Residency (2nd place out of 10 finalists)</strong>
-          <span>2026</span>
-        </div>
-        <p>
-          First project of the Residency: an inclusive educational solution for teaching programming logic and STEM content. Contributed to the user journeys, the clickable prototype and the documentation.
-        </p>
-      </article>
-
-      <article class="item">
-        <div class="item-head">
-          <strong>Computer tutoring for older adults — UCB</strong>
-          <span>Mar – Jul 2026</span>
-        </div>
-        <p>
-          A group initiative for digital inclusion: supported basic technology classes and explained digital tools clearly.
-        </p>
-      </article>
-    </section>
-
-    <section>
       <h2>Courses and Languages</h2>
       <ul class="bullets">
-        <li><strong>Completed:</strong> Introduction to Pentesting (Desec Security); GitHub, Figma and Lean Canvas (TIC em Trilhas/UCB); AI Skills Fest (Microsoft); Full Stack Web course (Udemy, Jamilton and Jorge).</li>
-        <li><strong>In progress:</strong> preparation for the DP-600 certification (Microsoft).</li>
-        <li><strong>Languages:</strong> Portuguese (native); English, upper intermediate — Cambridge English B2.</li>
+        <li>Full Stack Web with Node, JavaScript and TypeScript 2026 — Udemy (106 h, Completed)</li>
+        <li>2026.2 - Ciclo GrowUp UCB — Rocketseat (42 h, Nov 2026) · <a href="https://app.rocketseat.com.br/certificates/c38da8bb-a177-4204-b20d-4aba10cc669b">Certificate</a></li>
+        <li>AI Skills Fest 2026 — Microsoft (Jun 2026) · <a href="https://www.credly.com/badges/21b29f74-d8ea-4b5a-a7e7-f90e62bf6b8b/linked_in_profile">Credential</a></li>
+        <li>Introdução ao Pentest na Prática (practical introduction to pentesting) — Desec Security</li>
+        <li><strong>Languages:</strong> Portuguese (native) · English: Upper-Intermediate (Cambridge B2)</li>
       </ul>
     </section>
   </main>

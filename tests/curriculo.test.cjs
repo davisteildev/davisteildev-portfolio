@@ -6,15 +6,30 @@ const path = require('node:path');
 const { RESUMES, sourceMark } = require('../scripts/gerar-curriculo.cjs');
 const { DESKTOP, PHONE, scenario, runScenarios, pageUrl } = require('./helpers.cjs');
 
-test('currículo: o resumo é impessoal nos dois idiomas, como os tópicos', () => {
+/* Conferido no texto e nos endereços. O modo como o TestBot foi feito está no README e na página dele. */
+const OUT = /DaviSteil08|8a3026309|davipereiracbatista|docker|postgres|DP-600|figma|lean canvas|font awesome|fluent|est[aá]gi|intern|claude|agentes de IA|apoio de IA|AI assistance|commits/i;
+const CERTIFICATES = ['https://app.rocketseat.com.br/certificates/c38da8bb-a177-4204-b20d-4aba10cc669b', 'https://www.credly.com/badges/21b29f74-d8ea-4b5a-a7e7-f90e62bf6b8b/linked_in_profile'];
+
+test('currículo: resumo impessoal, títulos e inglês exatos, um link por projeto e nada fora do combinado', () => {
   const summary = file => fs.readFileSync(file, 'utf8').match(/<h2>(?:Resumo Profissional|Summary)<\/h2>\s*<p>([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, '');
   const [pt, en] = RESUMES.map(({ html }) => summary(html));
   assert.doesNotMatch(pt, /\b(criei|criou|busco|busca|atuei|atuou|integrei|integrou|participou|desenvolveu)\b/i);
   assert.match(pt, /Objetivo: vaga de Back-end Júnior\./);
-  assert.match(pt, /TestBot[^.]*com apoio de IA/);
   assert.doesNotMatch(en, /\b(I|my|he|his|took|looking)\b/i);
   assert.match(en, /Goal: a Junior Back-end role\./);
-  assert.match(en, /TestBot[^.]*with AI assistance/);
+  const [pageA, pageB] = RESUMES.map(({ html }) => fs.readFileSync(html, 'utf8'));
+  assert.ok(pageA.includes('>Estudante de Ciência da Computação | Desenvolvedor Back-end Júnior | Python • FastAPI • SQL • APIs REST<'));
+  assert.ok(pageB.includes('>Computer Science Student | Junior Back-end Developer | Python • FastAPI • REST APIs • SQL<'));
+  assert.ok(pageA.includes('Inglês Intermediário-Avançado — Cambridge English B2'));
+  assert.ok(pageB.includes('English: Upper-Intermediate (Cambridge B2)'));
+  const site = 'https://davisteildev.github.io/';
+  for (const page of [pageA, pageB]) {
+    assert.doesNotMatch(page, OUT);
+    const items = [...page.matchAll(/<article class="item">([\s\S]*?)<\/article>/g)].map(match => match[1]);
+    assert.equal(items.length, 7, 'cinco projetos, Access e monitoria');
+    for (const item of items) assert.match(item, /<a href="https:/);
+    for (const link of [`${site}davisteildev-portfolio/riseup.html`, `${site}davisteildev-portfolio/#projetos/testbot`, `${site}The-Weather-App/`, `${site}RetroSound/`, ...CERTIFICATES]) assert.ok(page.includes(`href="${link}"`), link);
+  }
 });
 
 for (const { lang, html, pdf } of RESUMES) {

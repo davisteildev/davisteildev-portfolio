@@ -117,6 +117,10 @@ Mapa, pasta, busca, terminal, competências e Modo leitura leem essa lista. As d
 
 Edite `curriculo/Curriculo_Davi_Steil.html` e a versão em inglês, `Curriculo_Davi_Steil_EN.html`, e rode `npm run curriculo` para atualizar os dois PDFs. Um teste falha se algum ficar desatualizado ou passar de uma página.
 
+## Desenvolvimento e transparência
+
+Uso ferramentas de IA para escrever e revisar código neste repositório, inclusive testes e documentação. A direção é minha: escolho o que entra, reviso as mudanças e respondo pelo resultado. Nada é publicado sem passar por lint, tipos e a suíte automatizada, e os números deste site vêm de execuções registradas em [`docs/validacao.md`](docs/validacao.md). O TestBot também foi feito com apoio de IA, como a página dele informa.
+
 ## Pendências
 
 - **Capturas do RiseUp:** entram quando forem autorizadas. Até lá, a capa é um diagrama da arquitetura.

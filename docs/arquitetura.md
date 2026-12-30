@@ -24,6 +24,10 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 
 **A abertura não é uma janela.** Nome, função e ações estão no HTML; `shell/home.js` completa com as provas de `data/profile.js` e os projetos que têm `highlight`. Nada abre por cima sem um clique, um link direto ou janelas deixadas abertas na visita anterior.
 
+**Seis ícones, treze aplicativos.** `desktopIcon` e `pinned`, em `apps/index.js`, dizem quem fica na área de trabalho e na barra. Todos estão no Menu DS e na busca, que leem a mesma lista. No celular, a marca da barra do topo abre o mesmo menu, e os ícones mostram só o que os atalhos de baixo não têm.
+
+**O papel de parede só se mexe a pedido.** `isWallpaperLive()`, em `core/preferences.js`, nasce desligado, e o interruptor de Temas e sistema fica salvo no navegador. O comando `azulejos` não depende dele.
+
 **Só chega o que a pessoa pede.** `apps/index.js` lista nome, ícone e tamanho de cada aplicativo; o conteúdo vem com `import()` na primeira abertura. Inglês (`data/en.js`) e busca seguem a mesma regra. `shell/warm-up.js` adianta o pedido quando o ponteiro ou o foco chega ao botão. A janela abre na hora, com `aria-busy`, e o conteúdo é descartado se ela for fechada antes. Não há `modulepreload` para os módulos: no 4G lento ele fazia o JavaScript disputar com a primeira pintura e piorava o LCP.
 
 **Diagramas são dados.** `data/diagrams.js` diz caixas e ligações; `apps/project-cover.js` calcula as setas e desenha o SVG. Cada capa leva dois desenhos, um completo e um reduzido, e o CSS mostra o que cabe com letra de 10 px ou mais (12 px no celular). As cores vêm do tema, por classe, porque a CSP não aceita estilo no elemento.
@@ -39,6 +43,8 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 **A tecnologia aponta a prova.** `apps/evidence.js` mostra os projetos e registros em que uma tecnologia foi usada, na folha e em Competências, a partir de `data/profile.js`.
 
 **A largura do que chega depois já fica guardada.** Os atalhos da barra são desenhados por JavaScript. `--links-w`, em `css/desktop.css`, reserva o espaço deles por tamanho de tela e idioma; sem isso, a barra andava 263 px. `tests/carregamento.test.cjs` compara a posição antes e depois.
+
+**A fonte de reserva tem as medidas da Archivo.** Até ela chegar, o texto usa uma fonte do aparelho ajustada em `css/tokens.css` (`size-adjust` e `ascent-override`). Sem isso, o nome descia 8 px na troca. `tests/carregamento.test.cjs` confere a altura antes e depois.
 
 **O movimento nunca é o estado.** Posição, tema e janela aberta mudam na hora; a animação só mostra o caminho. As do CSS são desligadas em `css/tokens.css` com movimento reduzido, e as do JavaScript passam por `play()`, em `core/dom.js`, que não faz nada nesse caso. Assim, interromper ou não ter uma animação nunca deixa a interface pela metade. A exceção é a troca de tema: `startViewTransition` precisa fotografar o tema antigo, e o novo entra no quadro seguinte.
 

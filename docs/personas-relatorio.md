@@ -1,10 +1,35 @@
-# Cinco personas: v5.2 × v5.3
+# Cinco personas
+
+## v5.3 × v5.4
+
+Medido em 30/12/2026, em Chromium real, no Windows. Antes é `66b7f4e` (v5.3). As duas versões passaram pelo mesmo roteiro, com as funções de `tests/personas.test.cjs`. As cinco personas continuam APROVADAS, com os 27 testes da suíte.
+
+| Persona | Critério | v5.3 | v5.4 |
+| --- | --- | --- | --- |
+| Adolescentes | Erros em 180 ações rápidas | 0 | 0 |
+| | Papel de parede | Reage a todo clique e ao cursor | Parado; reage pelo comando `azulejos` ou com o interruptor ligado |
+| Devs | CLS a 1366×768, 4G lento, português (máximo) | 0,0004 | 0,0002 |
+| | CLS a 1024×768, 4G lento, português (mediana) | 0,0004 | 0,0001 |
+| | Pedidos e arquivos JavaScript na abertura | 49 e 39 | 49 e 39 |
+| | Peso da abertura, com gzip | 192,3 KB | 191,9 KB |
+| Designers | Ícones na área de trabalho | 12, em 2 colunas | 6, em 1 coluna |
+| | Botões na apresentação, no computador | 5 | 4 |
+| | Animações que se repetem sozinhas na abertura | 1 (botão do tour) | 0 |
+| | Paradas do tour em que o cartão cobre a janela | 0 de 24 | 0 de 24 |
+| | Tecnologias com `>` na folha | 24 de 24 | 24 de 24 |
+| Recrutadores | Nome, objetivo, provas, projetos, CV e perfis sem rolar (2 tamanhos, 2 idiomas) | Tudo | Tudo |
+| | Objetivo na tela | Dois níveis de vaga | Um só: Back-end Júnior |
+| Idosos | Textos abaixo de 14 px no computador e de 12 px no celular (16 telas) | 0 | 0 |
+| | Alvos abaixo de 40 px no computador e de 44 px no celular | 0 | 0 |
+| | Textos com contraste abaixo de 4,5:1 (5 temas) | 0 | 0 |
+
+## v5.2 × v5.3
 
 Medido em 30/12/2026, em Chromium real, no Windows. Antes é `fbf1eb9` (v5.2). A suíte é `tests/personas.test.cjs`, com 27 testes, e faz parte do `npm test`. As duas versões rodaram a mesma suíte, e um segundo roteiro mediu os números com as mesmas funções.
 
 São critérios medidos por um programa, e não pessoas reais.
 
-## Resultado
+### Resultado
 
 | Persona | v5.2 | v5.3 |
 | --- | --- | --- |
@@ -16,7 +41,7 @@ São critérios medidos por um programa, e não pessoas reais.
 
 Parte das reprovações da v5.2 é ausência, e não defeito: o botão do modo leitura e `#leitura` ainda não existiam. A tabela abaixo separa uma coisa da outra.
 
-## Antes × Depois
+### Antes × Depois
 
 | Persona | Critério | v5.2 | v5.3 |
 | --- | --- | --- | --- |
@@ -48,7 +73,7 @@ Parte das reprovações da v5.2 é ausência, e não defeito: o botão do modo l
 | | Textos com contraste abaixo de 4,5:1 (5 temas, abertura e folha) | 0 | 0 |
 | | Nomes para a mesma tela | Dois: Leitura e Modo Recrutador | Um: Modo leitura |
 
-## O que reprovou primeiro na v5.3
+### O que reprovou primeiro na v5.3
 
 A primeira rodada da suíte achou problemas na própria v5.3. Foram corrigidos no site, e não no critério:
 

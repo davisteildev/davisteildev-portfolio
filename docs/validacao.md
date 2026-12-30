@@ -1,5 +1,36 @@
 # Registro de validação
 
+## Ciclo 17: menos coisas na tela e um objetivo só (30/12/2026)
+
+Ramo `feat/davios-v5.4-editorial-junior`, criado a partir de `feat/davios-v5.3-reading-tour-personas` (`66b7f4e`).
+
+### O que mudou
+
+- **Área de trabalho:** de 12 ícones em duas colunas para 6 em uma. Saíram LEIA-ME, RiseUp, Currículo, Laboratório, Lixeira e Temas e sistema, que abrem pelo Menu DS e pela busca. No celular, a marca da barra do topo virou o botão do Menu DS.
+- **Apresentação:** as provas perderam a caixa, os cartões ficaram com uma borda só, e o botão "Código do DaviOS" saiu, porque a terceira prova já leva ao código. Na barra, o ícone só ganha cor com a janela aberta.
+- **Objetivo:** Desenvolvedor Back-end Júnior, no site, nos dois currículos, nos metadados e na imagem social. Um teste em `tests/dados.test.cjs` impede a volta do texto anterior.
+- **Papel de parede:** parado por padrão, com um interruptor em Temas e sistema. O comando `azulejos` continua.
+- **Movimento:** respostas de até 220 ms, sem mola. Saíram o pulso do botão do tour e a luz contínua do Mapa.
+
+### Problemas encontrados
+
+- **O nome descia 8 px quando a fonte chegava.** Já acontecia antes, mas o nome maior levou o CLS a 0,0005 em 1366×768, acima da meta de 0,0004. A fonte de reserva agora tem as medidas da Archivo.
+- **Em 320 px, a marca sumia do botão do Menu DS.** O botão encolhia para os atalhos caberem. O teste do menu agora mede a marca.
+- **Três cenários do Firefox e do WebKit falhavam** porque ainda procuravam o texto antigo, e um deles exigia a fonte mono no celular deitado, onde nada mais a usa. Os testes foram corrigidos.
+
+| Tela, em 4G lento | v5.3 | v5.4 |
+| --- | --- | --- |
+| 1366×768, português (máximo de 5) | 0,0004 | 0,0002 |
+| 1366×768, inglês (máximo de 3) | 0,0005 | 0,0000 |
+| 1024×768, português (máximo de 5) | 0,0004 | 0,0001 |
+
+### Testes
+
+- São 14 a mais, 463 no total.
+- `node tests/cross-browser.cjs`: 44 cenários em cada navegador, 0 falhas no Firefox e no WebKit.
+- A Cobaia v1.1 (`e385588`) fez 1.620 ações reais contra esta versão: 0 falhas e 1.620 com efeito. Foram 810 a partir da abertura e 810 abrindo em `#leitura`, 270 por tamanho de tela em cada rodada. A ponte era uma cópia temporária, com os ícones e o Menu DS atuais. Nenhuma rodada sorteou o interruptor do papel de parede nem `tema_obsidian`; os dois têm teste próprio.
+- As cinco personas estão em [`personas-relatorio.md`](personas-relatorio.md).
+
 ## Ciclo 16: modo leitura, tour sem cobertura e cinco personas (30/12/2026)
 
 Ramo `feat/davios-v5.3-reading-tour-personas`, criado a partir de `perf/davios-v5.2-speed-crossbrowser`.

@@ -24,6 +24,8 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 
 **A abertura não é uma janela.** Nome, função e ações estão no HTML; `shell/home.js` completa com as provas de `data/profile.js` e os projetos que têm `highlight`. Nada abre por cima sem um clique, um link direto ou janelas deixadas abertas na visita anterior.
 
+**Só chega o que a pessoa pede.** `apps/index.js` lista nome, ícone e tamanho de cada aplicativo; o conteúdo vem com `import()` na primeira abertura. Inglês (`data/en.js`) e busca seguem a mesma regra. `shell/warm-up.js` adianta o pedido quando o ponteiro ou o foco chega ao botão. A janela abre na hora, com `aria-busy`, e o conteúdo é descartado se ela for fechada antes. Não há `modulepreload` para os módulos: no 4G lento ele fazia o JavaScript disputar com a primeira pintura e piorava o LCP.
+
 **Diagramas são dados.** `data/diagrams.js` diz caixas e ligações; `apps/project-cover.js` calcula as setas e desenha o SVG. Cada capa leva dois desenhos, um completo e um reduzido, e o CSS mostra o que cabe com letra de 10 px ou mais (12 px no celular). As cores vêm do tema, por classe, porque a CSP não aceita estilo no elemento.
 
 **O currículo segue o idioma.** `core/resume.js` é o único lugar que escolhe o arquivo. Links fixos do HTML levam `data-resume-pdf` e apontam para o português sem JavaScript.
@@ -41,6 +43,8 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 | O que falha | O que a pessoa vê |
 | --- | --- |
 | Um aplicativo | Um aviso na janela dele; o resto funciona |
+| O arquivo de um aplicativo que não chegou | O mesmo aviso na janela; abrir de novo tenta outra vez |
+| O dicionário de inglês ou a busca que não chegou | O site segue em português, com um aviso para tentar de novo |
 | Um módulo no carregamento, ou JavaScript desligado | Resumo com projetos e contato |
 | `localStorage` bloqueado ou com dado inválido | O layout e o tema padrão |
 | Uma captura do RiseUp | A descrição do módulo |
@@ -50,6 +54,12 @@ Um aplicativo não conhece o gerenciador de janelas. Ele recebe `System`, um con
 ## Como acrescentar um protótipo ou uma ideia
 
 Um item novo em `js/data/lab.js`, no formato `LabItem` de `js/types.d.ts`, e as traduções em `js/data/en.js`. Laboratório, mapa e busca leem a mesma lista. `tests/dados.test.cjs` confere o contrato.
+
+## Como acrescentar um aplicativo
+
+1. Um arquivo em `js/apps` que exporta só `{ render }` (`AppModule` em `js/types.d.ts`).
+2. Uma entrada em `js/apps/index.js`, com `load: () => import('./arquivo.js')`.
+3. As traduções em `js/data/en.js`.
 
 ## Precisa de back-end?
 

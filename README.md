@@ -89,7 +89,16 @@ npm test
 
 `npm run check` roda também o lint e a checagem de tipos. O site em si não tem dependências nem etapa de build: os pacotes servem só para verificar o código.
 
-São 361 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+São 379 testes. Eles abrem o site em um Chromium real e conferem a abertura, os diagramas, janelas, mapa, tour, animações (ligadas, terminadas e desligadas), os dois idiomas, foco do teclado, histórico do celular, layout salvo, contraste dos temas, tamanho dos controles, falhas de carregamento e a versão sem JavaScript. O registro de cada ciclo está em [`docs/validacao.md`](docs/validacao.md).
+
+Firefox e WebKit têm uma bateria separada, fora do `npm run check`:
+
+```bash
+npx playwright install firefox webkit   # só na primeira vez
+node tests/cross-browser.cjs            # os dois; ou: node tests/cross-browser.cjs firefox
+```
+
+O conteúdo de cada aplicativo, o inglês e a busca só são baixados quando alguém os pede.
 
 ## Adicionar um projeto
 

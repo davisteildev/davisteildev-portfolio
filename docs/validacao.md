@@ -1,5 +1,41 @@
 # Registro de validação
 
+## Ciclo 15: carregamento sob demanda, Firefox e WebKit (30/12/2026)
+
+### Medição
+
+Antes é o ramo `main` (`b4406c1`). As duas versões foram abertas de forma alternada, na mesma máquina, com HTTP/2 e gzip. Mediana de 7 aberturas; 4G lento é 1,6 Mbps, 150 ms de latência e CPU 4× mais lenta. Os tempos estão em ms.
+
+| Tela e rede | Pedidos | KB | LCP | DOMContentLoaded | Load | CLS |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1366×768, normal | 72 → 49 | 239 → 192 | 80 → 84 | 127 → 117 | 142 → 133 | 0,0055 → 0,0055 |
+| 1366×768, 4G lento | 72 → 49 | 239 → 192 | 1176 → 1168 | 2138 → 1679 | 2304 → 1943 | 0,0058 → 0,0102 |
+| 390×844, normal | 72 → 49 | 239 → 192 | 64 → 64 | 101 → 86 | 115 → 98 | 0 → 0 |
+| 390×844, 4G lento | 72 → 49 | 239 → 192 | 1192 → 1180 | 2127 → 1694 | 2261 → 1896 | 0,0005 → 0,0004 |
+
+- O LCP não mudou: a primeira tela já vinha pronta no HTML. O ganho está em quando a interface responde.
+- Os "4,2 s" citados antes eram o tempo até a interface ficar pronta, em HTTP/1.1 sem compressão, e não o LCP.
+- `modulepreload` dos módulos e `preload` da IBM Plex Mono foram medidos e descartados: o primeiro piorou o LCP de 1,2 s para 2,0 s, e o segundo não mudou nada.
+
+### Problemas corrigidos
+
+- **Tudo era baixado na abertura:** os 13 aplicativos, o inglês e a busca agora chegam no primeiro uso, ou quando o ponteiro ou o foco passa pelo botão. Se o arquivo não chegar, só aquela parte avisa, e dá para tentar de novo.
+- **Mapa no WebKit:** desenhar as linhas dentro do aviso de tamanho gerava o erro `ResizeObserver loop completed with undelivered notifications`. O desenho passou para o quadro seguinte.
+- **Rolagem do Mapa, em todos os navegadores:** trocar o idioma no fim da página voltava 12 px, porque a rolagem era devolvida antes de a altura final existir.
+
+### Testes
+
+- São 18 a mais: 17 em `tests/carregamento.test.cjs` e um da rolagem do Mapa. Um deles limita a abertura a 40 arquivos JavaScript; eram 62.
+- `node tests/cross-browser.cjs` roda 43 cenários em cada navegador.
+- A suíte principal também rodou uma vez no Firefox e no WebKit para procurar outros defeitos. Seis testes dependem do protocolo do Chromium. As outras falhas eram do teste: leitura antes da hora, arredondamento e páginas do mesmo Firefox disputando o ponteiro.
+- A Cobaia v1.1 (`e385588`) fez 810 ações reais contra esta versão, 270 por tamanho de tela: 0 falhas e 810 com efeito. No computador, `modo_recrutador` e `relogio_tema_crt` não foram sorteadas.
+
+### Limitações
+
+- O WebKit do Playwright no Windows não é o Safari. Ele aplica o peso e a largura da Archivo ao espaçamento, mas não ao desenho das letras, e os títulos saem mais finos. Falta conferir em um Safari real.
+- Firefox e WebKit não rodam na publicação, que instala só o Chromium.
+- As medições são de laboratório, em uma máquina, e não de visitantes.
+
 ## Ciclo 14: correções da auditoria independente (29/12/2026)
 
 ### Problemas corrigidos

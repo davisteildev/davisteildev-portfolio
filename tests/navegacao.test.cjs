@@ -96,9 +96,21 @@ scenario('fechar durante o arraste some com a prévia do encaixe', DESKTOP, '#co
 scenario('trocar o idioma mantém a área e a rolagem do mapa', DESKTOP, '#mapa', async page => {
   await page.click('#win-mapa [data-domain-pick="impacto"]');
   await page.$eval('#win-mapa .map-scroll', el => el.scrollTo({ top: 200, behavior: 'instant' }));
+  await settled(page); // o WebKit ainda ajusta a rolagem depois de a área mudar
+  const before = await page.$eval('#win-mapa .map-scroll', el => Math.round(el.scrollTop));
+  assert.ok(before > 100, String(before));
   await page.click('.taskbar [data-lang="en"]');
   assert.equal(await page.getAttribute('#win-mapa [data-domain-pick="impacto"]', 'aria-pressed'), 'true');
-  assert.equal(await page.$eval('#win-mapa .map-scroll', el => Math.round(el.scrollTop)), 200);
+  assert.equal(await page.$eval('#win-mapa .map-scroll', el => Math.round(el.scrollTop)), before);
+});
+
+scenario('trocar o idioma no fim do mapa não move a página', DESKTOP, '#mapa', async page => {
+  await page.click('.taskbar [data-lang="en"]');
+  await page.click('.taskbar [data-lang="pt"]');
+  await settled(page);
+  const end = await page.$eval('#win-mapa .map-scroll', el => { el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }); return el.scrollTop; });
+  await page.click('.taskbar [data-lang="en"]');
+  assert.equal(await page.$eval('#win-mapa .map-scroll', el => el.scrollTop), end);
 });
 
 scenario('trocar o idioma mantém o filtro dos projetos', DESKTOP, '#projetos', async page => {

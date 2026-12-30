@@ -296,7 +296,10 @@ export default {
       find('h3', station).focus({ preventScroll: true });
     });
 
-    new ResizeObserver(() => drawRoutes(stage)).observe(stage);
+    drawRoutes(stage); // já com a altura certa, para a rolagem voltar ao mesmo lugar ao trocar o idioma
+    // No quadro seguinte: desenhar muda a altura do mapa, e o WebKit acusa um laço se isso
+    // acontecer dentro do próprio aviso de tamanho.
+    new ResizeObserver(() => requestAnimationFrame(() => drawRoutes(stage))).observe(stage);
     return { keep: () => stage.dataset.domain ?? '' };
   }
 };

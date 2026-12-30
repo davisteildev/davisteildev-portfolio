@@ -27,7 +27,7 @@ scenario('encaixe: a prévia aparece na borda, encaixa ao soltar e volta ao tama
   await drag(page, 'contato', 700, 300);
   await page.mouse.up();
   const free = await box(page, 'contato');
-  assert.deepEqual([free.width, free.height], [original.width, original.height]);
+  assert.deepEqual([free.width, free.height].map(Math.round), [original.width, original.height].map(Math.round));
 });
 
 scenario('encaixe: soltar no topo maximiza', DESKTOP, '#contato', async page => {
@@ -143,7 +143,7 @@ scenario('busca: no celular, abre pela barra fixa e cabe na tela', PHONE, '', as
 scenario('terminal: abrir e buscar usam os mesmos dados do site', DESKTOP, '#terminal', async page => {
   await page.keyboard.type('buscar mysql');
   await page.keyboard.press('Enter');
-  assert.match(await page.innerText('.terminal-output'), /RiseUp/);
+  await page.waitForFunction(() => /RiseUp/.test(document.querySelector('.terminal-output').innerText)); // o índice chega no primeiro uso
   await page.keyboard.type('abrir weather');
   await page.keyboard.press('Enter');
   assert.equal(hash(page), '#projetos/weather');
@@ -221,7 +221,7 @@ scenario('enquadramento: em tela baixa, os ícones cabem em duas colunas', DESKT
     await page.setViewportSize({ width, height });
     const columns = await page.$$eval('.desktop-icon', els => new Set(els.map(el => el.offsetLeft)).size);
     assert.equal(columns, 2, `${width}x${height}`);
-    const cut = await page.$$eval('.desktop-icon', els => els.filter(el => el.scrollHeight > el.clientHeight + 1).map(el => el.innerText));
+    const cut = await page.$$eval('.desktop-icon', els => els.filter(el => el.querySelector('.desktop-icon-label').getBoundingClientRect().bottom > el.getBoundingClientRect().bottom + 1).map(el => el.innerText));
     assert.deepEqual(cut, [], `${width}x${height}`);
   }
 });

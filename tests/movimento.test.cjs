@@ -245,10 +245,17 @@ scenario('cartões: no toque, não inclinam', PHONE, '#inicio', async page => {
 scenario('mapa: escolher uma área solta uma luz em cada ramal dela, que some ao chegar', DESKTOP, '#mapa', async page => {
   await settled(page);
   assert.equal(await page.locator('.route-pulse').count(), 0, 'nada ao abrir');
+  // A luz dura menos que o teste para olhar: cada uma é anotada quando nasce.
+  await page.evaluate(() => {
+    window.born = 0;
+    new MutationObserver(records => { for (const { addedNodes } of records) for (const node of addedNodes) if (node.matches?.('.route-pulse')) window.born += 1; })
+      .observe(document.querySelector('#win-mapa'), { childList: true, subtree: true });
+  });
   for (const id of ['frontend', 'qualidade', 'backend']) {
+    await page.evaluate(() => { window.born = 0; });
     await page.click(`#win-mapa [data-domain-pick="${id}"]`);
     const { lights, branches, lit, from } = await page.evaluate(() => ({
-      lights: document.querySelectorAll('.route-pulse').length,
+      lights: window.born,
       branches: document.querySelectorAll('.route-branch.is-active').length,
       from: [...document.querySelectorAll('.route-branch.is-active')].map(el => el.dataset.from).sort(),
       lit: [...document.querySelectorAll('.map-project.is-lit')].map(el => el.dataset.item).sort()

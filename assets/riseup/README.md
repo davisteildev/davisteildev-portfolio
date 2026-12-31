@@ -8,4 +8,4 @@ Coloque aqui as **5 imagens da plataforma web** autorizadas pela equipe (sem nom
 - `04-financeiro.png` — Módulo financeiro
 - `05-relatorios-ia.png` — Relatórios com IA (Google Gemini)
 
-Depois de adicionar cada arquivo, troque `ready: false` por `ready: true` na tela correspondente em `js/data.js`. Até lá, o estudo de caso mostra só a descrição do módulo.
+Depois de adicionar cada arquivo, troque `ready: false` por `ready: true` na tela correspondente em `js/data/riseup.js`. Até lá, o estudo de caso mostra só a descrição do módulo.

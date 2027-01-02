@@ -64,7 +64,7 @@ for (const [name, options] of [['computador', DESKTOP], ['celular', PHONE]]) {
       ['.home-card[data-home-project="riseup"] .home-card-open', 'riseup', '#riseup'],
       ['.home-card[data-home-project="testbot"] .home-card-open', 'projetos', '#projetos/testbot'],
       ['.home-proof[data-open="laboratorio"]', 'laboratorio', '#laboratorio'],
-      ['.home-proof[data-project="testbot"]', 'projetos', '#projetos/testbot'],
+
       [`${name === 'celular' ? '.mobile-dock' : '.identity'} [data-quick-open="projetos"]`, 'projetos', '#projetos']]) {
       await page.goto('about:blank');
       await page.goto(start);

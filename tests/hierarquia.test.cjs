@@ -146,8 +146,8 @@ for (const [lang, badge] of [['pt', 'Destaque'], ['en', 'Highlight']]) {
       const { bottom } = document.querySelector('#win-recrutador .window-body').getBoundingClientRect();
       return els.filter(el => el.getBoundingClientRect().bottom > bottom).length;
     }), 0);
-    await root.locator('.home-proof[data-project="testbot"]').click();
-    assert.equal(new URL(page.url()).hash, '#projetos/testbot');
+    await root.locator('.home-proof[data-project="riseup"]').click();
+    assert.equal(new URL(page.url()).hash, '#riseup');
   });
 }
 

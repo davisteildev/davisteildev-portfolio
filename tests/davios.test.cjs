@@ -483,7 +483,7 @@ test('publicação: todo arquivo da raiz está no site ou fora dele de propósit
   const folder = path.join(ROOT, '.github/workflows');
   const workflow = fs.readdirSync(folder).map(name => fs.readFileSync(path.join(folder, name), 'utf8')).join('\n');
   const published = workflow.match(/cp -r (.+) _site\//)[1].split(' ');
-  const internal = ['README.md', 'docs', 'eslint.config.mjs', 'node_modules', 'package-lock.json', 'package.json', 'scripts', 'tests', 'tsconfig.json'];
+  const internal = ['README.md', 'docs', 'eslint.config.mjs', 'node_modules', 'package-lock.json', 'package.json', 'scripts', 'tests', 'tsconfig.json', 'HANDOFF.md', 'skills-lock.json'];
   const root = fs.readdirSync(ROOT).filter(name => !name.startsWith('.') && !internal.includes(name));
   assert.deepEqual(root.sort(), published.sort());
 });

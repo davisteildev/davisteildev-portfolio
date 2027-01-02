@@ -178,7 +178,7 @@ export const en = {
   'Access · UCB + Porto Digital': 'Access · UCB + Porto Digital',
   '402 testes': '402 tests',
   '463 testes': '463 tests',
-  'TestBot · 0 alarmes falsos': 'TestBot · 0 false alarms',
+  'FastAPI + MySQL': 'FastAPI + MySQL',
   'RiseUp · back-end em equipe': 'RiseUp · team back-end',
   'DaviOS · código público': 'DaviOS · public code',
   'Repositório deste site, em nova aba': 'Repository of this site, in a new tab',

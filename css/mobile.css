@@ -164,12 +164,13 @@
   }
 
   .home-proof {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
     min-height: 44px;
     padding: 6px 14px;
+    text-align: left;
   }
 
   .home-proof strong {
@@ -177,7 +178,8 @@
   }
 
   .home-proof span {
-    text-align: right;
+    text-align: left;
+    white-space: normal;
   }
 
   .home-cards {
